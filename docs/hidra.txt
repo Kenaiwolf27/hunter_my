@@ -1,0 +1,67 @@
+# Report: Analýza starého hacku (theHunter External v2.6)
+
+**Súbor:** `theHunter - External (Steam) v2.6_[unknowncheats.me]_.exe` (296.5 KB)
+**SHA-256:** `b219736e23ec0901c175b051cf4817492342ffabae808c357efcd711f3800ed8`
+**VirusTotal:** 47/72 — **reálny malware** (Mamson, Clicker, Injector). Nespúšťať, použiť len staticky v Ghide.
+
+## Typ cheatu
+
+Externý ESP cheat — beží mimo hru, číta pamäť cez `ReadProcessMemory`, kreslí cez vlastné transparentné overlay okno (D3D9 + `SetLayeredWindowAttributes`). Žiadna injekcia do procesu.
+
+## Ako funguje (kľúčové funkcie)
+
+| Funkcia | Účel |
+|---|---|
+| `FUN_00402490` | Offset resolver — skopíruje celý image `theHunter.exe` cez RPM, pattern-scanom nájde 6 adries, uloží ich ako RVA do `DAT_00448d90`–`DAT_00448da4` |
+| `FUN_00403580` | Hlavná ESP funkcia — číta entity list, iteruje zvieratá, world-to-screen, kreslí meno + vzdialanosť |
+| `FUN_00404fe0` | Pattern scanner (hľadá byte pattern v buffri) |
+| `FUN_004046c0` | Parser pattern stringov (`" ? ? 8B 48..."` → bajty + maska) |
+| `FUN_00405130` | RPM 4 bajty; `FUN_00405160` = 8 bajtov; `FUN_004052a0` = 64 bajtov (matica) |
+
+## Entity chain (najdôležitejší nález)
+
+```
+base  = modul theHunter.exe
+mgr   = RPM(base + RVA)          // DAT_00448d90 — entity manager
+begin = RPM(mgr + 0x8)           // pole 4B pointerov na entity
+end   = RPM(mgr + 0xC)           // koniec poľa
+count = (end - begin) / 4
+entity[i] = RPM(begin + i*4)
+```
+
+Prvý prvok = lokálny hráč (v loope sa preskakuje). V hre sa zoznam iteruje cez `MOV ECX,[EAX+0x58]` / `CMP ECX,[EAX+0x5C]` — begin/end na `+0x58`/`+0x5C` v manažéri.
+
+## Offsety v entite (stará verzia exe — overiť v aktuálnej)
+
+| Offset | Obsah |
+|---|---|
+| `+0x5C` | pozícia (floaty x,y; z pravdepodobne +0x64) |
+| `+0x100 → +0x94 → +0xD0` | chain na ďalší position/rot struct |
+| `+0x320` | dead flag (byte, !=0 → "DEAD") |
+| `+0x390` | objekt s typom: `+0x1D0` = typ (1/2/3), potom `+0x48`/`+0x50`/`+0x58` |
+| meno | cez `FUN_00402b50(entity, buf)` |
+| gender | porovnanie so stringom `"female"` |
+
+## Byte patterny (použiteľné na hľadanie v aktuálnom exe)
+
+- `8B 48 58 3B 48 5C 74 04 8B C1` — entity list iterácia (**v aktuálnom exe nájdený ~300×, skutočné inštrukcie na `004ba645`, `004ba728`, `004ba78e`**)
+- `8B 0D ? ? ? ? 53 55 8B 6C 24 0C 56 57 50` — singleton/manažér
+- `71 10 83 C6 28` — loop s krokom `0x28` (40B záznamy)
+- `8B 0D ? ? ? ? F6 18` — ďalší globál
+- `8B 0D ? ? ? ? 8B 14 08 40 0B 80 D8 54 24 20` — ďalší globál
+
+## View matrix
+
+`RPM(base + RVA_00448d94)` → objekt, na `+0x100` je 64 bajtov = 4×4 float matica pre world-to-screen.
+
+## Použitie pre `HUD/radar.py`
+
+- `ENTITY_LIST_ROOT` = RVA z patternu `8B 48 58` v aktuálnom exe (kandidáti: `004ba645` a okolie — treba určiť, čím sa plní `EAX`)
+- `OFF_ANIMAL_POS` = `0x5C` (overiť dumpom)
+- `OFF_STATE_VALUE` = `0x320` (dead flag)
+- Známe offsety z patchov zostávajú: `OFF_STATE=0x1288`, `OFF_NETMGR=0x12C4`, `OFF_BEHAVIOUR=0x12C8`
+- Kotva `ADDR_PREDATOR_LOOP = 0x210060` → v Ghide `0x610060` na overenie, že ide o zvierací zoznam
+
+## Ďalší krok
+
+V analyzovanom `theHunter.exe`: `G` → `004ba645` → zistiť, čím sa plní `EAX` pred `MOV ECX,[EAX+0x58]` → to dá kompletný chain pre `ENTITY_LIST_ROOT`.
