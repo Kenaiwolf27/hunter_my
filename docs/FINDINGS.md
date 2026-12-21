@@ -11,8 +11,8 @@
 ### Súradnicový systém (radar entity = pool+0x11B0)  
 - +0x0238 = X, +0x023C = Y (nadm. výška), +0x0240 = Z. Funguje spoľahlivo.  
 - +0x0100 float = váha (kg). Overená — čítať odtiaľto, nie z pool+0x12A8.  
-- +0x0D28 int = stav (idle/spooked/...). Mapa stavov v sekcii MAPA STAVOV.  
-- +0x0D20 = handler pointer — KANDIDÁT na ghost diskriminátor (neoverené, pozri DUCHOVIA).  
+- +0x0D28 int = stav — POZOR: nespoľahlivý, pozri MAPA STAVOV (st=0/?/? na  
+  živých entitách, burrow na reindeer, st=20 na ptarmigan).  
 - +0x01B4 = sid (species id zo servera) — POZOR: nesúhlasí vždy s grp textúrou  
   (kolízie: grp sp=feral_hog má sid=33=ptarmigan). sid je autoritatívny druh,  
   grp textúra dáva pohlavie a kožuch.  
@@ -27,7 +27,7 @@
 - +0x11FC = sub-objekt; spawn sem píše raw súradnice (+8=x, +0xC=z)  
 - +0x1218 = flags (bit 8 testovaný v FUN_006695e0)  
 - +0x1224 = group objekt (obsahuje species názov ako *_dif.dds textúru)  
-- +0x1230 = u32 flag — VYVRÁTENÉ ako spawn flag! Hodnota 0 má dormant  
+- +0x1230 = u32 flag — VYVRÁTENÉ ako spawn flag! Hodnotu 0 mal dormant  
   reindeer, ktorý bol V HRE VIDITEĽNÝ na 64m so skóre. Význam neznámy  
   (kandidáti: simulácia aktívna / potrebuje update / group-level stav).  
   NEPOUŽÍVAŤ ako spawn/render indikátor.  
@@ -78,6 +78,9 @@ radar entita = pool_entita + 0x11B0
 ### Server-side spawn sémantika (z repo server/)  
 - Server posiela v connect reply `populations` → `groups`: pos_x/z, radius,  
   males, females, min/max_weight, texture_id, active, wounded, interest_x/z.  
+- Server dáva klientovi LIMITY (min/max weight, texture_id rozsah) — klient  
+  generuje konkrétne hodnoty náhodne v rozsahu. Parožie/kožuch/váha existujú  
+  v entite od momentu vygenerovania (inak by sa nedal renderovať).  
 - `active` = klient skupinu aktivoval; dormant skupiny čakajú na `update 5`  
   wake (heartbeat). Dummy record 0/0 drží reálne skupiny na indexe >=1.  
 - Spawn event = "kedy aktivovať", nie "kde" — pozícia je v group record.  
@@ -100,8 +103,12 @@ radar entita = pool_entita + 0x11B0
   diskriminátor.  
 - +0x1230: VYVRÁTENÉ — nie je spawn flag vôbec (viditeľný reindeer ho mal =0).  
 - +0x0D20 handler: stará hypotéza (ghost 0xF58D4C vs aktívny 0xF5905C) —  
-  neoverená, probe režim čaká na test.  
-- stav==0: pravdepodobne dormant, nie duch — nefiltrovať.  
+  VYVRÁTENÁ pre chain entity. Teória "template entít zoskupených na pozícii  
+  hráča" pochádzala z heap-scan éry; v chain výpise sú st=0/? entity  
+  PREMIEŠANÉ s normálnymi na reálnych pozíciách v mape (roe deer st=0 vedľa  
+  idle roe deer v tej istej grp). Nie sú to duchovia — sú to pravdepodobne  
+  živé zvieratá, ktorých stav sa číta zle alebo z iného miesta.  
+- stav==0: NIE duch — živé zviera so zle prečítaným stavom. Nefiltrovať.  
 - AKTUÁLNY STAV: duchovia sa NEDÁ odfiltrovať. Jediný overený diskriminátor  
   "uvidím zviera" je pos_ok (súradnice v mape). fl1230 k duchom nepomáha.  
   
@@ -109,9 +116,18 @@ radar entita = pool_entita + 0x11B0
 - Dispatchery: FUN_00653ff0 (stavy 0x2-0x19), FUN_006844d0 (0x4-0x12)  
 - Známe: 0xB=harvest (00654f64, 0065bd05), 0x10 cieľový stav  
 - idle/spooked/burrow/standing/kennel — mapa v radar3a.py ST_NAME  
-- NESÚLAD s pozorovaním: "mŕtve" nesedí s dokumentáciou, "burrow" sa javí  
-  ako mimo mapy/pod zemou — stav +0x0D28 nemusí byť skutočný AI stav  
-  (kandidát: niečo iné, napr. animácia/behavior id). OTVORENÉ — bod 6.  
+- NESÚLAD s pozorovaním (bod 6, OTVORENÉ):  
+  * "burrow" na reindeeroch — podľa facts.json je burrow pre králiky/lišky;  
+    u hús = mimo mapy/pod zemou (overené), u reindeer pravdepodobne to isté  
+    (migrujúce stádo mimo mapy), u králikov normálny stav — PER-SPECIES význam  
+  * st=0 a st=? (0xFFFFFFFF) na entitách s reálnou pozíciou premiešaných  
+    s normálnymi — nie duchovia, ale zle prečítaný stav alebo stav je inde  
+  * st=20 na ptarmiganoch — mimo ST_NAME, neznáme  
+  * "standing!" — stav s '!' z disp_name logiky, skontrolovať  
+  * Väčšina st=0/?/20/burrow je na ĎALEKÝCH entitách (>2km) — možno stav  
+    sa updatuje len v simulačnom rádiu a ďaleké entity majú stale/default  
+- Kandidáti na skutočný AI stav: +0x0D20, +0x1218, alebo v sub-objekte  
+  +0x1288 (SetState píše na *(entity+0x1288)+8 — tam je kontajner, rozpor)  
   
 ## MŔTVE CESTY (nepokračovať)  
 - mgrA+0x24C vector (6996 objektov vt 0xA68E90) — malé uniformné objekty,  
@@ -128,18 +144,35 @@ radar entita = pool_entita + 0x11B0
 - fl1230 ako spawn flag — VYVRÁTENÉ (dormant reindeer viditeľný na 64m)  
 - pool+0x12A8 ako váha — nespoľahlivé u časti druhov; radar +0x100 je správny  
 - Heap scan pre entity — nahradený chainom (565 entít deterministicky)  
+- "Template entity" teória (+0x1288=0, +0x0D28=0xFFFFFFFF, +0x0D20 handler  
+  ako ghost diskriminátor) — VYVRÁTENÁ pre chain entity; st=0/? sú živé  
+  zvieratá na reálnych pozíciách, nie spawn queue na hráčovi  
+- away/dormant/nosim filtrácia — zrušená; spawned=0 entity sú živé a patria  
+  do tabuľky; jediný filter je HIDE (psy/kennel) a harvest (st==11)  
   
 ## OTVORENÉ  
-- Ghost diskriminátor — neexistuje známy; kandidáti: +0x0D20 handler,  
-  +0x1218 flags, porovnanie pozície pool vs radar entity  
+- Ghost diskriminátor — neexistuje známy; kandidáti: +0x1218 flags,  
+  porovnanie pozície pool vs radar entity. +0x0D20 handler vyvrátený.  
 - Per-entity texture_id/coat offset — kandidáti +0x1228/+0x122C/+0x1338;  
-  overiť diffom dvoch entít rovnakej grp (rozsah 0-94 = texture_id)  
+  overiť diffom dvoch entít rovnakej grp (rozsah 0-94 = texture_id).  
+  NEVYRIEŠENÉ — bod 5.  
+- Per-entity antler/feature parameter — server posiela len limity, klient  
+  generuje; musí byť v entite (inak sa nedá renderovať). Kandidáti:  
+  +0x1228/+0x122C (packed feature), +0x1338 descriptor, floaty za +0x13F8.  
+  Test: diff blízky (renderovaný) vs ďaleký (nerenderovaný) samec rovnakej  
+  grp — ak je pole plné u oboch, je od spawnu; ak len u blízkeho, plní sa  
+  pri renderi. NEVYRIEŠENÉ — bod 5.  
 - Per-entity gender offset — grp textúra bez _male/_female (reindeer_01,  
   red_fox, feral_hog) nedáva pohlavie; diff M/F entít rovnakej grp  
-- Stav +0x0D28 — overiť proti facts.json animal_state_* a pozorovaniu;  
-  "mŕtve"/"burrow" nesedia — možno nie je AI stav  
+- Stav +0x0D28 — nespoľahlivý; st=0/?/20/burrow nesedia s facts.json  
+  animal_state_*; možno nie je AI stav alebo sa updatuje len v simulačnom  
+  rádiu. Overiť dumpom st=0 vs idle entity z tej istej grp (+0x1288,  
+  +0x0D20, +0x0D28). OTVORENÉ — bod 6.  
 - Rozpor: SetState píše int na *(entity+0x1288)+8, ale tam je kontajner  
 - Zaradiť globály DAT_0138e660 / DAT_014b301c / DAT_014b311c  
 - Význam fl1230 — nie spawn; zistiť čo skutočne je (diff fl0 vs fl1 entít)  
-- Migrujúce zvieratá: away detekcia cez pos_ok funguje (offmap = pozícia  
-  mimo mapy); dormant/nosim labely v max váhach
+- Migrujúce zvieratá: pos_ok detekcia funguje (offmap = pozícia mimo mapy);  
+  burrow u hús/reindeer = pravdepodobne migrácia pod zemou/mimo mapu  
+- TOP označenie — má znamenať "top 3 potenciál trofejný kus", nie len  
+  max váhu; u druhov kde rozhoduje skóre/parožie je váha len korelácia.  
+  Čaká na per-entity antler/feature offset (bod 5).
