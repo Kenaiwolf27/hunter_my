@@ -8,18 +8,27 @@
 - Ghidra nálezy zapisuj s adresou funkcie — trvalá referencia.  
   Pamäťové adresy sa menia s reštartom hry (session timeout ~max čas mapy).  
 - radar_aps.py je jediný nástroj; radar.py adresy = radar_aps.py adresy (rovnaký kód).  
+- Ghidra adresa = image base 0x400000 + RVA; runtime adresa = module base + RVA  
+  (ASLR — base sa mení, napr. 0x870000). Vtable CAnimal: Ghidra 0x00E68E14 = RVA 0xA68E14.  
   
 ## OVERENÉ — entity layout  
-- Vtable zvierat: `0x00F58E14` (reálny z dumpov; konštanta VTABLE_ANIMAL v kóde  
-  je 0xA68E14 — zosúladiť, scan zatiaľ funguje)  
+- Vtable zvierat: `CAnimal::vftable` = Ghidra `0x00E68E14` (RVA `0xA68E14`);  
+  runtime `base+0xA68E14`. Konštruktor `FUN_006508d0`, deštruktor `FUN_00651180`  
+  (jediné 2 XREFy na vtable)  
+- Vtable sa píše na `+0x0`, `+0x11A8`, `+0x11B0` (multi-base objekt)  
 - `+0x0100` = váha (float)  
 - `+0x0238` = pozícia X, `+0x023C` = Y (nadm. výška), `+0x0240` = Z  
 - `+0x0D28` = stav (u32): 2=idle, 18=kennel — funguje len štandardný layout  
 - `+0x1050`+ = komponent bloky ("CAnimal..." stringy), hlavička `38 00 00 10`  
+- `+0x11E8` = float timer (dekrementuje FUN_006695e0 na entitách B-vectora)  
+- `+0x1218` = flag word (bit 8 testuje FUN_00682270)  
+- `+0x121C` = owner back-pointer (param_1[0x487]=this v konštruktore)  
+- `+0x126C` = sub-objekt (FUN_00682270 číta +0xC)  
 - `+0x1288` = pointer na komponent kontajner (inline bloky: CAnimalGroupChase,  
   CWolfGroupInteraction, CAnimalInteraction, CAnimalGroupEat, CAnimalGroupHowl,  
   CAnimalLookAt — 6 blokov, stride ~0x80)  
-- `+0x128C` = pointer na CAnimalLookAtComponent — čítané serializáciou FUN_0066f690  
+- `+0x128C` = self-pointer (param_1[0x4a3]=param_1 v konštruktore);  
+  čítané serializáciou FUN_0066f690  
 - `+0x13D4` = entity ID (u32) — čítané serializáciou FUN_0066f690;  
   ďalšie čítania: FUN_004b0f40, FUN_005cc990, FUN_00622e50, FUN_00663740,  
   FUN_00677060, FUN_006a11a0, FUN_006a28f0, FUN_0074f3c0, FUN_007a3250  
@@ -32,63 +41,53 @@
   na entity base — kandidát na intrusive list node (overuje sa)  
   
 ## OVERENÉ — z Ghidry (trvalé)  
+- `FUN_006508d0` = CAnimal konštruktor (this=factory/mgr, param_1=nová entita);  
+  píše CAnimal::vftable na +0x0/+0x11A8/+0x11B0; `param_1[0x487]=this` (+0x121C  
+  owner), `param_1[0x4a3]=param_1` (+0x128C self); obsahuje aj vtable 0x00E68D4C  
+  (pool/template trieda — zdieľa konštruktor alebo inline sub-objekt)  
+- `FUN_00651180` = CAnimal deštruktor  
+- `FUN_00667690`/`FUN_00667870` = konštruktory triedy s vtable 0x00E68EA4  
+  (B-vector entity — spawn pointy/markery)  
 - `FUN_0065a170` = SetState(entity, stav): `*(entity+0x1288)` = state objekt, `+8` = stav  
   - stavy z kódu: 0xB=harvest (čistí +0x1330 trophy), 0xE, 0xF  
   - volanie s EDX=0xB na adresách 0x654f64 a 0x65bd05; 51 call sites celkom  
 - `FUN_0065b8f0` = reset/despawn entity (3 volajúci: 0x4185b5, 0x66f723, 0x66f99c)  
   - __fastcall, EDI=ECX=entity base, polia do +0x1EAC  
-  - volaná z FUN_0066f690 na každú entitu vectora +0x2C/+0x30 (per-tick reset)  
-- `FUN_0066f690` = per-tick update sub-manažéra; iteruje `param_1[0xB]..[0xC]`  
-  = `+0x2C/+0x30` = vector entít (begin/end, stride 4), číta `entity+0x13D4`,  
-  `entity+0x128C`; druhý vector `param_1[0xF]..[0x10]` = `+0x3C/+0x40`  
-  (entity s flagmi +0x11B4/+0x11B5); volaná LEN z FUN_00674ee0 (0x674fe6)  
-- `FUN_00674ee0` = __fastcall; iteruje `param_1+0x30..+0x34` = vector  
-  sub-manažérov (stride 4, elementy = pointery); volaná z FUN_006751e0  
-  (0x675213, podmienka: *(this+300)!=0 && DAT_0103d1a7!=0) a FUN_0069e8c0 (0x69e8d5)  
-- `FUN_006751e0` = thiscall, this=zvierací manažér (mgrA); volaná z  
-  FUN_0069e320 (0x69e446) s this=`*(param_1+0x24)`  
-- `FUN_0069e320` = update sveta; param_1 = `DAT_0138e640` (z FUN_0055a560);  
-  volá FUN_006751e0(`*(param_1+0x24)`); ďalšie managery: +0x28, +0x2C, +0x30,  
-  +0x34, +0x38  
-- `FUN_0055a560` = CGameStateRun::Update() — hlavný game tick  
-- **`DAT_0138e640` = pointer na world/session objekt** — koreň zvieracieho chainu  
-- `DAT_0138e608` = globálny game objekt (hráči/kamery/UI controllery):  
-  - `+0x58/+0x5C` = begin/end iterátory kontajnera veľkých objektov  
-    (matica+pozícia, +0x15E0/+0x15E2 flagy) — NIE zvieratá  
-  - `+0x40` = objekt s +0x24 (FUN_0082d050), `+0x68` = id, `+0x6c` = controller  
-    mapa (FUN_006fd2a0 lookup: "CTrophyController", "CLookAtSelfController")  
-  - `+0x140` = FUN_00736f40 target  
-- `DAT_0138e604` = pointer na objekt vtable `0x00F77644` (resource/texture mgr  
-  — "dds"/"DXT1" stringy), NIE entity mgr  
-- `FUN_004ba630` číta `DAT_0138e608+0x58/+0x5C` ako iterátory; `*iter` = objekt,  
-  `obj+0x15F4` → ďalší objekt `+0x444` (reťaz k hráčovi)  
-- Ďalšie globály z pattern scanu: `DAT_0138e660` (FUN_00544e60; +0x20 čítané do  
-  DAT_0138e5e0+0x3ac), `DAT_0138f820` (fallback prázdny vector pre  
-  DAT_0138e608+0x58), `DAT_014b301c` (FUN_00468dd0), `DAT_014b311c`  
-  (FUN_00461fd0) — zatiaľ nezaradené  
+- `FUN_0066f690` = serializácia; iteruje `param_1[0xB]..[0xC]` = `+0x2C/+0x30`  
+  = vector entít (begin/end pointery, stride 4), číta `entity+0x13D4` (ID),  
+  `entity+0x128C`; volaná LEN z FUN_00674ee0 (call site 0x674fe6)  
+- `FUN_00674ee0` = __fastcall; iteruje `param_1+0x30..+0x34` (zoznam  
+  sub-manažérov); volaná z FUN_006751e0 (0x675213) a FUN_0069e8c0 (0x69e8d5)  
+- `FUN_006751e0` = thiscall, this=manažér; volaná z FUN_0069e320 (0x69e446)  
+- `FUN_0069e320` = per-frame update; volaná z FUN_0055a560 s  
+  `param_1 = DAT_0138e640` (world objekt); volá:  
+  - FUN_007c7240(`*(world+0x28)`) — číta `*(world+0x24)+0xA4/+0xA8` vector!  
+  - FUN_0068ceb0(`*(world+0x2C)`) — číta `*(world+0x24)+0x50`  
+  - FUN_006751e0(`*(world+0x24)`) — zvierací/template manažér  
+  - FUN_00682270(`*(world+0x38)`) — iteruje `*mgr+0xC4/+0xC8`, entity +0x1218/+0x126C  
+  - FUN_006695e0(`*(world+0x30)`) — iteruje mgr+0x30/+0x34 → sub+0x3C/+0x40,  
+    entity s +0x11E8 timerom  
+  - FUN_006631e0(`*(world+0x34)`)  
+- **`DAT_0138e640` = pointer na world/session objekt** (nie statický objekt —  
+  číta sa cez RPM)  
+- **`DAT_0138e608` = globálny game objekt** — číta sa ~80×; `+0x58/+0x5C` =  
+  iterátory kontajnera (hráči/kamery), `+0x24` NIE je zvierací mgr (to je  
+  world+0x24 z DAT_0138e640); predchádzajúca interpretácia "jump table" chybná  
+- `DAT_0138e604` = pointer na objekt vtable `0x00F77644` (resource/texture mgr)  
+- Ďalšie globály: `DAT_0138e660` (FUN_00544e60; čítané vo FUN_0068ceb0),  
+  `DAT_0138f820` (fallback prázdny vector), `DAT_014b301c`, `DAT_014b311c`  
   
-## ZVIERACÍ POINTER CHAIN — OVERENÝ v decompile  
-Reťaz: FUN_0055a560 → FUN_0069e320(DAT_0138e640) → FUN_006751e0(*(world+0x24))  
-→ FUN_00674ee0(mgrA) → FUN_0066f690(sub-mgr):  
-  
-    world    = RPM(0x0138e640)  
-    mgrA     = RPM(world + 0x24)  
-    listBeg  = RPM(mgrA + 0x30)      // vector sub-manažérov  
-    listEnd  = RPM(mgrA + 0x34)  
-    pre každý i v [0, (listEnd-listBeg)/4):  
-        sub    = RPM(listBeg + i*4)  
-        entBeg = RPM(sub + 0x2C)     // vector entít (ID +0x13D4)  
-        entEnd = RPM(sub + 0x30)  
-        entity[j] = RPM(entBeg + j*4)  
-        // druhý vector: sub+0x3C/+0x40 — entity s +0x11B4/+0x11B5 flagmi  
-  
-- Alternatívna cesta: FUN_0069e8c0 volá FUN_00674ee0(`*(in_EAX+0x24)`) — rovnaký  
-  offset +0x24, in_EAX pravdepodobne rovnaký world objekt  
-- Pozn.: FUN_00674ee0 beží len ak `*(mgrA+300)!=0 && DAT_0103d1a7!=0`  
-  (pravdepodobne "hra beží" flagy) — ak je vector prázdny, skontrolovať tieto  
-- Ďalšie managery na world objekte: +0x28 (FUN_007c7240), +0x2C (FUN_0068ceb0),  
-  +0x30 (FUN_006695e0), +0x34 (FUN_006631e0), +0x38 (FUN_00682270) — kandidáti  
-  pre iné entity typy (NPC, objekty)  
+## ŠTRUKTÚRA MANAŽÉRA (world+0x24, overené cez RPM census)  
+- `mgrA = *(world+0x24)` = 0x218ED420 (runtime), 11 sub-manažérov  
+- `mgrA+0x30/+0x34` = vector sub-manažérov (begin/end)  
+- `sub+0x2C/+0x30` = vector A entít — vt=0xA68D4C, sekvenčné ID per sub,  
+  prázdne pozície → **template/spawn POOL, nie živé zvieratá** (565 entít)  
+- `sub+0x3C/+0x40` = vector B entít — vt=0xA68EA4, id=0/16 → spawn  
+  pointy/markery (111 entít)  
+- **`mgrA+0xA4/+0xA8` = tretí vector** (číta FUN_007c7240) — NEPRESKÚMANÝ,  
+  hlavný kandidát na živé zvieratá  
+- `mgrA+0x50` = čítané FUN_0068ceb0 (float/counter)  
+- `mgrA+0x12C` (300) = byte flag; FUN_00674ee0 beží len ak !=0 && DAT_0103d1a7!=0  
   
 ## MAPA STAVOV (z MOV EDX,imm pred CALL FUN_0065a170)  
 - `FUN_00653ff0` = hlavný state dispatcher — stavy: 0x2,0x3,0x4,0x5,0x8,0x9,0xA,  
@@ -130,23 +129,33 @@ Reťaz: FUN_0055a560 → FUN_0069e320(DAT_0138e640) → FUN_006751e0(*(world+0x2
   objekt), +0x0D28=0xFFFFFFFF, +0x0D20=iný handler (0x00F58D4C vs 0x00F5905C  
   u aktívnych). Typicky zoskupené na pozícii hráča — spawn queue/pool.  
   Nie je to chyba čítania — stav neexistuje.  
-- DAT_0138e608+0x58/+0x5C ako zvierací list — je to kontajner hráčskej  
-  kamery/objektov (iterovaný v CGameStateRun::Update pre +0x15E0/+0x15E2  
-  flagy), NIE zvieratá. Zvieratá idú cez DAT_0138e640.  
+- DAT_0138e608+0x58/+0x5C ako zvierací list — kontajner hráčskej kamery,  
+  NIE zvieratá  
+- **world+0x24 → mgrA+0x30/+0x34 → sub+0x2C/+0x30 (vector A) = template pool  
+  (vt 0xA68D4C), NIE živé zvieratá** — 0/676 má animal vtable  
+- **sub+0x3C/+0x40 (vector B) = spawn markery (vt 0xA68EA4), NIE zvieratá**  
+- Ostatné world offsety +0x10..+0x60 okrem +0x24: žiadny nemá štruktúru  
+  mgr→subs→ents (census)  
   
 ## OTVORENÉ  
-- Otestovať zvierací chain cez RPM v radar_aps.py (sekcia vyššie) — ak sedia  
-  ID/pozície, nahradiť heap scan  
-- Druhý vector sub-mgr (+0x3C/+0x40): zistiť čo sú za entity (+0x11B4 flagy)  
-- Ostatné managery world+0x28..+0x38 — zaradiť (NPC? objekty? harvestable?)  
+- **`mgrA+0xA4/+0xA8` vector** (z FUN_007c7240) — preskúmať cez RPM; ak obsahuje  
+  entity s vt=0xA68E14 → živý zvierací list nájdený  
+- `entity+0x121C` = owner back-pointer — overiť či ukazuje na mgrA alebo sub-mgr;  
+  ak áno, z entity sa dá dostať späť do štruktúry (cross-check chainu)  
+- Decompile FUN_007c7240 celý (357+ riadkov) — čo robí s prvkami +0xA4 vectora  
+- Kde sa pool entita (vt 0xA68D4C) stáva živou (vt 0xA68E14) — spawn funkcia;  
+  hľadať zápis vtable mimo konštruktor (vtable swap) alebo osobitný zoznam  
+- Druhý vector sub-mgr (+0x3C/+0x40): vt 0xA68EA4 = spawn markery — zaradené  
+- Ostatné managery world+0x28..+0x38 — FUN_00682270 iteruje *mgr+0xC4/+0xC8  
+  (entity +0x1218/+0x126C) — možno AI agenti; FUN_006695e0 entity +0x11E8  
 - Intrusive list: overiť či 0x2B236520/0x2B2365F4 (entity+0xE90/+0xF64) sú  
   next/prev nody iných entít  
 - Bonus z listingu: entity+0x1230 (CMP pred SetState), entity+0x1478/+0x147c/  
-  +0x1484 (spawn dáta), entity+0x11fc (sub-objekt), entity+0x121c (param pre  
-  FUN_0066b520)  
+  +0x1484 (spawn dáta), entity+0x11fc (sub-objekt)  
 - Stav posunutých entít (comp@ != 0x1050) — zatiaľ "?"  
 - Score/trophy offset — hľadať v entity+0x1400..+0x1F00  
-- VTABLE_ANIMAL konštanta (0xA68E14) vs reálny vtable 0x00F58E14 — zosúladiť  
+- VTABLE_ANIMAL konštanta v radar_aps.py (0xA68E14) je SPRÁVNA (potvrdené  
+  CAnimal::vftable); stará poznámka o 0x00F58E14 bola z iného base  
 - Rozpor: SetState píše int na *(entity+0x1288)+8, ale tam je kontajner  
   s pointerom — možno iná trieda entity, alebo kontajner je zároveň  
   state objekt s inou štruktúrou  
