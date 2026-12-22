@@ -5,46 +5,21 @@
 - Po každom overení (kladnom aj zápornom) doplniť riadok do príslušnej sekcie.  
 - Žiadny "0 zásahov" výsledok nezahadzovať — vždy zapísať, čo sa hľadalo a prečo to zlyhalo.  
 - Ghidra adresy = file offset + 0x400000 (image base). Runtime = base + RVA.  
-- GHIDRA-FIRST: žiadne typovanie offsetov z dumpov — najprv overiť v kóde,  
-  potom meniť radar. Empirické "kandidáti" vedú k falošným markerom.  
   
 ## OVERENÉ FAKTY (fungujú v pamäti, testované RPM)  
   
 ### Súradnicový systém (radar entity = pool+0x11B0)  
 - +0x0238 = X, +0x023C = Y (nadm. výška), +0x0240 = Z. Funguje spoľahlivo.  
 - +0x0100 float = váha (kg). Overená — čítať odtiaľto, nie z pool+0x12A8.  
-- +0x0D28 int = stav — POZOR: je to len MIRROR/cache, nie primárny zdroj.  
-  Primárny stav je v CAnimalAI objekte (pozri AI STAVOVÝ SYSTÉM).  
+- +0x0D28 int = stav — POZOR: nespoľahlivý, pozri MAPA STAVOV (st=0/?/? na  
+  živých entitách, burrow na reindeer, st=20 na ptarmigan).  
 - +0x01B4 = sid (species id zo servera) — POZOR: nesúhlasí vždy s grp textúrou  
   (kolízie: grp sp=feral_hog má sid=33=ptarmigan). sid je autoritatívny druh,  
   grp textúra dáva pohlavie a kožuch.  
 - score range (smin/smax) = odhad trofejného skóre — doplní sa až po SPOTNUTÍ  
   zvieraťa hráčom. "-" = nespotnuté. Nie každé zviera v hre má skóre.  
-- +0x0250/+0x0254/+0x0258 = velocity (float) — nuluje sa pri smrti.  
-  
-### AI STAVOVÝ SYSTÉM — OVERENÉ Z GHIDRY (nie typovanie)  
-- entity+0x1288 = pointer na AI objekt (CAnimalAI alebo subclass, ~0xC0 bajtov).  
-  Vytvára sa v konštruktore FUN_006508d0 → FUN_0065d670 (CAnimalAI ctor).  
-- **AI+8 = SKUTOČNÝ STAV** — overené decompiláciou: FUN_0065a170 (SetState)  
-  píše `*(ai+8) = param_2`; desiatky funkcií čítajú `*(ent+0x1288)+8` a  
-  porovnávajú so stavovými konštantami (0,2,3,6,7,8,9,0xB,0xD,0xE,0xF,0x10,  
-  0x11,0x12,0x14-0x1D). Toto je autoritatívny zdroj stavu.  
-- AI+0xC = podstav/dôvod (SetState vetvy zapisujú 0,2,3,6,0xB).  
-- AI+0x94 = pending request ID (setter FUN_00694050 čistí na 0xFFFFFFFF),  
-  AI+0x98 = flag — NIE aktuálny stav.  
-- AI+0xB4 = čistí sa pri stave 0xF.  
-- entity+0x1330 = pointer čistený pri stave 0xB (harvest).  
-- **entity+0xD28 = mirror/cache** — ŽIADNA funkcia v exe nepristupuje k  
-  +0x1288 aj +0xD28 súčasne a žiadny priamy zápis do +0xD28 neexistuje  
-  (0 hitov). Hodnota sa tam dostáva nepriamo (memcpy/serializácia) a je  
-  STALE — preto +0xD28 ukazoval "kennel" (18) tam, kde AI+8 = 0.  
-- Species-specific AI: ctor vetva `*(ent+0x487)+4 == 0x25` → CWolfAI  
-  (FUN_00661fe0). Iné druhy môžu mať iné AI subclassy.  
-- entity+0x1218 bit 0x100 = redukovaná simulácia (testované v FUN_006695e0);  
-  entity s týmto flagom + AI+8=0 = živé, len bez plnej AI (label "sim").  
-- Pes (sid 22/32/48): handler +0x0D20 = 0xE68D4C (INÁ trieda než CAnimalAI  
-  0xE6905C), +0xD28=0xFFFFFFFF, +0x1288 nie je pointer → companion AI systém,  
-  stav sa z týchto offsetov nedá čítať. Filtrovať podľa sid.  
+- +0x0250 float = velocity — overené: živé ptarmigany 0.5-0.7, mŕtvy 0.0.  
+  NIE je to dead marker (živé zviera stojace má tiež 0).  
   
 ### Pool entita (CAnimal, vt 0xA68D4C, veľkosť 0x1EB8)  
 - +0x0000 = CAnimal::vftable (0xA68D4C RVA) — PRIMÁRNY vtable zvieraťa  
@@ -52,13 +27,16 @@
   (IComponentOwner) — radar entity = pool+0x11B0, preto heap scan na 0xA68E14  
   nachádza zvieratá  
 - +0x11FC = sub-objekt; spawn sem píše raw súradnice (+8=x, +0xC=z)  
-- +0x1218 = flags (bit 8 testovaný v FUN_006695e0; bit 0x100 = redukovaná sim)  
+- +0x1218 = flags (bit 8 testovaný v FUN_006695e0; bit 0x100 = redukovaná  
+  simulácia — pozri MAPA STAVOV)  
 - +0x1224 = group objekt (obsahuje species názov ako *_dif.dds textúru)  
 - +0x1230 = u32 flag — VYVRÁTENÉ ako spawn flag! Hodnotu 0 mal dormant  
   reindeer, ktorý bol V HRE VIDITEĽNÝ na 64m so skóre. Význam neznámy  
   (kandidáti: simulácia aktívna / potrebuje update / group-level stav).  
   NEPOUŽÍVAŤ ako spawn/render indikátor.  
-- +0x1288 = AI objekt pointer (CAnimalAI/subclass), +0x128C = self-pointer  
+- +0x1288 = CAnimalAI objekt pointer (nie "state objekt" — priamo AI trieda,  
+  vtable 0xE6905C, veľkosť 0xC0). Stav živého zvieraťa = *(AI+8).  
+- +0x128C = self-pointer (ctor: param_1[0x4a3]=this)  
 - +0x12A8 = váha-kandidát (u niektorých druhov nespoľahlivý — radar +0x100 je lepší)  
 - +0x1338 = species descriptor pointer (kandidát na per-entity texture_id/coat)  
 - +0x13D4 = entity ID (sekvenčné per sub-manažér)  
@@ -66,12 +44,16 @@
 - +0x1474 = world Z (spawn: (z - param)*scale - offset)  
 - Sentinel pozície: -16384.0 = "bez pozície" (nespawnuté/psy/kačky)  
   
-### Death diff (ptarmigan experiment — alive vs dead dump tej istej entity)  
-- +0x01D4: 0→34, +0x01D8: 15→47, +0x01E0: 0→pointer, +0x01F0: 0→40,  
-  +0x01F4: 15→47, +0x0250 velocity → 0. Hodnoty sa LÍŠIA medzi vzorkami  
-  (dead2: 28/31/34/47) — nie sú fixné kódy, pravdepodobne animácia/timer.  
-- Mŕtvy ptarmigan S AI objektom mal AI+8=7 (dead stav), nie 11.  
-- Score/harvest value sa do entity NEZAPISUJÚ (žiadny float 52.3/55.3 v diffu).  
+### CAnimalAI objekt (entity+0x1288, vtable 0xE6905C, veľkosť 0xC0)  
+- +0x08 = STAV — OVERENÉ Z KÓDU: SetState FUN_0065a170 píše  
+  `*(int*)(*(int*)(ent+0x1288)+8) = param_2`. Autoritatívny zdroj stavu.  
+- +0x0C = podstav/dôvod (state machine zapisuje 0/2/3/6/0xb vedľa hlavného stavu)  
+- +0x94 = pending request ID (setter FUN_00694050: ak ==param, nastaví -1;  
+  NIE je to aktuálny stav — vyvrátené)  
+- +0x98 = flag/timer (nastavuje sa pri stave 0xE)  
+- +0xB4 = nuluje sa pri stave 0xF  
+- Konštruktor FUN_0065d670: *this=0xE6905C, +0x0C=2, +0x94=-1.  
+- Species vetva: ak ent+0x121C == 0x25 → CWolfAI (FUN_00661fe0) namiesto CAnimalAI.  
   
 ### ZVIERACÍ POINTER CHAIN — OVERENÝ, statická kotva  
 DAT_0138e640 (RVA 0xF8E640) = world objekt  
@@ -94,8 +76,6 @@ radar entita = pool_entita + 0x11B0
   žiadny heap scan. Re-chain každých 60 cyklov pre nové spawny.  
 - 565 entít / 21 grp skupín = KOMPLET mgrA. Chýbajúce druhy (mallard, goose,  
   rabbit) na mape nie sú — nie je to strata dát.  
-- Korelácia: prechod scan→chain znížil st=0/? entity z ~5% na ~1% — scan  
-  nachádzal aj mŕtve/recyklované sloty mimo aktívny zoznam.  
   
 ### Species názov — FINÁLNE RIEŠENIE (radar3a.py disp_name)  
 - Druh = SPECIES[sid] (facts.json tabuľka, autoritatívne, vždy prítomné)  
@@ -129,8 +109,17 @@ radar entita = pool_entita + 0x11B0
   
 ### Hráč  
 - Pozícia cez statický pointer chain (PLAYER_POS_PTR_RVA) + cache + auto fallback  
-- HIDE sid: 22/32/48 = psy (german_pointer, Dog_Labrador, shepherd) —  
-  companion AI, stav nečitateľný, filtrovať podľa sid  
+- HIDE sid: 22/32/48 = psy (german_pointer, Dog_Labrador, shepherd)  
+  
+### Pes (companion) — INÝ AI SYSTÉM  
+- Pes v chaine existuje (grp sid=22/32/48, n=8, spawned=0), ale:  
+  +0x0D20 handler = 0x012D8D4C (INÝ než zvieratá 0x012D905C — druhá vtable  
+  dvojica z ctor vetvy FUN_00651180)  
+  +0x0D28 = 0xFFFFFFFF, +0x1288 = float (nie pointer) → žiadny CAnimalAI  
+- Záver: pes má companion AI (iná trieda), stav sa z CAnimalAI offsets  
+  nedá prečítať. Radar filtruje psy podľa sid (22/32/48) — nie podľa stavu.  
+- spawned=0 pri n=8 u psích grp — spawned counter u companion typov  
+  nesleduje to, čo u zvierat.  
   
 ## DUCHOVIA — VŠETKY POKUSY O DISKRIMINÁTOR ZLYHALI  
 - PROBLÉM: radar obsahuje entity, ktoré v mape nie sú (duchovia) — zobrazujú  
@@ -145,35 +134,36 @@ radar entita = pool_entita + 0x11B0
   PREMIEŠANÉ s normálnymi na reálnych pozíciách v mape (roe deer st=0 vedľa  
   idle roe deer v tej istej grp). Nie sú to duchovia — sú to pravdepodobne  
   živé zvieratá, ktorých stav sa číta zle alebo z iného miesta.  
-- stav==0: NIE duch — VIZUÁLNE OVERENÉ: ptarmigan st=0 na 58m bežal, dýchal,  
-  neodlíšiteľný od ostatných; po ulovení sa zmenil diff (pozri Death diff).  
-  st=0 = AI+8 hlási 0 = žiadne aktívne správanie, ALEBO entita bez AI objektu.  
+- stav==0: NIE duch — živé zviera so zle prečítaným stavom. Nefiltrovať.  
 - AKTUÁLNY STAV: duchovia sa NEDÁ odfiltrovať. Jediný overený diskriminátor  
   "uvidím zviera" je pos_ok (súradnice v mape). fl1230 k duchom nepomáha.  
   
-## MAPA STAVOV (primárne AI+8; +0xD28 je stale mirror)  
-- SetState = FUN_0065a170: `*(ai+8) = param_2`; volaná z FUN_00653ff0  
-  (hlavný state machine, ~40 call sites), FUN_006844d0, FUN_005c6dd0,  
-  FUN_0069bf00 a ďalších.  
-- Overené hodnoty AI+8 z kódu: 0 (počiatočný/žiadne správanie), 2, 3, 6, 7  
-  (dead — overené na mŕtvom ptarmiganovi), 8, 9 (alert), 0xB (harvest —  
-  čistí ent+0x1330), 0xD, 0xE (setuje ai+0x98), 0xF (čistí ai+0xB4), 0x10,  
-  0x11, 0x12, 0x14-0x1D.  
-- idle/spooked/burrow/standing/kennel — mapa v radar3a.py ST_NAME  
+## MAPA STAVOV — PRIMÁRNY ZDROJ: CAnimalAI+8 (nie ent+0xD28!)  
+- SetState FUN_0065a170: `*(int*)(*(int*)(ent+0x1288)+8) = param_2` —  
+  OVERENÉ Z KÓDU, ~40 call sites (hlavne FUN_00653ff0 state machine).  
+- ent+0xD28 = STALE MIRROR — žiadna funkcia v kóde nepíše priamo na +0xD28  
+  (0 hitov); drží posledný známy stav, nie live hodnotu. Nespoľahlivé.  
+- ent+0x1218 bit 0x100 = redukovaná simulácia (lazy AI) — radar label "sim".  
+- Vedľajšie efekty stavov (z SetState): 0xE→AI+0x98 timer, 0xB→maže ent+0x1330  
+  (dead/harvest cleanup), 0xF→nuluje AI+0xB4.  
+- Overené hodnoty z kódu (AI+8): 0=žiadne správanie, 2=idle, 7=dead,  
+  9=alert, 0xB=harvest/dead, 0xE, 0xF, 0x10-0x19 = behavior stavy.  
+- Známe z +0xD28 mirror (stále platné ako orientačná mapa):  
+  idle/spooked/burrow/standing/kennel — mapa v radar3a.py ST_NAME  
 - NESÚLAD s pozorovaním (bod 6, ČIASTOČNE VYRIEŠENÝ):  
-  * st=0 = AI+8=0 — legitímna hodnota "žiadne správanie" (vizuálne overené  
-    živé zviera), ALEBO entita bez AI objektu. NIE duch.  
-  * st=? (0xFFFFFFFF) = AI objekt neexistuje alebo AI+8=0xFFFFFFFF —  
-    u psov na sentineli = kennel slot; u bear/moose na 1km+ = AI sa  
-    pravdepodobne vytvorí až pri aktivácii (lazy init).  
-  * "sim" = ent+0x1218&0x100 + AI+8=0 — redukovaná simulácia (ďaleké entity).  
-  * "burrow" na reindeeroch — per-species význam (migrácia mimo mapy?).  
-  * st=20 na ptarmiganoch — mimo ST_NAME, neznáme.  
-  * +0xD28 mirror drží STALE hodnoty (kennel=18 tam kde AI+8=0) — nepoužívať  
-    ako primárny zdroj.  
+  * st=0 = AI+8==0 = "žiadne správanie" — živé zviera, vizuálne overené  
+    (ptarmigan 0x23EA4A70 na 66m bežal a dýchal). NIE duch, NIE chyba.  
+  * st=? (0xFFFFFFFF) = entita bez inicializovanej AI (psy na sentineli,  
+    bear/moose >1km — pravdepodobne lazy AI init)  
+  * "burrow" na reindeeroch — per-species význam (migrujúce stádo mimo mapy)  
+  * st=20 na ptarmiganoch — mimo ST_NAME, neznáme  
+  * "standing!" — stav s '!' z disp_name logiky, skontrolovať  
+  * Väčšina st=0/? je na ĎALEKÝCH entitách — konzistentné s lazy AI  
+- Rozdiel 3a vs 3b (522 entít, 4 rozdiely): AI+8 a +0xD28 sa rozchádzajú  
+  len na sim/kennel entitách — potvrdzuje, že +0xD28 je stale cache.  
   
 ## MŔTVE CESTY (nepokračovať)  
-- mgrA+0x24C vector (6996 objektov vt 0xA68E90) — malé uniformné objekty,  
+- mgrA+0x24C vector (6996 objekty vt 0xA68E90) — malé uniformné objekty,  
   nie entity (ID=šum, pos=0)  
 - mgrA+0x0A4/+0x0C4 — len ďalšie template pooly (vt 0xA68D4C, 6-7 ks)  
 - world+0x28/+0x2C/+0x30/+0x34/+0x38 — manažéry iných systémov  
@@ -192,15 +182,13 @@ radar entita = pool_entita + 0x11B0
   zvieratá na reálnych pozíciách, nie spawn queue na hráčovi  
 - away/dormant/nosim filtrácia — zrušená; spawned=0 entity sú živé a patria  
   do tabuľky; jediný filter je HIDE (psy/kennel) a harvest (st==11)  
-- +0x01E0 ako corpse pointer — VYVRÁTENÉ: falošné pozitívy na živých  
-  medveďoch/ptarmiganoch (nenulový aj u živých)  
-- +0x01F4==47 ako dead marker — VYVRÁTENÉ: falošné pozitívy na živých  
-  ptarmiganoch (47 je bežná hodnota, nie death flag)  
-- AI+0x94 ako stav — VYVRÁTENÉ: je to pending request ID (setter čistí na  
-  0xFFFFFFFF), nie aktuálny stav; +0x94 sa používa v 2570 funkciách ako  
-  generický offset  
-- AI+0xC ako primárny stav — VYVRÁTENÉ: je to podstav/dôvod; čítanie  
-  odtiaľ znivočilo všetky stavy na 0  
+- +0x01E0 ako corpse pointer — VYVRÁTENÉ (živé ptarmigany ho mali nenulové)  
+- +0x01F4==47 ako dead marker — VYVRÁTENÉ (živé ptarmigany ho mali =47)  
+- AI+0x94 ako stav — VYVRÁTENÉ (je to pending request ID, nie aktuálny stav)  
+- AI+0xC ako primárny stav — VYVRÁTENÉ (je to podstav/dôvod; čítanie odtiaľ  
+  zabilo všetky stavy na 0)  
+- ent+0xD28 ako primárny stav — VYVRÁTENÉ (stale mirror, žiadny priamy zápis  
+  v kóde; AI+8 je autoritatívny)  
   
 ## OTVORENÉ  
 - Ghost diskriminátor — neexistuje známy; kandidáti: +0x1218 flags,  
@@ -216,15 +204,11 @@ radar entita = pool_entita + 0x11B0
   pri renderi. NEVYRIEŠENÉ — bod 5.  
 - Per-entity gender offset — grp textúra bez _male/_female (reindeer_01,  
   red_fox, feral_hog) nedáva pohlavie; diff M/F entít rovnakej grp  
-- Kto píše do ent+0xD28 — žiadny priamy zápis v kóde; mirror sa plní  
-  nepriamo (memcpy/serializácia z AI objektu?). Nájsť by vysvetlilo,  
-  prečo je stale. OTVORENÉ.  
-- Lazy AI init — kedy sa CAnimalAI vytvára pre entity s AI+8=0/0xFFFFFFFF?  
-  Hypotéza: pri aktivácii (vzdialenosť/alert/render). Overiť v Ghidre  
-  volajúcich ctor FUN_0065d670 mimo spawnu.  
-- Dead marker — stav 7 v AI+8 je dead (overené), ale entity bez AI objektu  
-  ho nemajú; univerzálny corpse flag zatiaľ neexistuje (+0x01E0/+0x01F4  
-  vyvrátené). Per-species overiť.  
+- Stav — VYRIEŠENÉ čiastočne: primárny zdroj AI+8 (ent+0x1288→+8).  
+  st=0 = žiadne správanie (overené vizuálne). st=? = bez AI objektu.  
+  OTVORENÉ: kto píše do ent+0xD28 (nepriamy zápis, mirror zdroj neznámy);  
+  či ? entity majú AI inde (lazy init); univerzálny dead marker  
+  (AI+8=7 funguje, ale ent+0xD28=11 je harvest — dva rôzne "dead" stavy).  
 - Zaradiť globály DAT_0138e660 / DAT_014b301c / DAT_014b311c  
 - Význam fl1230 — nie spawn; zistiť čo skutočne je (diff fl0 vs fl1 entít)  
 - Migrujúce zvieratá: pos_ok detekcia funguje (offmap = pozícia mimo mapy);  
