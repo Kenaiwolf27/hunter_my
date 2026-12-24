@@ -132,15 +132,16 @@ public sealed partial class State
     /// reports it when the hunt ends) and `seconds` the time since it started; `end` is null for an open hunt. `collectables` are the hunt's pickups `{name, score, ts}` (name from the catalogue, "#id" without one; a hunt made here only: a restored hunt's backup holds
     /// per-type sums, no pickups), `antlers` its shed antlers `{species, double, score}` (a restored hunt's are its backup's), `achievements` `{title, description, value, icon}` of the thresholds the hunt earned
     /// (the connect definitions' texts): for a hunt made here those whose earn time is its close, so never one a restore or a server start earned; for a restored hunt those its backup lists as earned between its start and its end. `kills` are
-    /// `{id, species, speciesId, weapon, ammo, distanceM, score, harvestValue, weightKg, when, shots, organs, weaponsUsed, sheet}`: the weapon, ammo and distance of the last hit, `shots` the number of hits, `weaponsUsed` the distinct weapons of the hits in the order of the first one, `speciesId` the animal's species id (0 where it has none) and `organs` the distinct organ ids (<see cref="ScorePage.OrganIds"/>) of all the hits, ascending, which the card draws over the animal's outline (`/hunters/_organs/<speciesId>/<male|female|organ id>.png`, <see cref="HuntersApi"/>); `sheet` says the kill has a score sheet (`/score/&lt;id&gt;`): a kill made here, or a restored one whose backup saved its page. For the player's own page
-    /// (<paramref name="own"/>) a kill made here also has `taxidermy: {end, ems, gms, skull, done}` (<see cref="TaxidermyOffers"/>); a restored kill and anyone else's page have none. `photo` is the kill's trophy shot (the game's link of
+    /// `{id, species, speciesId, weapon, ammo, distanceM, score, harvestValue, weightKg, when, shots, organs, weaponsUsed, sheet}`: the weapon, ammo and distance of the last hit, `shots` the number of hits, `weaponsUsed` the distinct weapons of the hits in the order of the first one, `speciesId` the animal's species id (0 is a species; no key where it has none) and `organs` the distinct organ ids (<see cref="ScorePage.OrganIds"/>) of all the hits, ascending, which the card draws over the animal's outline (`/hunters/_organs/<speciesId>/<male|female|organ id>.png`, <see cref="HuntersApi"/>); `sheet` says the kill has a score sheet (`/score/&lt;id&gt;`): a kill made here, or a restored one whose backup saved its page. For the player's own page
+    /// (<paramref name="own"/>) a kill made here also has `taxidermy: {end, ems, gms, skull, done}` (<see cref="TaxidermyOffers"/>); a restored kill and anyone else's page have none; `harvestGm`, the gm$ the harvests paid (<see cref="HarvestGm"/>), is likewise the player's own only, for a hunt made here. `photo` is the kill's trophy shot (the game's link of
     /// the original) as the website link of <paramref name="viewer"/> (<see cref="DisplayLink"/>) on any page. Each of `antlers` also has the `id` its sheet opens with (`GET /hunters/&lt;handle&gt;/antler/&lt;id&gt;`, <see cref="PublicAntler"/>). Null for an unknown hunt.</summary>
     public JsonObject? PublicHunt(long account, long? id, bool own = false, long viewer = 0, string site = "")
     {
         if (JsonNode.Parse(ExpeditionReply(account, "null"u8.ToArray(), id is { } i ? Encoding.UTF8.GetBytes($"expedition_id={i}") : null)) is not JsonObject reply || reply["expedition"] is not JsonObject e)
             return null;
-        HashSet<long> sheets;
+        HashSet<long> sheets, carcasses;
         bool tentHunt, madeHere = false;
+        long? harvestGm = null;  // the owner's only, of a hunt made here: a restored hunt has no payment rows
         var collectables = new JsonArray();
         var achievements = new JsonArray();
         long start = Integer(e["start_ts"]), end = Integer(e["end_ts"]), open = 0;  // open: the seconds since a hunt made here started, while it is open
@@ -157,10 +158,14 @@ public sealed partial class State
         {
             sheets = [.. con.Rows("SELECT kill_id FROM kills WHERE account_id = $a").Select(r => (long)r[0])];
             var huntId = Integer(e["id"]);
+            carcasses = [.. con.Rows("SELECT kill_id FROM harvests WHERE account_id = $a AND json_extract(body, '$.expedition_id') = ? AND json_extract(body, '$.base_texture') = ?", huntId, Facts.CarcassTexture)
+                .Select(r => (long)r[0])];
             tentHunt = con.Scalar("SELECT 1 FROM expeditions WHERE account_id = $a AND id = ? AND (tent IS NOT NULL OR host_tent IS NOT NULL)", huntId) is not null;
             if (con.Rows("SELECT first_event FROM expeditions WHERE account_id = $a AND id = ?", huntId).FirstOrDefault() is { } made)  // else a restored hunt
             {
                 madeHere = true;
+                if (own)
+                    harvestGm = HarvestGm(con, (reply["kills"] as JsonArray ?? []).Select(k => Integer(k?["id"])));
                 var next = con.Scalar("SELECT MIN(first_event) FROM expeditions WHERE account_id = $a AND id > ?", huntId) is long u ? u : long.MaxValue;
                 if (!Py.IsNum(e["end_ts"]))
                     open = Math.Max(0, (long)(Clock() - Real(e["start_ts"])));
@@ -196,10 +201,14 @@ public sealed partial class State
                 ["gender"] = !Py.IsNum(k["gender"]) ? "" : Real(k["gender"]) == 0 ? "male" : "female", ["texture"] = ScorePage.Texture(k["texture"], textures), ["scoreType"] = Py.IsStr(info?["scoreType"]) ? Py.Str(info!["scoreType"]) : "",
                 ["weapon"] = ItemOf(hit, "weapon_id"), ["ammo"] = ItemOf(hit, "ammo_id"),
                 ["distanceM"] = Real(hit?["distance"]) / 1000, ["score"] = Real(info?["score"]), ["harvestValue"] = Real(info?["harvest_value"]), ["weightKg"] = Real(k["weight"]) / 1000, ["when"] = Integer(info?["confirmTs"]),
-                ["shots"] = hits.Count, ["speciesId"] = TryKey(k["species"], out var speciesId) && speciesId is > 0 and < 10000 ? speciesId : 0,
+                ["shots"] = hits.Count,
                 ["organs"] = new JsonArray([.. hits.SelectMany(h => ScorePage.OrganIds(Integer(h["organ"]))).Distinct().Order().Select(o => (JsonNode?)o)]), ["weaponsUsed"] = new JsonArray([.. hits.Select(h => ItemOf(h, "weapon_id")).Where(n => n != "").Distinct().Select(n => (JsonNode?)n)]),
                 ["sheet"] = sheets.Contains(killId) || pages.Value.Contains(SavedPageName(killId)), ["photo"] = KillPhotoLink(info?["photo"], account, viewer, site),
             };
+            if (TryKey(k["species"], out var speciesId) && speciesId is >= 0 and < 10000)
+                kill["speciesId"] = speciesId;  // 0 is a species: a kill without one has no id, not a null an older page cannot read
+            if (carcasses.Contains(killId))
+                kill["carcass"] = true;  // the page says so: it counts for nothing (#2175)
             if (offers.TryGetValue(killId, out var offer))
                 kill["taxidermy"] = offer;
             return kill;
@@ -213,6 +222,8 @@ public sealed partial class State
             ["kills"] = new JsonArray([.. (reply["kills"] as JsonArray ?? []).Select(Kill)]),
         };
         hunt["collectableTypes"] = C(view?["collectables"]) ?? new JsonArray();
+        if (harvestGm is { } gm)
+            hunt["harvestGm"] = gm;
         SetStart(hunt, e["location_id"], tentHunt);
         return hunt;
     }
@@ -231,8 +242,10 @@ public sealed partial class State
         JsonObject sheet, kill;
         string species, reserve;
         long? reserveId;
+        var carcass = false;
         if (LoadKill(account, killId) is { } k)
         {
+            carcass = k.Carcass;
             sheet = Scoring.SheetData(k.Features is null ? -1 : (int)Py.L(k.Sp), k.Features, k.Kill["weight"]);
             (kill, species, reserve, reserveId) = (k.Kill, k.SpeciesName, k.ReserveName, k.ReserveId);
         }
@@ -252,6 +265,8 @@ public sealed partial class State
         string At(string axis) => info["pos"] is JsonObject pos && pos[axis] is JsonValue ? Py.Str(pos[axis]) : "";
         var texture = ScorePage.Texture(kill["texture"], textures);
         sheet["species"] = species;
+        if (carcass)
+            sheet["carcass"] = true;  // the sheet says so, as the hunt page does (#2175)
         sheet["weapon"] = ItemName(shot?["weapon_id"]);
         sheet["scope"] = ItemName(shot?["scope_id"]) != "";
         sheet["ammo"] = ItemName(shot?["ammo_id"]);

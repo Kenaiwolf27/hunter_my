@@ -459,6 +459,25 @@ public sealed class Store
         }
     }
 
+    /// <summary>Rows of `trophy_posts` of an account that is gone (all, or just `id`, which the caller deletes next): a post that is still on Discord becomes `deleting` (the feed's loop deletes the message and then the row), the others go.</summary>
+    internal static void DropTrophyRowsOfGoneAccounts(Db con, long? id = null)
+    {
+        var gone = id is { } a ? $"account_id = {a}" : "account_id NOT IN (SELECT id FROM accounts)";
+        con.Exec($"UPDATE trophy_posts SET state = 'deleting', due_ts = 0, tries = 0 WHERE state IN ('posted', 'deleting') AND message_id IS NOT NULL AND {gone}");
+        con.Exec($"DELETE FROM trophy_posts WHERE state <> 'deleting' AND {gone}");
+    }
+
+    // #2053, the trophy feed (docs/server.md#trophy-feed): one row per animal (`individual`: minus the id of the kill the shot shows, #2167; the column keeps its name and the key for a rollback) whose trophy shot waits to be posted to Discord, was posted, or was skipped. `photo_id` is the newest shot of the animal, `due_ts` when it is
+    // posted (each new shot pushes it back), `state` waiting, posted, skipped or failed, `tries` the failed attempts, `message_id` Discord's id of the post (kept to delete it with the picture), `webhook_id` and `channel_id` the webhook that posted it and its channel (a delete goes only through the same webhook), `posted_ts` when. Shared, not in PlayerTables; every
+    // start and guarded by IF NOT EXISTS (`Version` unchanged). NO foreign key, like `present_hunts`: a restore that gives an account another user id would fail at commit on rows that stay with the old id; `DeleteAccount` drops the account's, `Restorer.Adopt` moves them.
+    const string TrophyPosts = """
+        CREATE TABLE IF NOT EXISTS trophy_posts (
+            account_id INTEGER NOT NULL, individual INTEGER NOT NULL, photo_id INTEGER NOT NULL, due_ts INTEGER NOT NULL, state TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0,
+            message_id TEXT, posted_ts INTEGER, webhook_id TEXT, channel_id TEXT, PRIMARY KEY (account_id, individual)) WITHOUT ROWID;
+        CREATE INDEX IF NOT EXISTS trophy_posts_due ON trophy_posts (state, due_ts);
+        CREATE INDEX IF NOT EXISTS trophy_posts_photo ON trophy_posts (account_id, photo_id);
+        """;
+
     // #1977, the Christmas presents (docs/server.md, "Presents"): `present_hunts` the hunts whose connect placed an event's presents (a pickup pays only in one, by the `event` it recorded), `present_pickups` one row per pickup the server judged
     // (`collectable` the game's id, type and place of the pickup, so a resend in another hunt is the same row; `event_id` its first event row, which the missions and the community total read), `present_prizes` the gift of each tier item an account
     // was given (a second pass gives nothing; `gm` the gm$ of an item it paid back instead, which a restore that keeps the wallet keeps). `event` is the event's name and the year of its start (`christmas@2026`). Shared, not in PlayerTables; every start and guarded
@@ -487,7 +506,7 @@ public sealed class Store
             PRIMARY KEY (competition, place)) WITHOUT ROWID;
         """;
 
-    // the harvest checks' flags (#1975, HarvestChecks.cs): one row per flagged harvest (kill_id) or pickup (kill_id NULL), by its event row; `checks` the reasons, `state` flagged, refused, cleared or voided
+    // the harvest checks' flags (#1975, HarvestChecks.cs): one row per flagged harvest (kill_id) or pickup (kill_id NULL), by its event row; `checks` the reasons, `state` flagged, refused, cleared or voided, or carcass (no check's finding, #2175)
     // (`decided` when the operator set the last two); shared, not in PlayerTables
     const string HarvestFlagTables = $"""
         CREATE TABLE IF NOT EXISTS harvest_flags (
@@ -506,6 +525,10 @@ public sealed class Store
     // #1876: `photo_versions` is one counter per account, bumped after every write, delete and account delete in the picture store, by whichever process makes it (<see cref="KnownNamesPhotoStore"/>): a server whose name list of the
     // account was made at an older number lists again. Shared, not in PlayerTables; no foreign key and never deleted (the number only grows), every start and guarded by IF NOT EXISTS (`Version` unchanged: an older server ignores it).
     const string PictureVersionsTable = "CREATE TABLE IF NOT EXISTS photo_versions (account_id INTEGER PRIMARY KEY, v INTEGER NOT NULL) WITHOUT ROWID";
+
+    // #2138, the launchers' reports of whether the game of a launch has the client-side species (State.SetSpeciesContent): one row per launch that reported, kept while the launch has a token (PurgeExpired), so a restart of the server
+    // keeps what a running game is told. Shared, not in PlayerTables; every start and guarded by IF NOT EXISTS (`Version` unchanged). NO foreign key, like `present_hunts`; `DeleteAccount` drops the account's, `Restorer.Adopt` moves them.
+    const string SpeciesReports = "CREATE TABLE IF NOT EXISTS species_reports (account_id INTEGER NOT NULL, launch TEXT NOT NULL, ok INTEGER NOT NULL, PRIMARY KEY (account_id, launch)) WITHOUT ROWID";
 
     // #1729: `bundle_shares` is one row: `since`, when this server first started with the rule that a bundle's copies are tied to their share of the price in `purchases` (State.Charge). `admin backfill-bundle-shares` reads only the
     // payments before it, a later one wrote its own rows. Shared, not in PlayerTables.
@@ -926,6 +949,9 @@ public sealed class Store
         // additive column (#938), guarded by the column and not by the version (every start); an older server ignores it, so `Version` stays: the profile header picture the player chose ('' keeps the default one)
         if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('accounts') WHERE name = 'header_picture'")! == 0)
             con.Script("ALTER TABLE accounts ADD COLUMN header_picture TEXT NOT NULL DEFAULT ''");
+        // additive column (#2127), guarded by the column and not by the version (every start); an older server ignores it, so `Version` stays: the game's language of the account's latest launch (NULL: none noted)
+        if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('accounts') WHERE name = 'launch_language'")! == 0)
+            con.Script("ALTER TABLE accounts ADD COLUMN launch_language TEXT");
         // additive column (#1497), guarded by the column and not by the version (every start); an older server ignores it, so `Version` stays: how the pages write a date (NULL is the default, year-month-day)
         if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('accounts') WHERE name = 'date_format'")! == 0)
             con.Script("ALTER TABLE accounts ADD COLUMN date_format TEXT");
@@ -1040,6 +1066,11 @@ public sealed class Store
             if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('tokens') WHERE name = ?", column.Split(' ')[0])! == 0)
                 con.Script($"ALTER TABLE tokens ADD COLUMN {column}");
         con.Script("CREATE INDEX IF NOT EXISTS tokens_launch ON tokens (account_id, launch)");  // #1764, every start: the launch's deadline is read at every refresh
+        // additive column (#2053), guarded by the column and not by the version (every start); an older server ignores it, so `Version` stays: 0 when the player turned the trophy feed off (NULL is on)
+        if ((long)con.Scalar("SELECT COUNT(*) FROM pragma_table_info('accounts') WHERE name = 'trophy_feed'")! == 0)
+            con.Script("ALTER TABLE accounts ADD COLUMN trophy_feed INTEGER");
+        con.Script(TrophyPosts);  // #2053, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
+        DropTrophyRowsOfGoneAccounts(con);  // #2053, every start: the rows of accounts that are gone (a restore or an older server's delete) are cleaned like DeleteAccount does
         con.Script(StoreSalePicks);  // schema 45 (#1047), every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
         // #1159, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above: the hunterscore of every heartbeat with hunt events reads the open hunt's harvests through it (State.HuntStatsOf), not all the account's under the write lock
         con.Script("CREATE INDEX IF NOT EXISTS harvests_expedition ON harvests (account_id, json_extract(body, '$.expedition_id'))");
@@ -1090,9 +1121,12 @@ public sealed class Store
             con.Exec("INSERT INTO schema_marks VALUES (1402, ?, 0)", Now());  // last_event is the schema-41 mark's; unused here
             if (rows > 0) Console.WriteLine($"loadouts: {rows} empty loadouts added for {accounts} accounts that own more loadout slots than loadouts");
         }
+        con.Script(SpeciesReports);  // #2138, every start and guarded by its own IF NOT EXISTS (not by the version), like the steps above
+        con.Exec("INSERT OR IGNORE INTO schema_marks VALUES (2138, ?, 0)", Now());  // once: since when this database keeps the reports, a launch from before has none (State.LaunchPredatesReports)
         // #1458, every start and guarded by the column and by its own `ts IS NULL` (not by the version), like the steps above: `photos.ts`, the time the gallery is ordered by, is added and every picture without one gets it (State.FillPhotoTimes); a second start sets none
         if (State.FillPhotoTimes(con) is var (photoTimes, photoTimesImported) && photoTimes > 0)
             Console.WriteLine($"photo times set: {photoTimes} ({photoTimesImported} imported)");
+        State.KeyTrophyPosts(con);  // #2167 and #2226, every start, idempotent; after the photo times, which it reads
         // #1573, every start and guarded by its own IF NOT EXISTS (not by the version): `photo_counter` is the highest photo id ever handed out (State.NextPhotoId), seeded from the photos there are. `photos.id` is a bare
         // rowid, so without it deleting the newest photo lets the next one take its id, and with it the name (a name is made of the account and the id): the deleted photo's public link would open the new picture. An older server ignores the table
         con.Script("CREATE TABLE IF NOT EXISTS photo_counter (last INTEGER NOT NULL); INSERT INTO photo_counter SELECT COALESCE((SELECT MAX(id) FROM photos), 0) WHERE NOT EXISTS (SELECT 1 FROM photo_counter);");
@@ -1316,6 +1350,19 @@ public sealed class Store
     /// The pages look the name up themselves and show UTC for one they do not know, so the shape is all that is checked.</summary>
     public static bool ValidTimeZone(string zone) => zone.Length == 0 || zone.Length <= 64 && System.Text.RegularExpressions.Regex.IsMatch(zone, @"\A[A-Za-z0-9_+\-]+(/[A-Za-z0-9_+\-]+){0,2}\z");
 
+    /// <summary>The game's language of the account's latest launch (<see cref="State.NoteLanguage"/>); null when none was noted.</summary>
+    public string? LaunchLanguageOf(long id)
+    {
+        using var con = Open();
+        return con.Scalar("SELECT launch_language FROM accounts WHERE id = ?", id) as string;
+    }
+
+    public void SetLaunchLanguage(long id, string code)
+    {
+        using var con = Open();
+        con.Exec("UPDATE accounts SET launch_language = ?1 WHERE id = ?2 AND launch_language IS NOT ?1", code, id);
+    }
+
     /// <summary>The time zone the account chose for the times of the pages (a tz database name); empty to follow the browser's (<see cref="SetTimeZone"/>).</summary>
     public string TimeZoneOf(long id)
     {
@@ -1366,6 +1413,26 @@ public sealed class Store
     {
         using var con = Open();
         return HarvestCardSettings.Parse(con.Scalar("SELECT harvest_card FROM accounts WHERE id = ?", id) as string, stored: true) ?? HarvestCardSettings.Default;
+    }
+
+    /// <summary>Whether the player's trophy shots may be posted to the Discord channel (#2053): on until the player turns it off.</summary>
+    public bool TrophyFeedOn(long id)
+    {
+        using var con = Open();
+        return con.Scalar("SELECT trophy_feed FROM accounts WHERE id = ?", id) is not 0L;
+    }
+
+    public void SetTrophyFeed(long id, bool on)
+    {
+        using var con = Open();
+        con.Exec("UPDATE accounts SET trophy_feed = ? WHERE id = ?", on ? null : 0L, id);
+    }
+
+    /// <summary>The Discord id the account linked (Linked Roles), null without a link.</summary>
+    public string? DiscordIdOf(long id)
+    {
+        using var con = Open();
+        return con.Scalar("SELECT discord_id FROM discord_links WHERE account_id = ?", id) as string;
     }
 
     /// <summary>The account's card token (<see cref="RotateCardToken"/>): "0" for an account that has none yet, null for an account that is not there.</summary>
@@ -1452,6 +1519,8 @@ public sealed class Store
         foreach (var table in new[] { "present_hunts", "present_pickups", "present_prizes" })
             con.Exec($"DELETE FROM {table} WHERE account_id = ?", id);  // no foreign key (the tables' comment)
         con.Exec("DELETE FROM daily_link_claims WHERE account_id = ?", id);
+        con.Exec("DELETE FROM species_reports WHERE account_id = ?", id);  // no foreign key (the table's comment)
+        DropTrophyRowsOfGoneAccounts(con, id);  // no foreign key (the table's comment); the account is deleted below, its Discord posts by the feed's loop
         con.Exec("DELETE FROM accounts WHERE id = ?", id);
         Aggregates.Rebuild(con, id);  // no account: its aggregate rows go
         con.Commit();
@@ -1915,6 +1984,13 @@ public sealed class Store
         return con.Scalar("SELECT launch FROM tokens WHERE hash = ?", Hash(token)) as string;
     }
 
+    /// <summary>Whether <paramref name="token"/> is a live token of <paramref name="account"/> whose launch is the account's latest, read on <paramref name="con"/> (the caller's transaction). Launches are ordered by their start, the oldest token of each, so a renewal of an older launch's token never makes it the latest.</summary>
+    public bool IsLatestLaunch(Db con, long account, string token)
+    {
+        var launch = con.Scalar("SELECT t.launch FROM tokens t JOIN accounts a ON a.id = t.account_id WHERE t.hash = ? AND t.account_id = ? AND (t.expires_ts IS NULL OR t.expires_ts > ?) AND a.banned = 0", Hash(token), account, Now()) as string;
+        return launch is not null && launch == con.Scalar("SELECT launch FROM tokens WHERE account_id = ? AND launch IS NOT NULL GROUP BY launch ORDER BY MIN(created_ts) DESC, MIN(rowid) DESC LIMIT 1", account) as string;
+    }
+
     /// <summary>The launch of a game token credential (null: none, a cookie session, or no credential).</summary>
     public string? LaunchOf(Credential? under)
     {
@@ -2243,6 +2319,7 @@ public sealed class Store
         using var con = Open();
         var now = Now();
         con.Exec("DELETE FROM tokens WHERE expires_ts <= ?", now);
+        con.Exec("DELETE FROM species_reports WHERE NOT EXISTS (SELECT 1 FROM tokens t WHERE t.account_id = species_reports.account_id AND t.launch = species_reports.launch)");  // a report goes with its launch
         con.Exec("DELETE FROM web_sessions WHERE expires_ts <= ?", now);
         PurgeDeletions(now);
     }

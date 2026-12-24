@@ -20,7 +20,7 @@ public sealed class ServerSeasonalEventsService(HttpClient http, ServerCookie co
         {
             using var request = cookie.Request(HttpMethod.Get, ServerAccountApi.Events);
             using var response = await http.SendAsync(request);
-            if (response.IsSuccessStatusCode && await response.Content.ReadFromJsonAsync<ServerEvents>() is { } s) return new(s.Play || s.Locked, s.Event?.Name, s.Event?.Reserves ?? [], s.Event?.StartHours is { Length: > 0 } hours ? hours : null, s.Locked);
+            if (response.IsSuccessStatusCode && await response.Content.ReadFromJsonAsync<ServerEvents>() is { } s) return new(s.Play || s.Locked, s.Event?.Name, s.Event?.Reserves ?? [], s.Event?.StartHours is { Length: > 0 } hours ? hours : null, s.Locked, s.Event?.Drawn);
             log.LogWarning("The server answered the seasonal events with {Status}: no event", (int)response.StatusCode);
         }
         catch (Exception e) when (e is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
@@ -48,7 +48,8 @@ public sealed class ServerSeasonalEventsService(HttpClient http, ServerCookie co
         var format = CompetitionValue.Formatter(c.Metric, (c.Top ?? []).Select(t => t.Value).Concat(c.Own is { } own ? [own.Value] : []));
         return new(c.Id, c.Name, c.State == "running", DateTimeOffset.FromUnixTimeSeconds(c.From), DateTimeOffset.FromUnixTimeSeconds(c.Until),
             c.Own is { } o ? new Standing(o.Rank, format(o.Value)) : null,
-            [.. (c.Top ?? []).Select(t => new EventTop(t.Rank, t.Handle, Avatars.Slot(t.Avatar), format(t.Value)))]);
+            [.. (c.Top ?? []).Select(t => new EventTop(t.Rank, t.Handle, Avatars.Slot(t.Avatar), format(t.Value)))],
+            [.. (c.Prizes ?? []).Select(p => new EventPrize(p.Place, p.Em, p.Gm, p.Trophy))], c.Animal, c.Metric, c.Order ?? "highest", c.State == "ended");
     }
 
     async Task<EventPanelData?> ReadPanel()
@@ -62,7 +63,7 @@ public sealed class ServerSeasonalEventsService(HttpClient http, ServerCookie co
                     [.. (p.Missions ?? []).Select(m => new EventMission(new(m.Id, m.Title, m.State, m.Desc ?? "", [.. m.Objectives.Select(o => new MissionObjective(o.Title, o.Done))], "", "", "", ""), m.Objectives.Count(o => o.Done), m.Rewards ?? []))],
                     [.. (p.Items ?? []).Select(i => new EventItem(i.Id, i.Name))],
                     p.Campaign, p.Banner ?? $"event-{p.Name}-banner", p.Background ?? $"event-{p.Name}-background", p.Presents,
-                    [.. (p.Competitions ?? []).Select(c => Competition(c))], p.Animals);
+                    [.. (p.Competitions ?? []).Concat(p.EndedCompetitions ?? []).Select(c => Competition(c))], p.Animals, p.Daily);
         }
         catch (Exception e) when (e is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException)
         {

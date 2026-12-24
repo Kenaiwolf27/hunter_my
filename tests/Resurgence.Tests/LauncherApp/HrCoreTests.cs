@@ -30,6 +30,7 @@ public class HrCoreTests
         public bool Resumed, Killed, ResumeFails;
         /// <summary>The game is gone: every read fails.</summary>
         public bool Gone;
+        public int? ExitCode { get; set; }
         /// <summary>What hr_core does once the game runs, given the block's address.</summary>
         public Action<Game, uint>? Init;
         public uint Image => image;
@@ -182,6 +183,45 @@ public class HrCoreTests
         game.Poke(block + HrCore.ReportLenAt, BitConverter.GetBytes((uint)text.Length));
         game.Poke(block + HrCore.StatusAt, BitConverter.GetBytes(status));
     };
+
+    // the spellings hr_core's content_folder::spell is tested on too: the two must give the server the same answer (#2186)
+    [Fact]
+    public void TheContentFoldersPathIsSpelledAsHrCoreSpellsItOnTheSharedCases()
+    {
+        var file = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "content_walk.json"))).RootElement;
+        foreach (var c in file.GetProperty("spellings").EnumerateArray())
+        {
+            var (path, page) = (c.GetProperty("path").GetString()!, c.GetProperty("page").GetUInt32());
+            // page 0 has no bytes of its own: the same as under the system's code page
+            var want = page == 0 ? HrCore.Spell(path, GetACP(), _ => null)
+                : c.GetProperty("bytes") is { ValueKind: System.Text.Json.JsonValueKind.Array } b ? b.EnumerateArray().Select(x => x.GetByte()).ToArray() : null;
+            Assert.Equal(want, HrCore.Spell(path, page, _ => null));
+        }
+        Assert.Equal("C:\\a"u8.ToArray(), HrCore.Spell(@"C:\a", 1252, _ => throw new InvalidOperationException()));
+        Assert.Equal("C:\\USER~1"u8.ToArray(), HrCore.Spell("C:\\\u00e9", 1252, _ => @"C:\USER~1"));
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    static extern uint GetACP();
+
+    [Theory]
+    [InlineData(null, 1, "PathUnreadable")]
+    [InlineData(199, 1, "Found")] // the folder's own limit of 200 bytes decides: the short archive leaves room below 259
+    [InlineData(200, 1, "Refused")]
+    [InlineData(154, 100, "Found")] // 259 bytes with the archive below it
+    [InlineData(155, 100, "Refused")]
+    public void TheContentsAnswerFollowsTheBytesOfTheFoldersSpelling(int? bytes, int name, string want)
+    {
+        var root = Path.Combine(Path.GetTempPath(), "hr-spell-" + Guid.NewGuid().ToString("N"));
+        var content = Directory.CreateDirectory(Path.Combine(root, "hunter-resurgence", "content")).FullName;
+        try
+        {
+            File.WriteAllText(Path.Combine(content, new string('p', name) + ".arc"), "x");
+            File.WriteAllText(Path.Combine(content, new string('p', name) + ".tab"), "x");
+            Assert.Equal(want, HrCore.ContentIn(root, new LauncherProfile(false), _ => bytes is { } n ? new byte[n] : null).ToString());
+        }
+        finally { Directory.Delete(root, true); }
+    }
 
     // the cases hr_core's content folder module is tested on too (native/hr_core/tests_data/vectors/content_walk.json, linked into this project): the launcher's check and hr_core's cannot disagree
     [Fact]
@@ -473,9 +513,17 @@ public class HrCoreTests
         Assert.Equal("hr_core did not answer", HrCore.Start(running, new(0), null, dll, TimeSpan.FromMilliseconds(20)).Refused);
 
         var gone = Exe();
-        gone.Init = (g, _) => g.Gone = true;
-        Assert.Equal(new HrCore.Outcome(false, "the game ended while hr_core ran"), HrCore.Start(gone, new(0), null, dll));
+        gone.Init = (g, _) => (g.Gone, g.ExitCode) = (true, -1073741819); // an access violation
+        var log = new LogLines();
+        // the reason stays one text, so that refusals group by it; how and when the game ended is its own line
+        var ended = HrCore.Start(gone, new(0), log, dll);
+        Assert.Equal(new HrCore.Outcome(false, "the game ended while hr_core ran", ExitCode: -1073741819, Ran: ended.Ran), ended);
+        Assert.Matches($@"^The game ended while hr_core ran: exit code -1073741819 \(0x{-1073741819:X8}\), \d+ ms after the resume$", Assert.Single(log.Seen));
         Assert.True(gone.Killed);
+        // a block that cannot be read in a game that still runs is not called an end
+        var unreadable = Exe();
+        unreadable.Init = (g, _) => g.Gone = true;
+        Assert.Equal("hr_core's status could not be read, the game still runs", HrCore.Start(unreadable, new(0), null, dll).Refused);
 
         var stuck = Exe();
         stuck.ResumeFails = true;
@@ -516,7 +564,7 @@ public class HrCoreTests
     }
 
     static readonly string[] Fixes = ["goose_call", "rabbit_sound", "coat_table", "dog_answer", "joint_guard", "empty_fetch", "shot_weapon_name", "help_hint", "confirm_score", "predator_self", "rack_draw", "pellet_organs",
-        "lodge_join", "lodge_flag", "lodge_far", "lodge_visibility", "lodge_recount", "remote_kill", "spawn_fuel", "shot_scale", "animation_list", "frameless_start", "day_end", "key_bindings", "decompression", "crash_redirect", "species_slots", "species_kin", "antler_location", "content_folder", "guest_clock", "log_lock", "payload"];
+        "lodge_join", "lodge_flag", "lodge_far", "lodge_visibility", "lodge_recount", "remote_kill", "spawn_fuel", "lost_track", "migration_spot", "shot_scale", "animation_list", "frameless_start", "day_end", "key_bindings", "decompression", "crash_redirect", "species_slots", "species_kin", "antler_location", "content_folder", "guest_clock", "guest_calls", "log_lock", "payload"];
 
     static (List<string> Lines, List<LogLevel> Levels, HrCore.Outcome Outcome) Logged(string report)
     {
@@ -541,8 +589,8 @@ public class HrCoreTests
             "The game's goose call patch is applied", "The game's rabbit sound patch is applied", "The game's coat table patch is applied", "The game's dog answer patch is applied", "The game's joint guard is applied",
             "The game's empty fetch patch is applied", "The game's shot weapon name patch is applied", "The game's help hint patch is applied", "The game's confirm kill score patch is applied", "The game's own-predator patch is applied",
             "The game's antler build patch is applied", "The game's pellet organ patch is applied", "The game's lodge join patch is applied", "The game's lodge mark patch is applied", "The game's far lodge patch is applied",
-            "The game's lodge visibility patch is applied", "The game's lodge recount patch is applied", "The game's remote kill patch is applied", "The game's spawn fuel patch is applied", "The game's screenshot size patch is applied", "The game's animation list patch is applied",
-            "The game's frameless start patch is applied", "The game's end of day patch is applied", "The game's key binding patch is applied", "The game's decompression patch is applied", "The game's crash reporter is redirected to " + Host, "The game's species slots patch is applied", "The game's species kin patch is applied", "The game's antler location patch is applied", "The game's content folder patch is applied", "The game's guest clock patch is applied", "The game's log lock is applied",
+            "The game's lodge visibility patch is applied", "The game's lodge recount patch is applied", "The game's remote kill patch is applied", "The game's spawn fuel patch is applied", "The game's lost track patch is applied", "The game's migration spot patch is applied", "The game's screenshot size patch is applied", "The game's animation list patch is applied",
+            "The game's frameless start patch is applied", "The game's end of day patch is applied", "The game's key binding patch is applied", "The game's decompression patch is applied", "The game's crash reporter is redirected to " + Host, "The game's species slots patch is applied", "The game's species kin patch is applied", "The game's antler location patch is applied", "The game's content folder patch is applied", "The game's guest clock patch is applied", "The game's guest calls patch is applied", "The game's log lock is applied",
             "The game's payload is started"], applied);
         Assert.All(levels, l => Assert.Equal(LogLevel.Information, l));
         Assert.Equal(new HrCore.Outcome(true, null, true, true), outcome);
@@ -556,12 +604,12 @@ public class HrCoreTests
             "The game's own-predator patch is not applied" + Without + "no predator_self", "The game's antler build patch is not applied" + Without + "no rack_draw", "The game's pellet organ patch is not applied" + Without + "no pellet_organs",
             "The game's lodge join patch is not applied" + Without + "no lodge_join", "The game's lodge mark patch is not applied" + Without + "no lodge_flag", "The game's far lodge patch is not applied: no lodge_far",
             "The game's lodge visibility patch is not applied: no lodge_visibility", "The game's lodge recount patch is not applied" + Without + "no lodge_recount", "The game's remote kill patch is not applied" + Without + "no remote_kill",
-            "The game's spawn fuel patch is not applied" + Without + "no spawn_fuel", "The game's screenshot size patch is not applied" + Without + "no shot_scale", "The game's animation list patch is not fully applied: no animation_list",
+            "The game's spawn fuel patch is not applied" + Without + "no spawn_fuel", "The game's lost track patch is not applied" + Without + "no lost_track", "The game's migration spot patch is not applied" + Without + "no migration_spot", "The game's screenshot size patch is not applied" + Without + "no shot_scale", "The game's animation list patch is not fully applied: no animation_list",
             "The game's frameless start patch is not applied, the window is made borderless after it opens: no frameless_start",
             "The game's end of day patch is not applied: no day_end",
             "The game's key binding patch is not applied, the game starts anyway (each template keeps its length, a template written calls the pages' callback object, one not written does nothing as before): no key_bindings",
             "The game's decompression patch is not applied" + Without + "no decompression", "The game's crash reporter stays off, the game starts as it is: no crash_redirect", "The game's species slots patch is not applied, the game starts without the content folder: no species_slots",
-            "The game's species kin patch is not applied, the game starts without the content folder: no species_kin", "The game's antler location patch is not applied, the game starts without the content folder: no antler_location", "The game's content folder patch is not applied" + Without + "no content_folder", "The game's guest clock patch is not applied" + Without + "no guest_clock", "The game's log lock is not applied" + Without + "no log_lock",
+            "The game's species kin patch is not applied, the game starts without the content folder: no species_kin", "The game's antler location patch is not applied, the game starts without the content folder: no antler_location", "The game's content folder patch is not applied" + Without + "no content_folder", "The game's guest clock patch is not applied" + Without + "no guest_clock", "The game's guest calls patch is not applied" + Without + "no guest_calls", "The game's log lock is not applied" + Without + "no log_lock",
             "The game's payload is not started" + Without + "no payload"], refused);
         Assert.All(refusedLevels, l => Assert.Equal(LogLevel.Warning, l));
         Assert.Equal(new HrCore.Outcome(true, null, false, false), refusedOutcome);
@@ -666,9 +714,9 @@ public class HrCoreTests
 
         var log = new LogLines();
         var game = SuspendedProcess.Create(Info(), log)!;
-        var (resumed, refused, _) = GameProcess.Patch(game, null, log, dll: dll);
-        Assert.Null(refused);
-        Assert.True(resumed);
+        var outcome = GameProcess.Patch(game, null, log, dll: dll);
+        Assert.Null(outcome.Refused);
+        Assert.True(outcome.Resumed);
         using (var started = game.Started())
         {
             for (var waited = Stopwatch.StartNew(); started.ExitCode() is null && waited.Elapsed < TimeSpan.FromSeconds(30);) Thread.Sleep(10);
@@ -679,9 +727,9 @@ public class HrCoreTests
 
         File.Delete(marker);
         var direct = SuspendedProcess.Create(Info(), log)!;
-        (resumed, refused, _) = GameProcess.Patch(direct, (Canonical, Host), log, dll: dll);
-        Assert.False(resumed);
-        Assert.Equal("the game's built-in host name is not game_web_host", refused);
+        outcome = GameProcess.Patch(direct, (Canonical, Host), log, dll: dll);
+        Assert.False(outcome.Resumed);
+        Assert.Equal("the game's built-in host name is not game_web_host", outcome.Refused);
         Thread.Sleep(200);
         Assert.False(File.Exists(marker));
     }

@@ -24,8 +24,13 @@
     <Content Include="$(PkgSkiaSharp_NativeAssets_Linux_NoDependencies)\LICENSE.txt" Link="licences\SkiaSharp-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="fonts\*" LogicalName="fonts/%(Filename)%(Extension)" />
     <EmbeddedResource Include="leaflet\**" LogicalName="leaflet/%(Filename)%(Extension)" />
+    <!-- our own stand-in pictures (GameAssets.Paw) -->
+    <EmbeddedResource Include="pictures\*" LogicalName="pictures/%(Filename)%(Extension)" />
     <!-- the labels, species and organs texts of the harvest card (ShareCard.cs) -->
     <EmbeddedResource Include="card-texts.json" LogicalName="card-texts.json" />
+    <EmbeddedResource Include="inbox-texts.json" LogicalName="inbox-texts.json" />
+    <!-- the scripts of the in-game pages that are this server's own (ClientPages.cs, PreviousPage.cs) -->
+    <EmbeddedResource Include="pages\*" LogicalName="pages/%(Filename)%(Extension)" />
     <!-- error tracking, shared with the website (docs/server.md#error-tracking) -->
     <Compile Include="..\..\src\Shared\ErrorReports.cs" Link="ErrorReports.cs" />
   </ItemGroup>
@@ -34,8 +39,8 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
     <PackageReference Include="Sentry.AspNetCore" Version="7.1.0" />
-    <PackageReference Include="SkiaSharp" Version="3.119.1" />
-    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.1" GeneratePathProperty="true" />
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" GeneratePathProperty="true" />
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
   </ItemGroup>
 

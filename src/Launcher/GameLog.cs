@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Extensions.Logging;
 
 namespace Resurgence.Launcher;
@@ -57,8 +58,7 @@ static class GameLog
         {
             if (line.IndexOf("V1 -> POST ", StringComparison.Ordinal) is var q and >= 0 && IsCall(line[(q + 11)..], "/connect"))
                 asked = true;
-            else if (line.IndexOf("V1 <- ", StringComparison.Ordinal) is var a and >= 0 && line[(a + 6)..] is var answer && answer.IndexOf(": ", StringComparison.Ordinal) is var colon and > 0
-                && int.TryParse(answer[..colon], out var s) && IsCall(answer[(colon + 2)..], "/connect"))
+            else if (ConnectAnswer(line, out var s))
             {
                 (asked, status) = (true, s);
                 ok |= s == 200;
@@ -66,6 +66,43 @@ static class GameLog
         }
         return (asked, ok ? 200 : status);
     }
+
+    /// <summary>The line is an answer to the game's connect, with its <paramref name="status"/>.</summary>
+    static bool ConnectAnswer(ReadOnlySpan<char> line, out int status)
+    {
+        status = 0;
+        return line.IndexOf("V1 <- ", StringComparison.Ordinal) is var a and >= 0 && line[(a + 6)..] is var answer && answer.IndexOf(": ", StringComparison.Ordinal) is var colon and > 0
+            && int.TryParse(answer[..colon], out status) && IsCall(answer[(colon + 2)..], "/connect");
+    }
+
+    /// <summary><see cref="ConnectTimedOut(string)"/> of the newest netlog written since <paramref name="since"/>; false when there is none or it cannot be read.</summary>
+    public static bool ConnectTimedOut(string folder, DateTimeOffset since) => Read(folder, since) is { } text && ConnectTimedOut(text);
+
+    /// <summary>
+    /// The game's connect got no reply (<c>V1 &lt;- 0</c>) 60 s or more after its request, by the netlog's own times: the game's receive time-out (#1118), for a start whose connect result was not read from its memory.
+    /// Never when the connect also has a 401 or 500 to 599 answer (the server's own).
+    /// </summary>
+    public static bool ConnectTimedOut(string text)
+    {
+        TimeSpan? asked = null;
+        var timedOut = false;
+        foreach (var line in text.AsSpan().EnumerateLines())
+        {
+            if (line.IndexOf("V1 -> POST ", StringComparison.Ordinal) is var q and >= 0 && IsCall(line[(q + 11)..], "/connect"))
+                asked = Time(line);
+            else if (ConnectAnswer(line, out var status))
+            {
+                if (status is 401 or >= 500 and <= 599) return false;
+                if (status == 0 && asked is { } from && Time(line) is { } to)
+                    timedOut |= (to < from ? to + TimeSpan.FromDays(1) - from : to - from) >= TimeSpan.FromMilliseconds(ReceiveTimeoutMs); // the times have no date
+            }
+        }
+        return timedOut;
+    }
+
+    /// <summary>The time a netlog line starts with (<c>HH:mm:ss.fff</c> and a tab); null when it has none.</summary>
+    static TimeSpan? Time(ReadOnlySpan<char> line) =>
+        line.IndexOf('\t') is var tab and > 0 && TimeSpan.TryParseExact(line[..tab], @"hh\:mm\:ss\.fff", CultureInfo.InvariantCulture, out var time) ? time : null;
 
     /// <summary>The address (up to <c> |</c> or the end of the line) is the game's call to <paramref name="path"/> (<c>/connect</c>, <c>/heartbeat</c>).</summary>
     static bool IsCall(ReadOnlySpan<char> rest, string path)
@@ -98,8 +135,7 @@ static class GameLog
                 return false;
             else if (line.IndexOf("V1 -> POST ", StringComparison.Ordinal) is var q and >= 0 && !IsCall(line[(q + 11)..], "/connect") && line[(q + 11)..].Contains("://", StringComparison.Ordinal))
                 return false;
-            else if (line.IndexOf("V1 <- ", StringComparison.Ordinal) is var a and >= 0 && line[(a + 6)..] is var answer && answer.IndexOf(": ", StringComparison.Ordinal) is var colon and > 0
-                && int.TryParse(answer[..colon], out var status) && IsCall(answer[(colon + 2)..], "/connect") && (status == 401 || status is >= 500 and <= 599))
+            else if (ConnectAnswer(line, out var status) && (status == 401 || status is >= 500 and <= 599))
                 return false;
         }
         return waited;
@@ -179,6 +215,67 @@ static class GameLog
         if (!await Task.Run(() => Tidy(folder, log))) return;
         await Task.Delay(Settled + TimeSpan.FromSeconds(5));
         await Task.Run(() => Tidy(folder, log));
+    }
+
+    /// <summary>
+    /// Follows the running game's netlog for the server's messages to the player. A mission or an objective the server has stored comes to the game as a message (<c>"update": 3</c>) in a heartbeat reply, which the game writes
+    /// to its netlog as it reads it; community and daily missions and the server's other notices use the same message. The game logs only the first <see cref="LoggedBody"/> bytes of a reply, so a reply cut there
+    /// that shows no message may still hold one: it counts too, at most one per <see cref="CutGap"/>.
+    /// </summary>
+    /// <param name="asked">When the game's start was asked for: the run's netlog is the newest one created since.</param>
+    public sealed class Messages(string folder, DateTimeOffset asked, TimeProvider? clock = null)
+    {
+        /// <summary>The bytes of a reply's body the game writes to its netlog.</summary>
+        public const int LoggedBody = 500;
+
+        /// <summary>The least time between a report and the next one for a cut reply.</summary>
+        public static readonly TimeSpan CutGap = TimeSpan.FromSeconds(10);
+
+        readonly TimeProvider clock = clock ?? TimeProvider.System;
+        string? path;
+        long read, reported;
+        bool cut;  // a cut reply not yet reported
+
+        /// <summary>True when lines written since the last call hold a message, or a cut reply is due. False also when the netlog is not there yet or cannot be read.</summary>
+        public bool Arrived()
+        {
+            if (!Scan() && !(cut && (reported == 0 || clock.GetElapsedTime(reported) >= CutGap))) return false;
+            cut = false;
+            reported = clock.GetTimestamp();
+            return true;
+        }
+
+        bool Scan()
+        {
+            try
+            {
+                // the creation time: the write time a folder listing gives stays at the creation while the game holds the file. A second of slack for the file system's coarser clock
+                path ??= new DirectoryInfo(folder).EnumerateFiles("*.netlog").Where(f => f.CreationTimeUtc >= asked.UtcDateTime.AddSeconds(-1)).MaxBy(f => f.CreationTimeUtc)?.FullName;
+                if (path is null) return false;
+                using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                if (file.Length <= read) return false;
+                file.Position = read;
+                var bytes = new byte[file.Length - read];
+                file.ReadExactly(bytes);
+                var found = false;
+                ReadOnlySpan<byte> rest = bytes;
+                // whole lines only: a line the game is still writing is read again with its end
+                while (rest.IndexOf((byte)'\n') is var end and >= 0)
+                {
+                    var line = rest[..end];
+                    rest = rest[(end + 1)..];
+                    var marker = "/heartbeat | body: "u8;
+                    var start = line.IndexOf(marker);
+                    if (start < 0) continue;
+                    var body = line[(start + marker.Length)..].TrimEnd((byte)'\r');
+                    if (body.IndexOf("\"update\": 3,"u8) >= 0) found = true;
+                    else cut |= body.Length >= LoggedBody;
+                }
+                read += bytes.Length - rest.Length;
+                return found;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return false; }
+        }
     }
 
     /// <summary>The text of the newest <c>*.netlog</c> (<see cref="NetLogs"/>) of <paramref name="folder"/> when it was written since <paramref name="since"/>, from its last <see cref="SessionStart"/> line (the last session's); null otherwise or when it cannot be read.</summary>

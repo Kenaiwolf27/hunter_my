@@ -110,12 +110,11 @@
   <data name="Events.Until" xml:space="preserve"><value>hasta el {0}</value></data>
   <data name="Events.halloween.Rule" xml:space="preserve"><value>Caza Halloween Feral Hogs en cualquier reserva, solo o con amigos. Cada cerdo cuenta para toda la comunidad. Consigue {0} cerdos para optar a los premios de la comunidad, que se entregan al terminar el evento.</value></data>
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Objetivo de la comunidad</value></data>
-  <data name="Events.halloween.CommunityLine" xml:space="preserve"><value>Comunidad: {0} cerdos - faltan {1} para el siguiente nivel</value></data>
+  <data name="Events.halloween.CommunityLine" xml:space="preserve"><value>Comunidad: {0} cerdos · faltan {1} para el siguiente nivel</value></data>
   <data name="Events.AllReached" xml:space="preserve"><value>¡Todos los premios conseguidos! Se entregan al final del evento.</value></data>
-  <data name="Events.halloween.TierTip" xml:space="preserve"><value>Recompensa del nivel {0}: {1} cerdos, +{2} em$, linterna</value></data>
+  <data name="Events.halloween.TierTip" xml:space="preserve"><value>Recompensa del nivel {0}: {1} cerdos, {2} em$, linterna</value></data>
   <data name="Events.TierReached" xml:space="preserve"><value>conseguido</value></data>
-  <data name="Events.halloween.Bring" xml:space="preserve"><value>¡Abate tantos cerdos como puedas!</value></data>
-  <data name="Events.halloween.OwnScore" xml:space="preserve"><value>Tu puntuación: {0} cerdos - faltan {1} para clasificarte</value></data>
+  <data name="Events.halloween.OwnScore" xml:space="preserve"><value>Tu puntuación: {0} cerdos · faltan {1} para clasificarte</value></data>
   <data name="Events.Qualified" xml:space="preserve"><value>¡Clasificado para los premios de la comunidad!</value></data>
   <data name="Events.Board" xml:space="preserve"><value>Clasificación</value></data>
   <data name="Events.YourRank" xml:space="preserve"><value>Tu puesto: {0}</value></data>
@@ -127,19 +126,17 @@
   <data name="Events.Missions" xml:space="preserve"><value>Misiones</value></data>
   <data name="Events.halloween.Count" xml:space="preserve"><value>{0} cerdos</value></data>
   <data name="Events.Rule" xml:space="preserve"><value>Caza los animales del evento en cualquiera de sus reservas, solo o con amigos. Cada pieza cuenta para toda la comunidad. Consigue {0} piezas para optar a los premios de la comunidad, que se entregan al terminar el evento.</value></data>
-  <data name="Events.CommunityLine" xml:space="preserve"><value>Comunidad: {0} piezas - faltan {1} para el siguiente nivel</value></data>
-  <data name="Events.Bring" xml:space="preserve"><value>¡Abate tantos animales del evento como puedas!</value></data>
-  <data name="Events.OwnScore" xml:space="preserve"><value>Tu puntuación: {0} piezas - faltan {1} para clasificarte</value></data>
-  <data name="Events.TierTip" xml:space="preserve"><value>Recompensa del nivel {0}: {1} piezas, +{2} em$, trofeo</value></data>
+  <data name="Events.CommunityLine" xml:space="preserve"><value>Comunidad: {0} piezas · faltan {1} para el siguiente nivel</value></data>
+  <data name="Events.OwnScore" xml:space="preserve"><value>Tu puntuación: {0} piezas · faltan {1} para clasificarte</value></data>
+  <data name="Events.TierTip" xml:space="preserve"><value>Recompensa del nivel {0}: {1} piezas, {2} em$, trofeo</value></data>
   <data name="Events.TierReplaced" xml:space="preserve"><value>el premio no se entrega: se ha alcanzado un nivel superior</value></data>
   <data name="Events.Count" xml:space="preserve"><value>{0} piezas</value></data>
-  <data name="Events.Ammo" xml:space="preserve"><value>Cada pieza se juzga según la munición permitida para su propia especie.</value></data>
   <data name="Events.PresentsTitle" xml:space="preserve"><value>¡Encuentra los regalos!</value></data>
   <data name="Events.PresentsRule" xml:space="preserve"><value>Hay regalos por todos los mapas. Recoge uno y paga al instante, según su color.</value></data>
-  <data name="Events.PresentsLine" xml:space="preserve"><value>Comunidad: {0} regalos encontrados - faltan {1} para el siguiente regalo</value></data>
+  <data name="Events.PresentsLine" xml:space="preserve"><value>Comunidad: {0} regalos encontrados · faltan {1} para el siguiente regalo</value></data>
   <data name="Events.PresentsAll" xml:space="preserve"><value>¡Todos los regalos están desbloqueados!</value></data>
-  <data name="Events.PresentsOwn" xml:space="preserve"><value>Tus regalos: {0} de {1} - faltan {2} para compartir los regalos</value></data>
-  <data name="Events.PresentsQualified" xml:space="preserve"><value>Tus regalos: {0} - ¡compartes cada regalo que desbloquea la comunidad!</value></data>
+  <data name="Events.PresentsOwn" xml:space="preserve"><value>Tus regalos: {0} de {1} · faltan {2} para compartir los regalos</value></data>
+  <data name="Events.PresentsQualified" xml:space="preserve"><value>Tus regalos: {0} · ¡compartes cada regalo que desbloquea la comunidad!</value></data>
   <data name="Events.PresentsDelivery" xml:space="preserve"><value>Los regalos desbloqueados se añaden a tu inventario mientras cazas; el juego muestra un mensaje cuando llega uno.</value></data>
   <data name="Events.GiftLocked" xml:space="preserve"><value>Bloqueado</value></data>
   <data name="Events.GiftNext" xml:space="preserve"><value>Siguiente</value></data>
@@ -152,19 +149,19 @@
   <data name="Events.AnimalsTitle" xml:space="preserve"><value>Animales de Navidad</value></data>
   <data name="Events.Animal.reindeer" xml:space="preserve"><value>Reno navideño</value></data>
   <data name="Events.Animal.clarice" xml:space="preserve"><value>Clarice</value></data>
-  <data name="Events.Animal.fox-hearth" xml:space="preserve"><value>Zorro navideño: Hearth</value></data>
-  <data name="Events.Animal.fox-evergreen" xml:space="preserve"><value>Zorro navideño: Evergreen</value></data>
-  <data name="Events.Animal.fox-solstice" xml:space="preserve"><value>Zorro navideño: Solstice</value></data>
-  <data name="Events.Animal.yule-cat" xml:space="preserve"><value>Yule Cat</value></data>
+  <data name="Events.Animal.fox-hearth" xml:space="preserve"><value>Zorro navideño: Hogar</value></data>
+  <data name="Events.Animal.fox-evergreen" xml:space="preserve"><value>Zorro navideño: Siempreverde</value></data>
+  <data name="Events.Animal.fox-solstice" xml:space="preserve"><value>Zorro navideño: Solsticio</value></data>
+  <data name="Events.Animal.yule-cat" xml:space="preserve"><value>Gato de Navidad</value></data>
   <data name="Events.Animal.moose" xml:space="preserve"><value>Alce navideño</value></data>
-  <data name="Events.Animal.moose-rime" xml:space="preserve"><value>Alce navideño: Rime</value></data>
+  <data name="Events.Animal.moose-rime" xml:space="preserve"><value>Alce navideño: Cencellada</value></data>
   <data name="Events.Animal.roe" xml:space="preserve"><value>Corzo navideño</value></data>
-  <data name="Events.Animal.roe-snowy-spruce" xml:space="preserve"><value>Corzo navideño: Snowy Spruce</value></data>
-  <data name="Events.Rarity.female_reindeer" xml:space="preserve"><value>Aprox. 1 de cada {0} renas hembra</value></data>
-  <data name="Events.Rarity.red_fox" xml:space="preserve"><value>Aprox. 1 de cada {0} zorros rojos</value></data>
-  <data name="Events.Rarity.lynx" xml:space="preserve"><value>Aprox. 1 de cada {0} linces</value></data>
-  <data name="Events.Rarity.moose" xml:space="preserve"><value>Aprox. 1 de cada {0} alces</value></data>
-  <data name="Events.Rarity.roe_buck" xml:space="preserve"><value>Aprox. 1 de cada {0} corzos macho</value></data>
+  <data name="Events.Animal.roe-snowy-spruce" xml:space="preserve"><value>Corzo navideño: Abeto nevado</value></data>
+  <data name="Events.Rarity.female_reindeer" xml:space="preserve"><value>Aprox. {0} % de renas hembra</value></data>
+  <data name="Events.Rarity.red_fox" xml:space="preserve"><value>Aprox. {0} % de zorros rojos</value></data>
+  <data name="Events.Rarity.lynx" xml:space="preserve"><value>Aprox. {0} % de linces</value></data>
+  <data name="Events.Rarity.moose" xml:space="preserve"><value>Aprox. {0} % de alces</value></data>
+  <data name="Events.Rarity.roe_buck" xml:space="preserve"><value>Aprox. {0} % de corzos macho</value></data>
   <data name="Events.When" xml:space="preserve"><value>La caza puede empezar entre las {0} y las {1}.</value></data>
   <data name="Events.WhenAt" xml:space="preserve"><value>Las cacerías empiezan a las {0}.</value></data>
   <data name="Events.christmas.Dailies" xml:space="preserve"><value>Una nueva misión diaria cada día. Mientras dure la Navidad, todas las misiones diarias son navideñas, en Hemmeldal, Whiterime Ridge, Hirschfelden, Val-des-Bois, Bushrangers Run. Completa la misión diaria en 10 días distintos del evento para ganar el trofeo «Christmas 2026 Daily».</value></data>
@@ -175,13 +172,11 @@
   <data name="Events.Colour.Purple" xml:space="preserve"><value>Morado</value></data>
   <data name="Events.Colour.Golden" xml:space="preserve"><value>Dorado</value></data>
   <data name="Events.christmas.Rule" xml:space="preserve"><value>Caza Christmas Reindeer en Hemmeldal, solo o con amigos. Cada reno cuenta para toda la comunidad. Consigue {0} renos para optar a los premios de la comunidad, que se entregan al terminar el evento.</value></data>
-  <data name="Events.christmas.CommunityLine" xml:space="preserve"><value>Comunidad: {0} renos - faltan {1} para el siguiente nivel</value></data>
-  <data name="Events.christmas.Bring" xml:space="preserve"><value>¡Abate tantos renos navideños como puedas!</value></data>
-  <data name="Events.christmas.OwnScore" xml:space="preserve"><value>Tu puntuación: {0} renos - faltan {1} para clasificarte</value></data>
-  <data name="Events.christmas.TierTip" xml:space="preserve"><value>Recompensa del nivel {0}: {1} renos, +{2} em$, trofeo</value></data>
+  <data name="Events.christmas.CommunityLine" xml:space="preserve"><value>Comunidad: {0} renos · faltan {1} para el siguiente nivel</value></data>
+  <data name="Events.christmas.OwnScore" xml:space="preserve"><value>Tu puntuación: {0} renos · faltan {1} para clasificarte</value></data>
+  <data name="Events.christmas.TierTip" xml:space="preserve"><value>Recompensa del nivel {0}: {1} renos, {2} em$, trofeo</value></data>
   <data name="Events.christmas.Count" xml:space="preserve"><value>{0} renos</value></data>
   <data name="Events.Items" xml:space="preserve"><value>Artículos del evento en la tienda</value></data>
-  <data name="Events.halloween.Ammo" xml:space="preserve"><value>En las reservas del evento los animales están poseídos: te embisten y la munición normal solo los roza. Usa la munición de plata del evento. Allí, un solo impacto con otra munición hace que la caza no sea ética (descalificada), aunque la plata la remate, y esto vale para todos los animales poseídos, también la caza menor. El coyote y el ciervo de cola negra con el pelaje del evento también cuentan como poseídos: no son más resistentes, pero en ellos solo se permite la plata.</value></data>
   <data name="Events.AmmoOff" xml:space="preserve"><value>Desactiva «Jugar eventos de temporada» para cazar los animales normales a partir de tu próxima cacería. En multijugador se aplica la configuración del anfitrión.</value></data>
   <data name="Event.Line" xml:space="preserve"><value>Evento en curso: {0}, en {1}.</value></data>
   <data name="Event.AllReserves" xml:space="preserve"><value>todas las reservas</value></data>
@@ -399,7 +394,6 @@
   <data name="GameSettings.Borderless" xml:space="preserve"><value>Sin bordes</value></data>
   <data name="GameSettings.Exclusive" xml:space="preserve"><value>Pantalla completa (exclusiva)</value></data>
   <data name="GameSettings.Windowed" xml:space="preserve"><value>En ventana</value></data>
-  <data name="GameSettings.BorderlessHelp" xml:space="preserve"><value>Cubre toda la pantalla con su propia resolución. Alt+Tab cambia al instante.</value></data>
   <data name="GameSettings.Vsync" xml:space="preserve"><value>Sincronización vertical</value></data>
   <data name="GameSettings.Resolution" xml:space="preserve"><value>Resolución de pantalla</value></data>
   <data name="GameSettings.ResolutionFormat" xml:space="preserve"><value>{0} x {1} ({2} Hz)</value></data>
@@ -413,7 +407,6 @@
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Filtrado anisotrópico</value></data>
   <data name="GameSettings.ContextHelp" xml:space="preserve"><value>Ayuda contextual</value></data>
   <data name="GameSettings.AudioMemory" xml:space="preserve"><value>Memoria de audio ampliada</value></data>
-  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Usa unos 30 MB más de memoria para el sonido. Se aplica en el próximo inicio.</value></data>
   <data name="GameSettings.Low" xml:space="preserve"><value>Bajo</value></data>
   <data name="GameSettings.Medium" xml:space="preserve"><value>Medio</value></data>
   <data name="GameSettings.High" xml:space="preserve"><value>Alto</value></data>
@@ -698,6 +691,7 @@
   <data name="Mis.Description" xml:space="preserve"><value>Descripción</value></data>
   <data name="Mis.Objectives" xml:space="preserve"><value>Objetivos</value></data>
   <data name="Mis.WeaponsCount" xml:space="preserve"><value>Armas que cuentan:</value></data>
+  <data name="Mis.Placed" xml:space="preserve"><value>El animal de esta misión está en {0}. Aparece cuando empieza una cacería allí con la misión activa.</value></data>
   <data name="Mis.LockedBy" xml:space="preserve"><value>Debes completar las siguientes misiones para desbloquear {0}:</value></data>
   <data name="Mis.Reserves" xml:space="preserve"><value>Reservas</value></data>
   <data name="Mis.Rewards" xml:space="preserve"><value>Recompensas</value></data>
@@ -708,13 +702,13 @@
   <data name="Mis.ResumeOwned" xml:space="preserve"><value>Tienes: {0}</value></data>
   <data name="Mis.ResumeNothing" xml:space="preserve"><value>Nada que reanudar</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>ACTIVAR</value></data>
-  <data name="Mis.Broken" xml:space="preserve"><value>Tu racha se ha roto. Pulsa ACTIVAR para empezar una nueva o COMPRA/USA Reanudar racha para continuar con tu última racha.</value></data>
+  <data name="Mis.Broken" xml:space="preserve"><value>Tu racha se ha roto. Pulsa ACTIVAR para empezar una nueva o COMPRAR/USAR Reanudar racha para continuar con tu última racha.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* Las misiones diarias permanecerán inactivas hasta que decidas activar o reanudar una racha.</value></data>
   <data name="Mis.ActivationDone" xml:space="preserve"><value>¡Activación completada!</value></data>
   <data name="Mis.Enjoy" xml:space="preserve"><value>¡Disfruta del servicio!</value></data>
   <data name="Mis.ActivateAll" xml:space="preserve"><value>Activar todas</value></data>
   <data name="Mis.Buy" xml:space="preserve"><value>COMPRAR</value></data>
-  <data name="Mis.Use" xml:space="preserve"><value>USO</value></data>
+  <data name="Mis.Use" xml:space="preserve"><value>USAR</value></data>
   <data name="Mis.ConfirmActivation" xml:space="preserve"><value>Confirmar activación</value></data>
   <data name="Mis.Auto" xml:space="preserve"><value>Activar automáticamente las nuevas misiones disponibles</value></data>
   <data name="Mis.OnlyFavourite" xml:space="preserve"><value>Activar automáticamente solo las misiones favoritas</value></data>
@@ -836,13 +830,13 @@
   <data name="Store.Own" xml:space="preserve"><value>Tienes:</value></data>
   <data name="Store.Owned" xml:space="preserve"><value>En propiedad</value></data>
   <data name="Store.Expires" xml:space="preserve"><value>Expira:</value></data>
-  <data name="Store.LicenseUntil" xml:space="preserve"><value>Tiene una licencia válida hasta:</value></data>
-  <data name="Store.UnlimitedLicense" xml:space="preserve"><value>Usted tiene una licencia ilimitada</value></data>
+  <data name="Store.LicenseUntil" xml:space="preserve"><value>Tienes una licencia válida hasta:</value></data>
+  <data name="Store.UnlimitedLicense" xml:space="preserve"><value>Tienes una licencia ilimitada</value></data>
   <data name="Store.UnlimitedAmmo" xml:space="preserve"><value>Munición ilimitada</value></data>
   <data name="Store.UnlimitedFuel" xml:space="preserve"><value>Combustible ilimitado</value></data>
-  <data name="Store.BundleOwn" xml:space="preserve"><value>Usted tiene {0} de {1} elementos: {2} em$ en lugar de {3} em$</value></data>
-  <data name="Store.BundleOwnCount" xml:space="preserve"><value>Usted tiene {0} de {1} elementos</value></data>
-  <data name="Store.BundleAllOwned" xml:space="preserve"><value>Usted ya tiene todos los elementos de este pack</value></data>
+  <data name="Store.BundleOwn" xml:space="preserve"><value>Tienes {0} de {1} elementos: {2} em$ en lugar de {3} em$</value></data>
+  <data name="Store.BundleOwnCount" xml:space="preserve"><value>Tienes {0} de {1} elementos</value></data>
+  <data name="Store.BundleAllOwned" xml:space="preserve"><value>Ya tienes todos los elementos de este pack</value></data>
   <data name="Store.Or" xml:space="preserve"><value>o</value></data>
   <data name="Store.Was" xml:space="preserve"><value>antes</value></data>
   <data name="Store.Days" xml:space="preserve"><value>días</value></data>
@@ -873,7 +867,7 @@
   <data name="Store.Ethical.No" xml:space="preserve"><value>No es ético usar {0} al cazar: {1}</value></data>
   <data name="Store.EventEthical" xml:space="preserve"><value>Permitido para los animales del evento</value></data>
   <data name="Store.CantBuy" xml:space="preserve"><value>No es posible comprar este objeto</value></data>
-  <data name="Store.AlreadyOwn" xml:space="preserve"><value>Usted ya tiene este elemento</value></data>
+  <data name="Store.AlreadyOwn" xml:space="preserve"><value>Ya tienes este elemento</value></data>
   <data name="Store.MaxOwn" xml:space="preserve"><value>No es posible comprar este paquete. Has alcanzado el límite de posesión de al menos uno de los objetos incluidos</value></data>
   <data name="Store.None" xml:space="preserve"><value>No hay objetos en esta categoría</value></data>
   <data name="Store.LoadFailed" xml:space="preserve"><value>No se pudo cargar la tienda. Inténtalo de nuevo.</value></data>
@@ -1140,9 +1134,11 @@
   <data name="Stat.Max" xml:space="preserve"><value>Máx.</value></data>
   <data name="Stat.Distance" xml:space="preserve"><value>Distancia recorrida</value></data>
   <data name="Stat.Duration" xml:space="preserve"><value>Duración de la cacería</value></data>
+  <data name="Stat.HarvestGm" xml:space="preserve"><value>gm$ ganados con las capturas</value></data>
   <data name="Stat.NoShots" xml:space="preserve"><value>No hubo disparos</value></data>
   <data name="Stat.NoShotsExp" xml:space="preserve"><value>No se efectuaron disparos durante esta expedición.</value></data>
   <data name="Stat.NoAnimalsExp" xml:space="preserve"><value>Sin interacción con animales durante esta expedición.</value></data>
+  <data name="Stat.Carcass" xml:space="preserve"><value>Carroña abandonada por lobos: no cuenta como pieza cobrada.</value></data>
   <data name="Stat.NoKillsExp" xml:space="preserve"><value>Ninguna muerte confirmada durante esta expedición.</value></data>
   <data name="Stat.NoExpeditions" xml:space="preserve"><value>Este cazador no ha realizado ninguna expedición.</value></data>
   <data name="Stat.Start" xml:space="preserve"><value>Inicio</value></data>
@@ -1468,7 +1464,7 @@
   <data name="Help.Support.Intro" xml:space="preserve"><value>El servidor de la comunidad lo llevan voluntarios. No hay soporte oficial ni sistema de tickets: los jugadores y quienes llevan el servidor responden cuando pueden.</value></data>
   <data name="Help.Support.Where.Title" xml:space="preserve"><value>Dónde conseguir ayuda</value></data>
   <data name="Help.Support.Discord" xml:space="preserve"><value>{0}: pregunta en #🆘-help, o avisa de un fallo con una publicación en el foro #bug-reports.</value></data>
-  <data name="Help.Support.Report" xml:space="preserve"><value>En el lanzador, abre {0} y luego {1}. Crea un zip con los registros y los ajustes del juego y algunos datos de tu PC. De los registros se quitan contraseñas y tokens; el volcado de fallo, si Windows hizo uno, se añade tal cual. Primero ves la lista y luego guardas el zip en Descargas o lo envías al servidor de la comunidad, que te da una referencia para citar.</value></data>
+  <data name="Help.Support.Report" xml:space="preserve"><value>En el lanzador, abre {0} y luego {1}. Crea un zip con los registros y los ajustes del juego y algunos datos de tu PC. De los registros se quitan contraseñas y tokens; el volcado de fallo, si Windows hizo uno, se añade tal cual. El zip se envía enseguida al servidor de la comunidad, que te da una referencia para citar; también puedes guardar una copia en Descargas.</value></data>
   <data name="Help.Support.Github" xml:space="preserve"><value>{0}: también puedes abrir una incidencia con un fallo o una idea en el gestor de incidencias del proyecto. No es una ventanilla de soporte.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>¿Preguntas sobre tu copia de seguridad o tu cuenta? Pregunta en Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
@@ -1570,8 +1566,8 @@
   <data name="Settings.Restore" xml:space="preserve"><value>Restaurar tu copia de seguridad</value></data>
   <data name="Footer.YourData" xml:space="preserve"><value>Tus datos</value></data>
   <data name="Restore.Title" xml:space="preserve"><value>Restaurar tu copia de seguridad</value></data>
-  <data name="Restore.Intro" xml:space="preserve"><value>Sube el zip que creó la herramienta de copia de seguridad. Un operador lo revisa a mano y, si todo está bien, restaura tu inventario, cartera, habilidades, estadísticas, logros y trofeos en este servidor.</value></data>
-  <data name="Restore.Hint" xml:space="preserve"><value>Subir una copia de seguridad reemplaza tu perfil en este servidor: objetos, cartera, habilidades, estadísticas, logros, trofeos y refugios. Las cacerías que jugaste aquí se conservan, y también los objetos que compraste aquí en la tienda.</value></data>
+  <data name="Restore.Intro" xml:space="preserve"><value>Sube el zip que creó la herramienta de copia de seguridad. Un operador lo revisa a mano y, si todo está bien, restaura tu inventario, cartera, habilidades, estadísticas, logros, trofeos, conjuntos de equipamiento guardados y misiones en este servidor.</value></data>
+  <data name="Restore.Hint" xml:space="preserve"><value>Subir una copia de seguridad reemplaza tu perfil en este servidor: objetos, cartera, habilidades, estadísticas, logros, trofeos, refugios, conjuntos de equipamiento guardados y misiones. Las cacerías que jugaste aquí se conservan, y también los objetos que compraste aquí en la tienda.</value></data>
   <data name="Restore.Rule1" xml:space="preserve"><value>Usa una copia hecha en el modo «Mi cuenta». Al operador se le muestra si se hizo para la cuenta de Steam con la que has iniciado sesión; es una pista, no una prueba.</value></data>
   <data name="Restore.Rule2" xml:space="preserve"><value>Una copia solo se puede restaurar una vez. Si aún no has jugado en este servidor, tu cuenta adopta entonces el id de usuario y el nombre de la copia.</value></data>
   <data name="Restore.Rule3" xml:space="preserve"><value>Cada zip se conserva para que un operador lo revise a mano. No se restaura nada automáticamente, así que puede tardar un poco.</value></data>
@@ -1671,12 +1667,12 @@
   <data name="Claim.Find.limit" xml:space="preserve"><value>Demasiadas búsquedas hoy, inténtalo mañana.</value></data>
   <data name="Claim.Find.unavailable" xml:space="preserve"><value>El servidor no respondió.</value></data>
   <data name="Claim.Score" xml:space="preserve"><value>HunterScore: {0}</value></data>
-  <data name="Claim.Counts" xml:space="preserve"><value>Objetos: {0}, trofeos: {1}, cotos: {2}</value></data>
+  <data name="Claim.Counts" xml:space="preserve"><value>Objetos: {0}, trofeos: {1}, salones de trofeos: {2}</value></data>
   <data name="Claim.Flags" xml:space="preserve"><value>Habilidades: {0}, estadísticas: {1}, logros: {2}</value></data>
   <data name="Claim.Yes" xml:space="preserve"><value>sí</value></data>
   <data name="Claim.No" xml:space="preserve"><value>no</value></data>
   <data name="Claim.UseName" xml:space="preserve"><value>Usar mi nombre antiguo</value></data>
-  <data name="Claim.Warning" xml:space="preserve"><value>Esto sustituye tus objetos, habilidades, logros, trofeos y cotos en este servidor por el perfil antiguo. Los objetos que compraste aquí en la tienda se conservan. Si ya restauraste tu propia copia de seguridad, no se sustituye nada de ella: la reclamación solo añade lo que a la copia le falta. Las cacerías, las piezas y las fotos que hiciste aquí se conservan. Solo puedes reclamar un perfil.</value></data>
+  <data name="Claim.Warning" xml:space="preserve"><value>Esto sustituye tus objetos, habilidades, logros, trofeos, cotos y conjuntos de equipamiento guardados en este servidor por el perfil antiguo. Las misiones que hiciste aquí se conservan. El perfil antiguo no tiene conjuntos de equipamiento guardados ni misiones: los antiguos solo vuelven con tu propio zip de copia de seguridad. Los objetos que compraste aquí en la tienda, y los objetos y trofeos que ganaste aquí, se conservan. Si ya restauraste tu propia copia de seguridad, no se sustituye nada de ella: la reclamación solo añade lo que a la copia le falta. Las cacerías, las piezas y las fotos que hiciste aquí se conservan. Solo puedes reclamar un perfil.</value></data>
   <data name="Claim.Button" xml:space="preserve"><value>Reclamar este perfil</value></data>
   <data name="Claim.State.waiting" xml:space="preserve"><value>Tu solicitud para {0} (hecha el {1}) espera a un operador.</value></data>
   <data name="Claim.State.restored" xml:space="preserve"><value>Tu perfil antiguo {0} se restauró ({1}).</value></data>
@@ -1716,6 +1712,7 @@
   <data name="Signin.Steam" xml:space="preserve"><value>Iniciar sesión con Steam</value></data>
   <data name="Signin.LinkExpired" xml:space="preserve"><value>El inicio de sesión no se confirmó a tiempo. Inténtalo de nuevo.</value></data>
   <data name="Signin.LinkFailed" xml:space="preserve"><value>No se pudo contactar con el servidor. Inténtalo de nuevo.</value></data>
+  <data name="Session.Unreachable" xml:space="preserve"><value>No se puede contactar con el servidor, reintentando…</value></data>
   <data name="Alert.NotNow" xml:space="preserve"><value>Ahora no</value></data>
   <data name="Check.Ok" xml:space="preserve"><value>Comprobación del juego: correcta</value></data>
   <data name="Check.Game.NotFound" xml:space="preserve"><value>No se encontró el juego.</value></data>
@@ -1739,7 +1736,10 @@
   <data name="Check.FixDisplay" xml:space="preserve"><value>Usar el modo de mi pantalla</value></data>
   <data name="Check.Dlls.Extra" xml:space="preserve"><value>En la carpeta del juego hay archivos que no forman parte de él: {0}. Las herramientas gráficas y los mods colocados allí pueden impedir que el juego se inicie. Muévelos fuera de la carpeta e inicia de nuevo.</value></data>
   <data name="Check.Dlls.Changed" xml:space="preserve"><value>Se modificaron archivos del juego: {0}. Esto puede impedir que el juego se inicie. En Steam, Propiedades, Archivos instalados, Verificar la integridad de los archivos de juego.</value></data>
+  <data name="Check.Dlls.Missing" xml:space="preserve"><value>Faltan archivos del juego: {0}. Esto puede impedir que el juego se inicie. En Steam, Propiedades, Archivos instalados, Verificar la integridad de los archivos de juego.</value></data>
   <data name="Check.Running" xml:space="preserve"><value>El juego ya se está ejecutando: ciérralo y luego inícialo desde aquí.</value></data>
+  <data name="Check.Runtime.Missing" xml:space="preserve"><value>El juego necesita un componente que este PC no tiene: {0} (falta {1}).</value></data>
+  <data name="Check.Content.UserName" xml:space="preserve"><value>No se pudo cargar el contenido del evento: tu nombre de usuario de Windows tiene letras que el juego no puede leer.</value></data>
   <data name="Check.OpenSteam" xml:space="preserve"><value>Abrir Steam</value></data>
   <data name="Check.SeeAll" xml:space="preserve"><value>Ver todo</value></data>
   <data name="Check.Title" xml:space="preserve"><value>Comprobación del juego</value></data>
@@ -1752,8 +1752,10 @@
   <data name="Check.Name.disk" xml:space="preserve"><value>Espacio en disco</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Juego cerrado</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>Archivos de la carpeta del juego</value></data>
+  <data name="Check.Name.runtime" xml:space="preserve"><value>Componentes del juego</value></data>
   <data name="Check.Name.exe" xml:space="preserve"><value>Archivo de programa del juego</value></data>
   <data name="Check.Name.display" xml:space="preserve"><value>Pantalla</value></data>
+  <data name="Check.Name.content" xml:space="preserve"><value>Contenido del evento</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Aviso</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Impide el inicio</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Configuración anterior encontrada</value></data>
@@ -1812,7 +1814,6 @@
   <data name="Report.Holds" xml:space="preserve"><value>El informe contiene estos archivos:</value></data>
   <data name="Report.Missing" xml:space="preserve"><value>Estos no se pudieron leer y se han omitido:</value></data>
   <data name="Report.Save" xml:space="preserve"><value>Guardar</value></data>
-  <data name="Report.Send" xml:space="preserve"><value>Enviar</value></data>
   <data name="Report.Sending" xml:space="preserve"><value>Enviando…</value></data>
   <data name="Report.Saved" xml:space="preserve"><value>Guardado como {0}</value></data>
   <data name="Report.Sent" xml:space="preserve"><value>Enviado.</value></data>
@@ -1831,7 +1832,7 @@
   <data name="Report.ErrSignIn" xml:space="preserve"><value>No has iniciado sesión. Inicia sesión de nuevo e inténtalo otra vez.</value></data>
   <data name="Report.ErrFormat" xml:space="preserve"><value>El servidor comunitario no aceptó el informe.</value></data>
   <data name="Report.ErrSize" xml:space="preserve"><value>El informe es demasiado grande para enviarlo. Guárdalo en su lugar.</value></data>
-  <data name="Report.ErrLimit" xml:space="preserve"><value>Ya hay un informe en camino, o enviaste diez en las últimas 24 horas. Inténtalo más tarde.</value></data>
+  <data name="Report.ErrLimit" xml:space="preserve"><value>Ya hay un informe en camino, o enviaste 10 en las últimas 24 horas. Inténtalo más tarde.</value></data>
   <data name="Report.ErrDisk" xml:space="preserve"><value>El servidor comunitario no tiene espacio para informes ahora mismo. Guarda el informe en su lugar.</value></data>
   <data name="Report.ErrSave" xml:space="preserve"><value>No se pudo guardar el informe en Descargas. Envíalo en su lugar.</value></data>
   <data name="Report.ErrNetwork" xml:space="preserve"><value>No se pudo conectar con el servidor comunitario. Inténtalo de nuevo o guarda el informe en su lugar.</value></data>
@@ -1855,15 +1856,31 @@
   <data name="Exit.Title" xml:space="preserve"><value>El juego se cerró enseguida</value></data>
   <data name="Exit.Steam" xml:space="preserve"><value>El juego no pudo iniciarse, ni con Steam ni sin él.</value></data>
   <data name="Exit.Blocked" xml:space="preserve"><value>Windows bloqueó el juego.</value></data>
-  <data name="Exit.BlockedHow" xml:space="preserve"><value>Permítalo en Seguridad de Windows (Smart App Control o su programa de seguridad).</value></data>
-  <data name="Exit.Runtime" xml:space="preserve"><value>Falta un componente de Windows que el juego necesita.</value></data>
+  <data name="Exit.BlockedHow" xml:space="preserve"><value>Smart App Control u otra regla de control de aplicaciones de Windows no ha dejado ejecutar un archivo del juego. Windows comprueba estos archivos en línea y puede permitir el mismo archivo más tarde, así que vuelve a intentarlo pasado un rato. Seguridad de Windows, Control de aplicaciones y navegador, muestra si Smart App Control está activado. No admite excepciones para un solo programa: solo se levanta desactivándolo para todo el PC, y eso reduce la protección del PC.</value></data>
+  <data name="Exit.BlockedChanged" xml:space="preserve"><value>Verifica primero los archivos del juego en Steam: estos se han modificado y puede que Windows esté bloqueando uno de ellos: {0}</value></data>
+  <data name="Exit.Denied" xml:space="preserve"><value>Windows o un programa de seguridad ha rechazado el propio juego (acceso denegado).</value></data>
+  <data name="Exit.DeniedSteps" xml:space="preserve"><value>1. Ejecuta el juego como administrador una vez: si así arranca, es cuestión de permisos.
+2. Seguridad de Windows, Control de aplicaciones y navegador, Smart App Control: anota si está activado.
+3. Visor de eventos, Microsoft, Windows, CodeIntegrity, Operational: mira la hora de este inicio.
+4. Si no, Process Monitor indica el archivo (filtro: el ejecutable del juego, resultado ACCESS DENIED).</value></data>
+  <data name="Exit.DeniedFile" xml:space="preserve"><value>Windows ha denegado al juego el acceso a un archivo que necesita: {0}</value></data>
+  <data name="Exit.DeniedGame" xml:space="preserve"><value>Borra solo ese archivo de la carpeta del juego, nunca un archivo del mismo nombre en una carpeta de Windows. Después verifica los archivos del juego en Steam: la copia nueva recibe los permisos habituales de la carpeta.</value></data>
+  <data name="Exit.DeniedMod" xml:space="preserve"><value>No es un archivo del propio juego, así que la verificación en Steam no lo recupera. Quita el mod al que pertenece o restaura ese archivo desde el mod. Se trata solo de la copia de la carpeta del juego, nunca de un archivo del mismo nombre en una carpeta de Windows.</value></data>
+  <data name="Exit.DeniedSystem" xml:space="preserve"><value>No lo borres. Restablece sus permisos o vuelve a instalar los componentes del juego.</value></data>
+  <data name="Exit.Runtime" xml:space="preserve"><value>Falta un componente que el juego necesita, o es del tipo equivocado.</value></data>
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Instalar los componentes del juego</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>El juego se cerró solo antes de que empezara la caza.</value></data>
   <data name="Exit.DxvkOff" xml:space="preserve"><value>El juego se cerró al iniciarse con el renderizador de rendimiento, así que se desactivó en este PC. Puedes volver a activarlo en Configuración del juego.</value></data>
-  <data name="Exit.ClosedReport" xml:space="preserve"><value>Envíe un informe del problema para que podamos echarle un vistazo.</value></data>
-  <data name="Exit.ClockAhead" xml:space="preserve"><value>El reloj de su PC va {0} adelantado: configúrelo para que se actualice automáticamente.</value></data>
-  <data name="Exit.ClockBehind" xml:space="preserve"><value>El reloj de su PC va {0} atrasado: configúrelo para que se actualice automáticamente.</value></data>
-  <data name="Exit.Dll" xml:space="preserve"><value>Se reemplazó un archivo del juego (a menudo steam_api.dll o la DLL de un mod). Verifique los archivos del juego en Steam.</value></data>
+  <data name="Exit.ClosedReport" xml:space="preserve"><value>Envía un informe del problema para que podamos echarle un vistazo.</value></data>
+  <data name="Exit.ClockAhead" xml:space="preserve"><value>El reloj de tu PC va {0} adelantado: configúralo para que se actualice automáticamente.</value></data>
+  <data name="Exit.ClockBehind" xml:space="preserve"><value>El reloj de tu PC va {0} atrasado: configúralo para que se actualice automáticamente.</value></data>
+  <data name="Clock.Behind" xml:space="preserve"><value>El reloj de tu PC va {0} atrasado. Tras unos 15 minutos de caza ya no se guarda nada.
+
+Para arreglarlo, abre Configuración de Windows &gt; Hora e idioma &gt; Fecha y hora, activa «Establecer la hora automáticamente» y «Establecer la zona horaria automáticamente» y pulsa «Sincronizar ahora». Después vuelve a empezar.</value></data>
+  <data name="Clock.Ahead" xml:space="preserve"><value>El reloj de tu PC va {0} adelantado. El juego puede cerrarse nada más arrancar o no guardar nada.
+
+Para arreglarlo, abre Configuración de Windows &gt; Hora e idioma &gt; Fecha y hora, activa «Establecer la hora automáticamente» y «Establecer la zona horaria automáticamente» y pulsa «Sincronizar ahora». Después vuelve a empezar.</value></data>
+  <data name="Exit.Dll" xml:space="preserve"><value>Se reemplazó un archivo del juego (a menudo steam_api.dll o la DLL de un mod). Verifica los archivos del juego en Steam.</value></data>
   <data name="Exit.Verify" xml:space="preserve"><value>Verificar los archivos del juego en Steam</value></data>
   <data name="Exit.Crash" xml:space="preserve"><value>El juego se detuvo.</value></data>
   <data name="Exit.Report" xml:space="preserve"><value>Enviar un informe del problema</value></data>
@@ -1877,14 +1894,15 @@
   <data name="Exit.NoWindow" xml:space="preserve"><value>El juego no abrió ninguna ventana, así que el lanzador lo cerró. Actualiza el controlador de tu tarjeta gráfica, cierra cualquier otra copia del juego y vuelve a iniciarlo. Si vuelve a ocurrir, envía un informe del problema.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>El juego se cerró mientras iniciaba la cacería. Eso puede tardar hasta 30 segundos mientras el juego busca tu router, y puede que su ventana no responda. Inícialo de nuevo y espera.</value></data>
   <data name="Exit.DirectCut" xml:space="preserve"><value>El servidor respondió, pero su respuesta nunca llegó al juego. Tu red parece cortar las descargas grandes desde el host de nuestro servidor (Cloudflare). Una VPN en modo de túnel completo (TUN) o Cloudflare WARP lo soluciona; una aplicación VPN en modo proxy solo cubre el launcher, no el juego.</value></data>
+  <data name="Exit.DirectTimeout" xml:space="preserve"><value>La conexión del juego con el servidor agotó el tiempo de espera. Puede que tu red esté bloqueando o cortando el tráfico hacia el host de nuestro servidor (Cloudflare). Una VPN en modo de túnel completo (TUN) o Cloudflare WARP puede solucionarlo; una aplicación VPN en modo proxy solo cubre el launcher, no el juego.</value></data>
   <data name="Exit.Mods" xml:space="preserve"><value>El juego se cerró por archivos de mods en su carpeta: {0}.</value></data>
   <data name="Exit.MoveMods" xml:space="preserve"><value>Moverlos</value></data>
   <data name="Exit.RestoreMods" xml:space="preserve"><value>Devolverlos</value></data>
   <data name="Mods.Verify" xml:space="preserve"><value>Verificar en Steam</value></data>
-  <data name="Mods.Moved" xml:space="preserve"><value>Movidos. Puede devolverlos en Ajustes.</value></data>
+  <data name="Mods.Moved" xml:space="preserve"><value>Movidos. Puedes devolverlos en Configuración.</value></data>
   <data name="Mods.Restored" xml:space="preserve"><value>Los archivos han vuelto.</value></data>
   <data name="Mods.None" xml:space="preserve"><value>No hay archivos de mods que mover.</value></data>
-  <data name="Mods.Locked" xml:space="preserve"><value>{0} está en uso. Cierre el programa que lo usa e inténtelo de nuevo.</value></data>
+  <data name="Mods.Locked" xml:space="preserve"><value>{0} está en uso. Cierra el programa que lo usa e inténtalo de nuevo.</value></data>
   <data name="Mods.Exists" xml:space="preserve"><value>{0} ya está en la carpeta del juego.</value></data>
   <data name="Mods.Failed" xml:space="preserve"><value>No se pudieron mover los archivos.</value></data>
   <data name="Settings.MovedFiles" xml:space="preserve"><value>Devolver archivos movidos</value></data>
@@ -1900,18 +1918,18 @@
   <data name="Mods.AskAgain" xml:space="preserve"><value>Preguntar de nuevo</value></data>
   <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>El juego muestra “Error!” en sus páginas o se cierra al iniciar</value></data>
   <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Los mods y las herramientas gráficas colocan archivos junto al juego (por ejemplo d3d9.dll, winmm.dll o complementos .asi). En algunos PC impiden que el juego se inicie o hacen que el inventario, el mapa y el menú Esc fallen con “Error!” a los pocos segundos. Cuando la carpeta del juego tiene archivos así, al iniciar el juego se nombran y se ofrece “{2}”: pasan a una carpeta de copia de seguridad propia, no se borra nada y el juego se inicia. “{3}” lo inicia con ellos. Para devolverlos: {0}, “{1}”.</value></data>
-  <data name="Launch.NoRuntimes" xml:space="preserve"><value>La carpeta del juego no tiene componentes que instalar: verifique el juego en Steam.</value></data>
+  <data name="Launch.NoRuntimes" xml:space="preserve"><value>La carpeta del juego no tiene componentes que instalar: verifica el juego en Steam o instala tú mismo Microsoft Visual C++ 2010 Redistributable (x86) y DirectX End-User Runtime (June 2010).</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Hecho</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Iniciar el juego con Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimizar el launcher mientras el juego se ejecuta</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Renderizador de rendimiento (beta)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Aproximadamente un 20 % más de FPS y menos cierres por falta de memoria. Usa aproximadamente 1 GB más de memoria de vídeo. Desactívalo si la imagen se ve mal o tu memoria de vídeo es baja.</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Dibuja el juego con Vulkan. En nuestro PC de pruebas dio aproximadamente un 20 % más de FPS, y el juego se queda sin memoria con menos frecuencia.
+Usa más memoria de vídeo que el renderizador normal. Desactívalo si la imagen se ve mal o el juego empieza a ir a tirones.</value></data>
   <data name="GameSettings.DxvkNo" xml:space="preserve"><value>Este PC no puede ejecutarlo, así que el juego se inicia sin él. Resultado de la comprobación: {0}</value></data>
   <data name="GameSettings.DxvkOldDriver" xml:space="preserve"><value>Tu controlador gráfico es demasiado antiguo para este renderizador (necesita Vulkan 1.4): actualízalo. Hasta entonces el juego se inicia sin él. Resultado de la comprobación: {0}</value></data>
   <data name="GameSettings.MsaaDxvk" xml:space="preserve"><value>El renderizador de rendimiento permite hasta 4x: con 8x, apuntar sobre follaje reduce los FPS.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Cambiar…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Idioma del juego</value></data>
-  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Idioma de los menús y las páginas del juego. Se aplica en el próximo inicio.</value></data>
   <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Idioma en el próximo inicio: {0}. Algunos textos del juego solo están en inglés.</value></data>
   <data name="GameSettings.Units" xml:space="preserve"><value>Unidades</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Métrico (m, kg)</value></data>
@@ -1920,6 +1938,43 @@
   <data name="GameSettings.TimeZoneAuto" xml:space="preserve"><value>Automática (navegador)</value></data>
   <data name="GameSettings.DateFormat" xml:space="preserve"><value>Formato de fecha</value></data>
   <data name="GameSettings.TimeFormat" xml:space="preserve"><value>Formato de hora</value></data>
+  <data name="GameSettings.Quality" xml:space="preserve"><value>Calidad gráfica</value></data>
+  <data name="GameSettings.Advanced" xml:space="preserve"><value>Ajustes avanzados</value></data>
+  <data name="GameSettings.GroupDisplay" xml:space="preserve"><value>Pantalla y gráficos</value></data>
+  <data name="GameSettings.GroupLanguage" xml:space="preserve"><value>Idioma y unidades</value></data>
+  <data name="GameSettings.GroupDetails" xml:space="preserve"><value>Detalles gráficos</value></data>
+  <data name="GameSettings.GroupStart" xml:space="preserve"><value>Inicio del juego</value></data>
+  <data name="GameSettings.GroupInGame" xml:space="preserve"><value>En el juego</value></data>
+  <data name="GameSettings.GroupDates" xml:space="preserve"><value>Fechas y horas</value></data>
+  <data name="GameSettings.GroupFiles" xml:space="preserve"><value>Archivos y reparación</value></data>
+  <data name="GameSettings.SaveFirst" xml:space="preserve"><value>Primero guarda los cambios o cancélalos.</value></data>
+  <data name="GameSettings.Custom" xml:space="preserve"><value>Personalizada</value></data>
+  <data name="GameSettings.AboutHint" xml:space="preserve"><value>Señala un ajuste para ver qué hace.</value></data>
+  <data name="GameSettings.AboutDisplay" xml:space="preserve"><value>Sin bordes: cubre toda la pantalla con su propia resolución. Alt+Tab cambia al instante.
+Pantalla completa: el juego tiene la pantalla para él solo. Cambiar a otra ventana tarda más.
+En ventana: el juego se ejecuta en una ventana normal.</value></data>
+  <data name="GameSettings.AboutResolution" xml:space="preserve"><value>Cuántos píxeles dibuja el juego y cuántas veces por segundo se actualiza la pantalla. Una resolución más baja va más fluida, pero se ve menos nítida.</value></data>
+  <data name="GameSettings.AboutQuality" xml:space="preserve"><value>Ajusta a la vez la complejidad de la escena, la calidad de las texturas y la de las sombras. Más bajo va más fluido, más alto se ve mejor.
+Personalizada: los tres se ajustan uno a uno en los ajustes avanzados.</value></data>
+  <data name="GameSettings.AboutUnits" xml:space="preserve"><value>Distancias y pesos en el juego, el launcher y la web: metros y kilogramos, o yardas y libras.</value></data>
+  <data name="GameSettings.AboutTexture" xml:space="preserve"><value>La nitidez del suelo, las plantas y los animales vistos de cerca. Se aplica en el próximo inicio.</value></data>
+  <data name="GameSettings.AboutShadow" xml:space="preserve"><value>La nitidez de las sombras. Cada nivel duplica su detalle y da más trabajo a la tarjeta gráfica.</value></data>
+  <data name="GameSettings.AboutMsaa" xml:space="preserve"><value>Suaviza los bordes dentados. Los valores más altos se ven más limpios, pero cuestan fotogramas.</value></data>
+  <data name="GameSettings.AboutAniso" xml:space="preserve"><value>Mantiene nítido el suelo cuando lo ves en ángulo bajo, como un sendero lejos delante de ti.</value></data>
+  <data name="GameSettings.AboutVsync" xml:space="preserve"><value>Evita que la imagen se corte al girar. Los fotogramas por segundo no superan entonces la frecuencia de la pantalla.</value></data>
+  <data name="GameSettings.AboutFolder" xml:space="preserve"><value>La carpeta desde la que el launcher inicia el juego. Cámbiala si el launcher encontró la que no es o si tienes varias copias.</value></data>
+  <data name="GameSettings.AboutSteam" xml:space="preserve"><value>Activado: el juego se inicia a través de Steam.
+Desactivado: el launcher lo inicia directamente.</value></data>
+  <data name="GameSettings.AboutMinimize" xml:space="preserve"><value>El launcher pasa a la barra de tareas mientras cazas y vuelve cuando se cierra el juego. Desactívalo para dejarlo abierto, por ejemplo en una segunda pantalla.</value></data>
+  <data name="GameSettings.AboutHints" xml:space="preserve"><value>Muestra en el juego consejos sobre lo que estás haciendo. Útil si estás empezando.</value></data>
+  <data name="GameSettings.AboutAudio" xml:space="preserve"><value>Da al juego unos 30 MB más de memoria para el sonido. Déjalo desactivado si el juego se queda sin memoria. Se aplica en el próximo inicio.</value></data>
+  <data name="GameSettings.AboutTimeZone" xml:space="preserve"><value>La zona horaria de las horas en el launcher y en la web. Automática usa la de este PC.</value></data>
+  <data name="GameSettings.AboutDates" xml:space="preserve"><value>Cómo se escriben las fechas en el launcher y en la web.</value></data>
+  <data name="GameSettings.AboutTimes" xml:space="preserve"><value>Cómo se escriben las horas en el launcher y en la web.</value></data>
+  <data name="GameSettings.AboutSteamOption" xml:space="preserve"><value>Hace que el botón Jugar de Steam abra este launcher.</value></data>
+  <data name="GameSettings.AboutLogfiles" xml:space="preserve"><value>Abre la carpeta donde el juego escribe sus registros. Útil para informar de un problema.</value></data>
+  <data name="GameSettings.AboutLauncherCache" xml:space="preserve"><value>Borra las páginas e imágenes que el launcher guarda en este PC. Pruébalo cuando el launcher se vea mal. No se cierra tu sesión.</value></data>
+  <data name="GameSettings.AboutGameCache" xml:space="preserve"><value>Borra las páginas que el juego guarda en este PC. Pruébalo cuando los menús del juego se vean mal o se queden vacíos. Cierra antes el juego.</value></data>
   <data name="Servers.WhyHostNetwork" xml:space="preserve"><value>Red del anfitrión</value></data>
   <data name="Servers.WhyPunch" xml:space="preserve"><value>Aún no accesible</value></data>
   <data name="Join.HostNetwork" xml:space="preserve"><value>No puedes unirte a esta partida: la conexión del anfitrión no es compatible (el juego no puede conectarse por IPv6). Pide al anfitrión que actualice el launcher y vuelva a iniciar la partida.</value></data>
@@ -1972,7 +2027,7 @@
   <data name="Help.Faq.Steam.Link" xml:space="preserve"><value>Abrir tus licencias de Steam</value></data>
   <data name="Help.Faq.Install.Title" xml:space="preserve"><value>Windows dice «Windows protegió tu PC» al instalar el lanzador</value></data>
   <data name="Help.Faq.Old.Title" xml:space="preserve"><value>Ya jugué antes: ¿cómo recupero mi perfil antiguo?</value></data>
-  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Inicia sesión con la cuenta de Steam con la que juegas. En el primer inicio de sesión elige «{0}»; más tarde abre {2} y luego {1}, y elige «{3}». Escribe tu nombre de cazador antiguo y búscalo. Una reclamación devuelve objetos, habilidades, logros, trofeos, cabañas, equipamientos, misiones y estadísticas, pero no tu cartera. Una reclamación por cuenta.</value></data>
+  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Inicia sesión con la cuenta de Steam con la que juegas. En el primer inicio de sesión elige «{0}»; más tarde abre {2} y luego {1}, y elige «{3}». Escribe tu nombre de cazador antiguo y búscalo. Una reclamación devuelve objetos, habilidades, logros, trofeos, cabañas y estadísticas, pero no tu cartera. Los conjuntos de equipamiento guardados y las misiones antiguos solo vuelven con tu propio zip de copia de seguridad; las misiones que hiciste aquí se conservan. Una reclamación por cuenta.</value></data>
   <data name="Help.Faq.Old.Low" xml:space="preserve"><value>Los jugadores con más de 500 de HunterScore tienen más probabilidades de aparecer. Un perfil por debajo de 500 probablemente no está en el archivo, y entonces empiezas como cazador nuevo. Si aún tienes un zip de copia de seguridad hecho con la herramienta de copias, súbelo en el mismo sitio: un operador lo revisa a mano.</value></data>
   <data name="Help.Faq.Net.Title" xml:space="preserve"><value>Las imágenes siguen vacías o el juego no se conecta</value></data>
   <data name="Help.Faq.Net.Text" xml:space="preserve"><value>Con algunos proveedores de internet no llegan las respuestas más grandes del servidor: el lanzador muestra recuadros vacíos con su etiqueta en vez de imágenes, o el juego se queda en una pantalla negra. Reinicia primero el lanzador. Si sigue igual, una VPN como Cloudflare WARP ha ayudado a algunos jugadores. Después cuéntanos en Discord tu país y tu proveedor, para que podamos investigarlo.</value></data>
@@ -1984,6 +2039,7 @@
   <data name="Referral.CopyLink" xml:space="preserve"><value>Copiar enlace de invitación</value></data>
   <data name="Referral.Copied" xml:space="preserve"><value>Copiado</value></data>
   <data name="Referral.Share" xml:space="preserve"><value>Envía el enlace a un amigo. Cuando se haya registrado e introducido tu código, verás su progreso en la página de referidos.</value></data>
+  <data name="Referral.FriendsOnly" xml:space="preserve"><value>Comparte tu código con amigos, no en las partidas de otros jugadores.</value></data>
   <data name="Referral.Progress" xml:space="preserve"><value>Ver el progreso de tus reclutas</value></data>
   <data name="Referral.Summary" xml:space="preserve"><value>Reclutas cualificados: {0} · siguiente nivel de recompensa: {1}</value></data>
   <data name="Referral.SummaryAll" xml:space="preserve"><value>Reclutas cualificados: {0} · todos los niveles de recompensa alcanzados</value></data>
@@ -2055,6 +2111,7 @@
   <data name="GM.Full" xml:space="preserve"><value>Tu cebadero está lleno</value></data>
   <data name="GM.AtLimit" xml:space="preserve"><value>Ya contiene {0}; sube "{1}".</value></data>
   <data name="GM.ActiveFrom" xml:space="preserve"><value>Activo desde {0}</value></data>
+  <data name="GM.PenaltyUntil" xml:space="preserve"><value>Penalización hasta {0}</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Cebo</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Estado</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>DONAR</value></data>
@@ -2354,6 +2411,16 @@
   <data name="Legacy.Refused" xml:space="preserve"><value>No se quitó (se rechazó una ventana de Windows): {0}. Ya no hace nada: el juego ya no usa esos nombres, y la autoridad de certificación no puede firmar nada (su clave se destruyó al crearla) y solo vale para los nombres de servidor antiguos del juego. Puedes quitarlo más tarde en Configuración.</value></data>
   <data name="Launch.NoDirect" xml:space="preserve"><value>El servidor de la comunidad aún no está listo para este launcher, así que el juego no puede iniciarse. Inténtalo más tarde.</value></data>
   <data name="Launch.TooOld" xml:space="preserve"><value>Tu launcher es demasiado antiguo: descarga el nuevo.</value></data>
+  <data name="Update.Checking" xml:space="preserve"><value>Buscando un launcher más reciente…</value></data>
+  <data name="Update.Progress" xml:space="preserve"><value>Actualizando el launcher… {0} %</value></data>
+  <data name="Update.Ready" xml:space="preserve"><value>El nuevo launcher está descargado.</value></data>
+  <data name="Update.RestartNow" xml:space="preserve"><value>Reiniciar ahora</value></data>
+  <data name="Update.Blocked" xml:space="preserve"><value>Hay una copia del juego en ejecución ({0}), así que el launcher no puede actualizarse. Ciérrala y vuelve a intentarlo.</value></data>
+  <data name="Update.Failed" xml:space="preserve"><value>El launcher no pudo comprobar si hay una actualización: {0}</value></data>
+  <data name="Update.None" xml:space="preserve"><value>Todavía no se ha encontrado un launcher más reciente.</value></data>
+  <data name="Update.BlockedUnnamed" xml:space="preserve"><value>Hay una copia del juego en ejecución, así que el launcher no puede actualizarse. Ciérrala y vuelve a intentarlo.</value></data>
+  <data name="Update.DownloadFailed" xml:space="preserve"><value>No se pudo descargar la actualización del launcher: {0}</value></data>
+  <data name="Update.RestartBlocked" xml:space="preserve"><value>Hay una copia del juego en ejecución, así que el launcher no puede reiniciarse ahora. Ciérrala y pulsa Reiniciar ahora de nuevo.</value></data>
   <data name="Launch.UnknownGame" xml:space="preserve"><value>Esta copia del juego no es compatible: su archivo ejecutable no es el que conoce el launcher. Verifica los archivos del juego en Steam y vuelve a iniciarlo.</value></data>
   <data name="Exit.NoConnect" xml:space="preserve"><value>El juego no pudo conectarse al servidor de la comunidad, aunque el servidor responde al launcher.</value></data>
   <data name="Menu.Rewards" xml:space="preserve"><value>RECOMPENSAS</value></data>
@@ -2385,6 +2452,7 @@
   <data name="Card.Accent" xml:space="preserve"><value>Color de énfasis</value></data>
   <data name="Card.Opacity" xml:space="preserve"><value>Opacidad del fondo</value></data>
   <data name="Card.Mark" xml:space="preserve"><value>Mostrar la marca del servidor</value></data>
+  <data name="Card.TrophyFeed" xml:space="preserve"><value>Publicar mis fotos de trofeos en Discord</value></data>
   <data name="Card.Reset" xml:space="preserve"><value>Restablecer valores</value></data>
   <data name="Card.Group.Position" xml:space="preserve"><value>Posición y diseño</value></data>
   <data name="Card.Group.Text" xml:space="preserve"><value>Texto</value></data>
@@ -2402,4 +2470,51 @@
   <data name="Card.Shadow" xml:space="preserve"><value>Sombra del texto</value></data>
   <data name="Card.Drag" xml:space="preserve"><value>Arrastra la tarjeta sobre la imagen o muévela con las teclas de flecha.</value></data>
   <data name="Card.Failed" xml:space="preserve"><value>No se pudo guardar ni descargar la tarjeta. Inténtalo de nuevo.</value></data>
+  <data name="Events.AllChances" xml:space="preserve"><value>Todas las probabilidades</value></data>
+  <data name="Events.AllComps" xml:space="preserve"><value>Las {0} competiciones</value></data>
+  <data name="Events.AllMaps" xml:space="preserve"><value>Todos los mapas</value></data>
+  <data name="Events.AllObjectives" xml:space="preserve"><value>Los {0} objetivos</value></data>
+  <data name="Events.AnimalsLede" xml:space="preserve"><value>Animales especiales viven en los mapas del evento. Cada probabilidad se refiere a los animales de esa especie.</value></data>
+  <data name="Events.CompWhole" xml:space="preserve"><value>Todo el evento</value></data>
+  <data name="Events.GiftAt" xml:space="preserve"><value>También un regalo comunitario con {0} regalos</value></data>
+  <data name="Events.GiftsTitle" xml:space="preserve"><value>Regalos de la comunidad</value></data>
+  <data name="Events.HideDone" xml:space="preserve"><value>{0} objetivos hechos · ocultar</value></data>
+  <data name="Events.ShowDone" xml:space="preserve"><value>{0} objetivos hechos · mostrar</value></data>
+  <data name="Events.HighestOnly" xml:space="preserve"><value>Solo se paga el nivel más alto alcanzado, no la suma de los niveles.</value></data>
+  <data name="Events.LiveComps" xml:space="preserve"><value>Competiciones en curso</value></data>
+  <data name="Events.MissionNo" xml:space="preserve"><value>Misión {0}</value></data>
+  <data name="Events.MyCampaign" xml:space="preserve"><value>Campaña</value></data>
+  <data name="Events.MyEvent" xml:space="preserve"><value>Mi evento</value></data>
+  <data name="Events.MyNone" xml:space="preserve"><value>aún ninguna</value></data>
+  <data name="Events.christmas.MyCount" xml:space="preserve"><value>Renos</value></data>
+  <data name="Events.halloween.MyCount" xml:space="preserve"><value>Cerdos</value></data>
+  <data name="Events.MyCount" xml:space="preserve"><value>Piezas</value></data>
+  <data name="Events.DailyDays" xml:space="preserve"><value>{0} de {1} días</value></data>
+  <data name="Events.MyQualified" xml:space="preserve"><value>clasificado</value></data>
+  <data name="Events.CompEndsIn" xml:space="preserve"><value>Termina en {0}</value></data>
+  <data name="Events.CoatChance" xml:space="preserve"><value>Más rara – {0}: {1} %</value></data>
+  <data name="Events.TopThree" xml:space="preserve"><value>Los 3 mejores</value></data>
+  <data name="Events.MyPresents" xml:space="preserve"><value>Regalos</value></data>
+  <data name="Events.MyReward" xml:space="preserve"><value>Recompensa ahora</value></data>
+  <data name="Events.Of" xml:space="preserve"><value>{0} de {1}</value></data>
+  <data name="Events.OpenStore" xml:space="preserve"><value>Abrir en la tienda</value></data>
+  <data name="Events.RewardItems" xml:space="preserve"><value>objetos</value></data>
+  <data name="Events.RewardNow" xml:space="preserve"><value>Recompensa ahora: {0} em$ · solo el nivel más alto</value></data>
+  <data name="Events.RewardNowShort" xml:space="preserve"><value>Recompensa ahora: {0} em$</value></data>
+  <data name="Events.Setting" xml:space="preserve"><value>Ajuste</value></data>
+  <data name="Events.StoreLede" xml:space="preserve"><value>Los objetos del evento, mientras dure.</value></data>
+  <data name="Events.TabAnimals" xml:space="preserve"><value>Animales</value></data>
+  <data name="Events.TabCampaign" xml:space="preserve"><value>Campaña y regalos</value></data>
+  <data name="Events.TabOverview" xml:space="preserve"><value>Resumen</value></data>
+  <data name="Events.TabStore" xml:space="preserve"><value>Tienda</value></data>
+  <data name="Events.ToNext" xml:space="preserve"><value>{0} para el siguiente nivel</value></data>
+  <data name="Events.WhereTitle" xml:space="preserve"><value>Dónde cazar</value></data>
+  <data name="Events.Coat.midnight" xml:space="preserve"><value>Medianoche</value></data>
+  <data name="Events.Coat.nordic" xml:space="preserve"><value>Nórdico</value></data>
+  <data name="Events.Coat.frost" xml:space="preserve"><value>Escarcha</value></data>
+  <data name="Events.Coat.royal" xml:space="preserve"><value>Real</value></data>
+  <data name="Events.Coat.common" xml:space="preserve"><value>Común</value></data>
+  <data name="Events.Coat.clarice" xml:space="preserve"><value>Pelaje Clarice</value></data>
+  <data name="Events.Replaces.moose" xml:space="preserve"><value>Sustituye a todos los alces de sus mapas</value></data>
+  <data name="Events.Replaces.roe" xml:space="preserve"><value>Sustituye a todos los corzos de sus mapas</value></data>
 </root>

@@ -9,8 +9,8 @@ using Resurgence.Services;
 namespace Resurgence.Launcher;
 
 /// <summary>
-/// The install check (#631, docs/launcher.md#the-install-check): eleven read-only checks of the game's install, one <see cref="InstallCheck"/> each, in the order game, version, files, exe, path, steam,
-/// windows, disk, display, running, dlls. Nothing is ever written into the game folder (the one fix, <see cref="FixDisplay"/>, writes the graphics file in %APPDATA%). A check whose probe fails (no rights, a vanished file, no network) reports ok: a probe never blocks a start.
+/// The install check (#631, docs/launcher.md#the-install-check): thirteen read-only checks of the game's install, one <see cref="InstallCheck"/> each, in the order game, version, files, exe, path, steam,
+/// windows, disk, display, running, dlls, runtime, content. Nothing is ever written into the game folder (the one fix, <see cref="FixDisplay"/>, writes the graphics file in %APPDATA%). A check whose probe fails (no rights, a vanished file, no network) reports ok: a probe never blocks a start.
 /// The probes after <paramref name="isRunning"/> are what this PC says; a test passes fakes.
 /// </summary>
 /// <param name="install">The game in use (check 1); null or without its exe: none.</param>
@@ -29,9 +29,10 @@ namespace Resurgence.Launcher;
 /// <param name="screen">What this PC says of the screen (check 11); null: the check reports ok.</param>
 /// <param name="systemDrive">The system drive's root (Windows' temp folder and the game's caches live there; check 8); null: the drive Windows runs from.</param>
 /// <param name="startWithSteam">The Game settings' box "Start the game using Steam"; false: the start never uses Steam, so check 4 reports ok. Null: checked.</param>
+/// <param name="searched">Where Windows looks for a DLL of the game after the exe's folder, the 32-bit system folder first (check 13); null: <see cref="StartFiles.Searched"/>.</param>
 public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Func<Task<long?>> serverBuild, Func<bool> steamSignedIn, Func<string, bool> isRunning,
     Func<GameInstall, string?>? manifest = null, Func<string, bool>? isNetwork = null, Func<IEnumerable<string>>? oneDrive = null, Func<string, long?>? freeBytes = null, string? temp = null,
-    Func<IEnumerable<string>>? blocks = null, Func<bool>? steamInstalled = null, IReadOnlyDictionary<string, (long Size, string Sha256)>? cleanDlls = null, ScreenProbes? screen = null, Func<bool>? startWithSteam = null, string? systemDrive = null)
+    Func<IEnumerable<string>>? blocks = null, Func<bool>? steamInstalled = null, IReadOnlyDictionary<string, (long Size, string Sha256)>? cleanDlls = null, ScreenProbes? screen = null, Func<bool>? startWithSteam = null, string? systemDrive = null, IReadOnlyList<string>? searched = null, Func<bool>? contentUnreadable = null)
 {
     const long LowBytes = 1L << 30;
     const int LongPath = 200, Archives = 12, NamesShown = 5;
@@ -47,6 +48,7 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
         var http = s.ServerUrl is { } server ? LauncherServices.ServerClient(server, TimeSpan.FromSeconds(5)) : null;
         return new(() => env.Install, s.SteamAppId, () => http is null ? Task.FromResult<long?>(null) : FetchBuild(http, env.Clock, env.Direct), () => Steam.ActiveAccount() != 0, exe => GameFiles.ClientBlocks(exe, env.Log, own: GameOwner.Launcher.Ids),
             steamInstalled: Steam.Installed, startWithSteam: () => env.Prefs.StartWithSteam,
+            contentUnreadable: () => HrCore.ContentIn(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), LauncherProfile.Current) == HrCore.Content.PathUnreadable,
             screen: ScreenProbes.Real(s, () => env.Prefs.StartWithSteam ? SteamProbes.Real.PlannedMode() : "nosteam", () => env.Prefs.DisplayMode == DisplayMode.Fullscreen));
     }
 
@@ -87,6 +89,9 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
             // a launcher that has just opened has started no game: the one that runs is not its own, so there is nothing for it to close (#1812)
             Run("running", x => opening && isRunning(x.ClientExe) ? new("running", "block", "Check.Running") : Ok("running")),
             Info("dlls", x => Dlls(x, version.Args?.GetValueOrDefault("build"))),
+            Info("runtime", Runtime),
+            // 14: downloaded content the game cannot be told the folder of (hr_core's content folder patch stays off)
+            Info("content", _ => contentUnreadable?.Invoke() == true ? new("content", "warn", "Check.Content.UserName") : Ok("content")),
         ];
     });
 
@@ -230,11 +235,29 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
         var named = new Regex(Regex.Escape(inside) + @"\\([^\r\n]*?\.(?:dll|exe|sys))", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         foreach (var row in (blocks ?? ReadBlocks)())
             if (named.Match(row) is { Success: true } m)
-                return new("windows", "warn", "Check.Windows.Blocked", new Dictionary<string, string> { ["file"] = m.Groups[1].Value });
+            {
+                var args = new Dictionary<string, string> { ["file"] = m.Groups[1].Value };
+                // which event, when, and what it says: Defender's detection or Smart App Control's block (#1930)
+                if (row.StartsWith("event ", StringComparison.Ordinal)) args["event"] = row.Split('\n', 2)[0][6..];
+                return new("windows", "warn", "Check.Windows.Blocked", args);
+            }
         return Ok("windows");
     }
 
-    /// <summary>The last 7 days of Code Integrity blocks (3033, 3077) and Defender detections and blocks (1116, 1121), at most 200 of each log. A log that is missing or not readable for this user adds nothing.</summary>
+    /// <summary>
+    /// The first line of a row of <see cref="ReadBlocks"/> after <c>event </c>: the event's id, its time in UTC and what it names, from the event's own fields (their names do not depend on Windows' language), without a folder:
+    /// Defender's <c>Threat Name</c> (1116), else the <c>File Name</c> (3077) or <c>FileNameBuffer</c> (3033) Code Integrity did not load and its <c>PolicyName</c> where there is one (3077), else the rule's <c>ID</c> (1121, an attack surface reduction rule).
+    /// </summary>
+    internal static string Summary(int id, DateTime? utc, IReadOnlyDictionary<string, string> data)
+    {
+        string? Field(string name) => data.GetValueOrDefault(name) is { Length: > 0 } v ? v.Trim() : null;
+        var what = Field("Threat Name")
+            ?? ((Field("File Name") ?? Field("FileNameBuffer")) is { } file ? $"{Path.GetFileName(file)} {Field("PolicyName")}".TrimEnd() : null)
+            ?? Field("ID") ?? "";
+        return $"{id} {utc:u} {what}".TrimEnd();
+    }
+
+    /// <summary>The last 7 days of Code Integrity blocks (3033, 3077) and Defender detections and blocks (1116, 1121), at most 200 of each log, newest first, each <c>event </c> and its <see cref="Summary"/>, then the event's field values, one per line; an event whose XML cannot be read is skipped. A log that is missing or not readable for this user adds nothing.</summary>
     internal static IEnumerable<string> ReadBlocks()
     {
         var age = (long)TimeSpan.FromDays(7).TotalMilliseconds;
@@ -242,13 +265,27 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
         foreach (var (log, ids) in new[] { ("Microsoft-Windows-CodeIntegrity/Operational", "EventID=3033 or EventID=3077"), ("Microsoft-Windows-Windows Defender/Operational", "EventID=1116 or EventID=1121") })
             try
             {
-                using var reader = new EventLogReader(new EventLogQuery(log, PathType.LogName, $"*[System[({ids}) and TimeCreated[timediff(@SystemTime) <= {age}]]]"));
+                using var reader = new EventLogReader(new EventLogQuery(log, PathType.LogName, $"*[System[({ids}) and TimeCreated[timediff(@SystemTime) <= {age}]]]") { ReverseDirection = true });
                 for (var n = 0; n < 200 && reader.ReadEvent() is { } e; n++)
                     using (e)
-                        if (e.FormatDescription() is { } text) found.Add(text);
+                        AddEvent(found, e.Id, e.TimeCreated?.ToUniversalTime(), e.ToXml());
             }
             catch (Exception e) when (e is EventLogException or UnauthorizedAccessException) { }
         return found;
+    }
+
+    /// <summary>Adds the row of one event to <paramref name="found"/>; an event whose XML is not valid is skipped.</summary>
+    internal static void AddEvent(List<string> found, int id, DateTime? utc, string? xml)
+    {
+        if (xml is null) return;
+        try
+        {
+            var data = new Dictionary<string, string>();
+            foreach (var d in System.Xml.Linq.XDocument.Parse(xml).Descendants().Where(x => x.Name.LocalName == "Data"))
+                data[(string?)d.Attribute("Name") ?? data.Count.ToString(CultureInfo.InvariantCulture)] = d.Value;
+            found.Add($"event {Summary(id, utc, data)}\n{string.Join('\n', data.Values)}");
+        }
+        catch (System.Xml.XmlException) { }
     }
 
     // 8: the system drive (Windows' temp folder and the game's caches live there: under 1 GB the game is likely to crash at start, #1707), the game's drive, the temp folder (the launcher's downloads and the report go there)
@@ -320,6 +357,26 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
         catch (Exception e) when (e is ArgumentException or IOException or UnauthorizedAccessException) { return null; }
     }
 
+    // the DLLs the 32-bit game imports that a clean Windows does not have, and what brings each (#2092)
+    static readonly (string Dll, string Component)[] Needed =
+    [
+        ("msvcr100.dll", "Microsoft Visual C++ 2010 Redistributable (x86)"), ("msvcp100.dll", "Microsoft Visual C++ 2010 Redistributable (x86)"), ("d3dx9_43.dll", "DirectX End-User Runtime (June 2010)"),
+    ];
+
+    // 13: looked for where the loader of the 32-bit game looks (the exe's folder, the system folders, PATH), never loaded, so a DLL of the wrong bitness is left to the game's exit code. No system folder to look into: ok
+    InstallCheck Runtime(GameInstall g)
+    {
+        var after = searched ?? [.. StartFiles.Searched(Environment.GetEnvironmentVariable("PATH"))];
+        if (!Directory.Exists(after[0])) return Ok("runtime");
+        var folders = after.Prepend(Path.GetDirectoryName(g.ClientExe)!).Select(f => f.Trim('"')).ToList();
+        var missing = Needed.Where(n => !folders.Any(f => File.Exists(Path.Combine(f, n.Dll)))).ToList();
+        return missing.Count == 0 ? Ok("runtime") : new("runtime", "warn", "Check.Runtime.Missing", new Dictionary<string, string>
+        {
+            ["components"] = string.Join(", ", missing.Select(n => n.Component).Distinct()),
+            ["files"] = string.Join(", ", missing.Select(n => n.Dll)),
+        }, "install-runtimes");
+    }
+
     // 10: .dll files next to the exe that a clean install of the supported build does not have, or has in another size or content; a warning only, some players use wrappers on purpose.
     // A game of another build is not judged (the version check tells of an old or a new one): the table is of one build.
     InstallCheck Dlls(GameInstall g, string? build)
@@ -331,6 +388,6 @@ public sealed class InstallChecks(Func<GameInstall?> install, string? appId, Fun
             var names = foreign.Where(f => f.State == state).Select(f => f.File.Name).ToList();
             return new("dlls", "warn", text, new Dictionary<string, string> { ["files"] = string.Join(", ", names.Take(NamesShown)) + (names.Count > NamesShown ? ", …" : "") }, fix);
         }
-        return foreign.Any(f => f.State == CleanDlls.State.Extra) ? Warn("Check.Dlls.Extra", CleanDlls.State.Extra, "open-folder") : foreign.Count > 0 ? Warn("Check.Dlls.Changed", CleanDlls.State.Changed, "verify-files") : Ok("dlls");
+        return foreign.Any(f => f.State == CleanDlls.State.Missing) ? Warn("Check.Dlls.Missing", CleanDlls.State.Missing, "verify-files") : foreign.Any(f => f.State == CleanDlls.State.Extra) ? Warn("Check.Dlls.Extra", CleanDlls.State.Extra, "open-folder") : foreign.Any(f => f.State == CleanDlls.State.Changed) ? Warn("Check.Dlls.Changed", CleanDlls.State.Changed, "verify-files") : Ok("dlls");
     }
 }

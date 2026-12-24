@@ -206,11 +206,12 @@ public class ServerProfileServiceTests
         var fake = new Fake(_ => Json(HttpStatusCode.OK, """
             {"kind":"score","species":"Deer","facts":[{"label":"B. Tip-to-tip spread","value":20.0}],"rows":[{"label":"F. Main beam length","a":22.0,"b":24.0,"c":2.0}],"abnormal":[{"right":1.5,"left":0.0}],
              "sums":[{"label":"Total","value":195.0}],"weapon":"Rifle","scope":true,"ammo":"Bullet","distanceM":60.0,"state":"Idle","bodyPart":"Body","stance":"Prone","platform":"None","weightKg":130.0,
-             "type":"Common (M)","woundTime":6.0,"integrity":100,"shotLocation":"Place (1, 2)","shots":1,"when":1700000500,"expeditionId":12,"score":195.0,"harvestValue":90.0}
+             "type":"Common (M)","woundTime":6.0,"integrity":100,"shotLocation":"Place (1, 2)","shots":1,"when":1700000500,"expeditionId":12,"score":195.0,"harvestValue":90.0,"carcass":true}
             """));
         var sheet = await Make(fake).SheetAsync("fox", "score", 5);  // the server decides the kind of a kill's sheet
         Assert.Equal("/hunters/fox/score/5", Assert.Single(fake.Seen).RequestUri!.AbsolutePath);
         Assert.Equal(("score", "Deer", 195.0, 12L, 100), (sheet!.Kind, sheet.Species, sheet.Score, sheet.ExpeditionId, sheet.Integrity));
+        Assert.True(sheet.Carcass);
         Assert.Equal(new SheetRow("F. Main beam length", 22.0, 24.0, 2.0), Assert.Single(sheet.Rows));
         Assert.Equal((1.5, 0.0), Assert.Single(sheet.Abnormal));
         Assert.Equal(new DateTime(2023, 11, 14, 22, 21, 40, DateTimeKind.Utc), sheet.When);
@@ -333,8 +334,12 @@ public class ServerProfileServiceTests
     public async Task TrophiesAreTheServersPageOfTheHandle()
     {
         var fake = new Fake(_ => Json(HttpStatusCode.OK, """{"page":2,"pages":3,"total":50,"rows":[{"name":"Red Fox","date":"2026-09-13","competitionId":null,"competition":null,"image":null},{"name":"Elk Gold","date":"2026-09-14","competitionId":12,"competition":"Test Cup","image":"elk_gold"}]}"""));
-        var page = await Make(fake).TrophiesAsync("fox", 2);
-        Assert.Equal("/hunters/fox/trophies?page=2", Assert.Single(fake.Seen).RequestUri!.PathAndQuery);
+        var before = System.Globalization.CultureInfo.CurrentUICulture;
+        System.Globalization.CultureInfo.CurrentUICulture = new("pt-BR");
+        Page<Trophy> page;
+        try { page = await Make(fake).TrophiesAsync("fox", 2); }
+        finally { System.Globalization.CultureInfo.CurrentUICulture = before; }
+        Assert.Equal("/hunters/fox/trophies?page=2&lang=pt-BR", Assert.Single(fake.Seen).RequestUri!.PathAndQuery);
         Assert.Equal((2, 3, 50), (page.Number, page.Pages, page.Total));
         Assert.Equal(new (string, DateOnly, long?, string?, string?)[] { ("Red Fox", new DateOnly(2026, 9, 13), null, null, null), ("Elk Gold", new DateOnly(2026, 9, 14), 12, "Test Cup", "elk_gold") },
             page.Rows.Select(t => (t.Name, t.Date, t.CompetitionId, t.Competition, t.Image)));

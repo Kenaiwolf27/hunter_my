@@ -22,7 +22,6 @@ public sealed class Settings
     public JsonObject? Raw { get; init; }
     public required string DataDir { get; init; }
     public required string MirrorDir { get; init; }
-    public string? VariantsFile { get; init; }
     public required IReadOnlyList<Listener> Listeners { get; init; }
     /// <summary>The address and port of every listener that serves the admin API.</summary>
     public IReadOnlyList<(IPAddress Address, int Port)> AdminListeners => [.. Listeners.Where(l => l.Admin).Select(l => (l.Address, l.Port))];
@@ -107,8 +106,12 @@ public sealed class Settings
         cfg["bug_bounty"] = ParseBugBounty(root["bug_bounty"]);  // the bug bounty's levels, repository, forum, closers and secret (docs/server.md#bug-bounty), read again by State.LoadBugBounty and when the file changes
         cfg["daily_links"] = ParseDailyLinks(root["daily_links"]);  // the operator's links with a daily reward (docs/server.md#daily-links), read again by State.LoadDailyLinks and when the file changes
         cfg["competitions"] = ParseCompetitions(root["competitions"]);  // the operator's competitions (docs/server.md#competitions), read again by State.LoadCompetitions and when the file changes
+        cfg["client_pages"] = ClientPages.ParseSetting(root["client_pages"]);  // the in-game pages answered with this server's own version (docs/server.md), read at each request
         cfg["harvest_checks"] = HarvestRules.Normalize(root["harvest_checks"], root["harvest_bounds"]);  // the harvest checks and bounds (docs/server.md#harvest-checks), read again by GmBonusWatch
         cfg["write_limits"] = State.WriteLimitsOf(root["write_limits"]);  // the write routes' caps (docs/server.md#harvest-checks), read again by GmBonusWatch
+        SeamSettings.Parse(root, cfg, baseDir);  // the anti-cheat service (docs/server.md#anti-cheat-service), read at the start only
+        if ((string)cfg[SeamSettings.Mode]! == SeamSettings.Enforce && cfg["write_limits"]!["heartbeat"]!["minute"]!.GetValue<int>() == 0)
+            throw new InvalidDataException("attestation: enforce needs write_limits.heartbeat.minute above 0");
         // a seasonal event (docs/server.md#seasonal-events): checked here, read again from cfg by Replay.LoadState
         cfg["event"] = SeasonalEvent.Parse(root["event"]) is null ? null : root["event"]!.DeepClone();
         cfg["event_community_divisor"] = root["event_community_divisor"] switch
@@ -129,6 +132,7 @@ public sealed class Settings
         cfg["link_discord"] = (Environment.GetEnvironmentVariable("LINK_DISCORD")?.Trim() is { Length: > 0 } env ? env : Text(root, "link_discord")) is { } discord && discord.StartsWith("https://", StringComparison.Ordinal) ? discord : null;  // an https invite shown on the launcher's start page (AuthPages.cs), LINK_DISCORD (set by the deploy) winning over the file; anything else: none
         cfg["review_webhook"] = Text(root, "review_webhook");  // an https URL; unset: no alert (Alerts.cs)
         cfg["signup_webhook"] = Text(root, "signup_webhook");  // an https URL; unset: no alert (Alerts.cs)
+        cfg["trophy_feed"] = ParseTrophyFeed(root["trophy_feed"]);  // the trophy shots posted to a Discord channel (TrophyFeed.cs, docs/server.md#trophy-feed); no webhook: off
         cfg["news_webhook"] = Text(root, "news_webhook");  // an https URL of the announcements channel's webhook, for `admin news add --discord` (NewsCommand.cs); unset: --discord is refused
         // Discord Linked Roles (LinkedRoles.cs): the Discord application's id and client secret, both or neither; the secret is the operator's, never committed. Unset: /discord/link and /discord/callback are off
         string? discordId = Text(root, "discord_client_id"), discordSecret = Text(root, "discord_client_secret");
@@ -204,7 +208,7 @@ public sealed class Settings
         var hostHeader = Text(root, "host_header") ?? DefaultHostHeader;
         var maxBody = root["max_body_bytes"] is JsonValue m ? (m.TryGetValue<long>(out var bytes) && bytes > 0 ? bytes : throw new InvalidDataException("max_body_bytes: a positive number")) : DefaultMaxBodyBytes;
         var dataDir = Path_("data_dir", "data");
-        cfg["data_dir"] = dataDir;  // the operator's data files: `catalogue.json`, `avatars.json`, `challenges.json`, `mission_rules.json` (Replay.LoadState)
+        cfg["data_dir"] = dataDir;  // the operator's data files: `catalogue.json`, `avatars.json`, `challenges.json`, `mission_rules.json`, `mission_areas.json` (Replay.LoadState)
         cfg["archive_db"] = Path_("archive_db", Path.Combine(dataDir, "archive.db"));  // the operator's archive of public profiles (Archive.cs); a missing file turns claims off
         cfg["avatar_uploads_dir"] = Path_("avatar_uploads_dir", "avatar-uploads");  // the saved copies of the players' uploaded avatars, `242/<uid>.jpg`: a restore reads one before it asks `avatar_uploads` (PictureLinks.LocalAvatar)
         cfg["mission_texts_dir"] = Path_("mission_texts_dir", Path.Combine(dataDir, "mission-texts"));  // the missions' texts per language: game text, so not in the repository (MissionTexts.Load); a missing folder or file means English
@@ -219,7 +223,6 @@ public sealed class Settings
             Raw = root,
             DataDir = dataDir,
             MirrorDir = mirrorDir,
-            VariantsFile = Text(root, "variants_file") is { } v ? Path.GetFullPath(v, baseDir) : null,
             Listeners = listeners,
             TrustedProxies = proxies,
             WebsitePeers = Networks(root, "website_peers", strict: true),
@@ -343,6 +346,21 @@ public sealed class Settings
         _ => throw new InvalidDataException("rename_cooldown_days: a whole number of days from 0 to 3650"),
     };
 
+    /// <summary>`trophy_feed`: `{webhook, delay_minutes, top, rare}`; InvalidDataException says what is wrong. No `webhook` (or no block): null, the feed is off. The webhook is a secret (its URL is never logged); `delay_minutes` defaults to 0 (0 to 1,440), `top` to 25 (0 to 10,000; 0 turns the board rule off), `rare` to true (false turns the rare-coat rule off).</summary>
+    public static JsonNode? ParseTrophyFeed(JsonNode? node)
+    {
+        if (node is null) return null;
+        if (node is not JsonObject o || o.Any(kv => kv.Key is not ("webhook" or "delay_minutes" or "top" or "rare")))
+            throw new InvalidDataException("trophy_feed: an object of webhook, delay_minutes, top and rare");
+        if (o["webhook"] is null) return null;
+        if (o["webhook"] is not JsonValue w || !w.TryGetValue<string>(out var url) || !Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
+            throw new InvalidDataException("trophy_feed.webhook: an https URL");
+        int Whole(string key, int fallback, int min, int max) =>
+            o[key] is null ? fallback : o[key] is JsonValue v && v.TryGetValue<int>(out var n) && n >= min && n <= max ? n : throw new InvalidDataException($"trophy_feed.{key}: a whole number from {min} to {max}");
+        if (o["rare"] is not null && !(o["rare"] is JsonValue r && r.TryGetValue<bool>(out _))) throw new InvalidDataException("trophy_feed.rare: true or false");
+        return new JsonObject { ["webhook"] = url, ["delay_minutes"] = Whole("delay_minutes", 0, 0, 1440), ["top"] = Whole("top", 25, 0, 10000), ["rare"] = o["rare"]?.GetValue<bool>() ?? true };
+    }
+
     /// <summary>`referral`: checked as <see cref="ReferralConfig.Parse"/> does (InvalidDataException says what is wrong; the item ids are checked by <see cref="State.LoadReferral"/>); returns the setting as it is, absent: null.</summary>
     public static JsonNode? ParseReferral(JsonNode? node)
     {
@@ -391,9 +409,9 @@ public sealed class Settings
     static JsonArray? ParsePeriods(JsonNode? node, long now, string key, bool withCommunity)
     {
         if (node is null) return null;
-        var shape = $"{key}: a list of {{\"multiplier\": a number above 0, \"from\": an ISO time, \"until\": an ISO time after it, \"name\": optional{(withCommunity ? ", \"community\": true or false, optional, \"dailies_only\": true or false, optional" : "")}}}; times look like \"2026-11-23T05:00:00Z\"";
+        var shape = $"{key}: a list of {{\"multiplier\": a number above 0, \"from\": an ISO time, \"until\": an ISO time after it, \"name\": optional{(withCommunity ? ", \"community\": true or false, optional, \"dailies_only\": true or false, optional" : ", \"names\": optional, by language code")}}}; times look like \"2026-11-23T05:00:00Z\"";
         var rows = node as JsonArray ?? (node is JsonObject ? [node.DeepClone()] : throw new InvalidDataException(shape));
-        var found = new List<(double Multiplier, long? From, long Until, string? Name, bool Community, bool DailiesOnly)>();
+        var found = new List<(double Multiplier, long? From, long Until, string? Name, bool Community, bool DailiesOnly, JsonObject? Names)>();
         foreach (var row in rows)
         {
             if (row is not JsonObject b || b["multiplier"] is not JsonValue factor || !factor.TryGetValue<double>(out var times) || !(times > 0) || !double.IsFinite(times)
@@ -412,12 +430,17 @@ public sealed class Settings
             if (withCommunity && b["dailies_only"] is { } d)
                 dailiesOnly = d is JsonValue dv && dv.TryGetValue<bool>(out var only) ? only : throw new InvalidDataException(shape);
             if (community && dailiesOnly) throw new InvalidDataException($"{key}: community and dailies_only cannot both be true (dailies_only multiplies the daily missions alone)");
+            JsonObject? names = null;
+            if (b["names"] is { } byLanguage)
+                names = withCommunity ? throw new InvalidDataException($"{key}: names: only harvest_gm_bonus periods have them")
+                    : byLanguage is JsonObject o && o.All(p => MissionTexts.Languages.Contains(p.Key) && p.Value is JsonValue v && v.TryGetValue<string>(out var s) && s.Trim().Length > 0)
+                    ? (JsonObject)o.DeepClone() : throw new InvalidDataException($"{key}: names: an object of names by language code ({string.Join(", ", MissionTexts.Languages)})");
             if (from >= until) throw new InvalidDataException($"{key}: until must be after from ({untilText})");
-            found.Add((times, from, until, name, community, dailiesOnly));
+            found.Add((times, from, until, name, community, dailiesOnly, names));
         }
         // an entry without `from` starts when the file is read, so it is checked from `now`, and not at all once it is over
         var running = found.Where(b => (b.From ?? now) < b.Until).OrderBy(b => b.From ?? now).ToList();
-        string Span((double Multiplier, long? From, long Until, string? Name, bool Community, bool DailiesOnly) b) =>
+        string Span((double Multiplier, long? From, long Until, string? Name, bool Community, bool DailiesOnly, JsonObject? Names) b) =>
             $"x{b.Multiplier.ToString(CultureInfo.InvariantCulture)} from {(b.From is { } s ? RewardEvents.Iso(s) : "the time the file is read (no from)")} until {RewardEvents.Iso(b.Until)}";
         for (var i = 1; i < running.Count; i++)
             if (running[i - 1].Until > (running[i].From ?? now))
@@ -426,6 +449,7 @@ public sealed class Settings
         {
             var period = new JsonObject { ["multiplier"] = b.Multiplier, ["from"] = b.From, ["until"] = b.Until, ["name"] = b.Name };
             if (withCommunity) { period["community"] = b.Community; period["dailies_only"] = b.DailiesOnly; }
+            if (b.Names is not null) period["names"] = b.Names;
             return period;
         })];
     }

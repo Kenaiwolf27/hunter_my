@@ -13,13 +13,13 @@ public sealed class GmBonusWatch(State state, string file, Settings? loaded = nu
     public static readonly TimeSpan Every = TimeSpan.FromSeconds(5);
 
     /// <summary>The keys a running server cannot take (docs/server.md#settings-reload says why for each): a change is logged and the value of the start stays until a restart.</summary>
-    public static readonly string[] RestartKeys = [.. Replay.HostKeys, "nat_host", "game_direct_host", "listeners", "trusted_proxies", "host_header", "max_body_bytes", "data_dir", "archive_db", "install_dir", "mirror_dir", "variants_file",
+    public static readonly string[] RestartKeys = [.. Replay.HostKeys, "nat_host", "game_direct_host", "listeners", "trusted_proxies", "host_header", "max_body_bytes", "data_dir", "archive_db", "install_dir", "mirror_dir",
         "offline_mode", "spawn_named_animals", "photo_store", "sentry_dsn", "sentry_environment", "discord_client_id", "discord_client_secret", "discord_role_bot_token", "discord_guild_id", "discord_role_verified", "discord_role_veteran",
-        "discord_veteran_at", "steam_web_api_key", "steam_app_id", "cloudflare_api_token", "cloudflare_zone_id"];
+        "discord_veteran_at", "steam_web_api_key", "steam_app_id", "cloudflare_api_token", "cloudflare_zone_id", "attestation", "attestation_service", "attestation_service_secret_file"];
 
     /// <summary>The keys read at each use from the settings in force (the state's, <see cref="Replay.Configure"/>, or <see cref="Replay.Game.Cfg"/>) that log no line of their own: a change is logged by name only (some hold a secret).</summary>
     static readonly string[] Reread = ["event", "event_community_divisor", "all_licenses", "unlimited_ammo", "unlimited_fuel", "default_inventory_capacity", "playtime_since", "avatar_uploads", "avatar_uploads_dir", "images_dir",
-        "game_build", "link_discord", "review_webhook", "signup_webhook", "news_webhook", "upload_account_files", "upload_account_bytes", "upload_total_bytes", "upload_min_free_bytes", "picture_link_hosts",
+        "game_build", "link_discord", "review_webhook", "signup_webhook", "trophy_feed", "news_webhook", "upload_account_files", "upload_account_bytes", "upload_total_bytes", "upload_min_free_bytes", "picture_link_hosts",
         "geoip_file", "natpt_clients_file", "mission_texts_dir", "item_texts_dir", "page_texts_dir", "backup_store"];
 
     public Action<string> Log { get; set; } = Console.WriteLine;
@@ -156,7 +156,12 @@ public sealed class GmBonusWatch(State state, string file, Settings? loaded = nu
         {
             var node = cfg[key];
             if (node?.ToJsonString() == inForce) return;  // else another setting changed
-            load(node);
+            try { load(node); }
+            catch (Exception e) when (e is not InvalidDataException)
+            {
+                inForce = "failed";  // the load stopped part way (a refill): the next look loads the file's value again, also when the edit is taken back
+                throw;
+            }
             inForce = node?.ToJsonString();
             Log(said?.Invoke(node) ?? $"{key}: {(node as JsonArray)?.Count ?? (node is null ? 0 : 1)} read from {file}");
         }

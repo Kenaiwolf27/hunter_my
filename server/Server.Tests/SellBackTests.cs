@@ -24,6 +24,8 @@ public class SellBackTests : StateTestBase
            {"id": 13, "name": "Test Odd", "subcat": {"id": 0}, "price": 7, "hidden": 0, "inventory": {}, "fit": {}},
            {"id": 14, "name": "Test Gm Sale", "subcat": {"id": 0}, "price": 10, "silver_price": 500, "hidden": 0, "inventory": {}, "fit": {}},
            {"id": 811, "name": "Test Loadout Slot", "subcat": {"id": 0}, "price": 20, "silver_price": 400, "hidden": 0, "inventory": {}, "fit": {}},
+           {"id": 7010, "name": "Test Rustic Rack", "define": "TROPHY_LODGE_RUSTIC_GUNRACK", "subcat": {"id": 0}, "price": 10, "hidden": 1, "inventory": {}, "fit": {}},
+           {"id": 7011, "name": "Test Classy Rack", "define": "TROPHY_LODGE_CLASSY_GUNRACK", "subcat": {"id": 0}, "price": 10, "hidden": 1, "inventory": {}, "fit": {}},
            {"id": 512, "name": "Test Start", "subcat": {"id": 0}, "price": 100, "silver_price": 2000, "hidden": 0, "inventory": {}, "fit": {}}],
          "categories": [{"id": 1, "title": "Weapons", "subcategories": [{"id": 0, "title": "Rifles"}], "default": 0}],
          "bundles": [{"id": 21, "name": "Test Pack", "price": 60.0, "items": [13]}]}
@@ -174,6 +176,108 @@ public class SellBackTests : StateTestBase
         Refused(mounted, "placed");
     }
 
+    /// <summary>Lodge <paramref name="id"/> of layout <paramref name="engine"/> (3 rustic, rack item 7010; 1 classy, 7011; 99 unknown to the catalogue), its two stored rows, with these weapons on its rack.</summary>
+    void Lodge(int id, int engine, params long[] weapons)
+    {
+        var slots = string.Join(", ", weapons.Select((w, i) => $$"""{"slot_id": {{500 + i}}, "weapon_id": {{w}}, "rotation": 0}"""));
+        var lodge = (JsonObject)JsonNode.Parse($$"""{"id": {{id}}, "lodge_engine_id": {{engine}}, "animal_slots": [], "weapon_slots": [{{slots}}]}""")!;
+        using var con = state.Store.Open(ME);
+        PlayerRows.AddLodge(con, "/game/user/lodges", $"{id}", lodge);
+        PlayerRows.AddLodge(con, "/game/user/lodge", $"{id}", lodge.DeepClone());
+    }
+
+    /// <summary>The weapon ids of each stored row of lodge <paramref name="id"/>.</summary>
+    long[][] Hung(int id)
+    {
+        using var con = state.Store.Open(ME);
+        return [.. con.Rows("SELECT node FROM lodges WHERE account_id = $a AND id = ?", $"{id}")
+            .Select(r => JsonNode.Parse((string)r[0])!["weapon_slots"]!.AsArray().Select(w => (long)w!["weapon_id"]!).ToArray())];
+    }
+
+    void Own(long item)
+    {
+        using var con = state.Store.Open(ME);
+        con.Exec("INSERT INTO items (account_id, guid, item_id, slot, metadata, units) SELECT $a, MAX(guid) + 1, ?, 0, '{}', NULL FROM items WHERE account_id = $a", item);
+    }
+
+    bool Offered(long guid) => state.WebInventory(ME)["items"]!.AsArray().Single(i => (long)i!["guid"]! == guid)!["sell"] is not null;
+
+    /// <summary>#2198: the game hides the weapons of a lodge without its gun rack, so one that hangs only in such lodges sells, and the sale takes it down. It is named by the copy's guid or its item id;
+    /// a number that is the sold copy's guid but the item id of something the account holds names that item and stays.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AWeaponThatHangsOnlyWithoutItsGunRackSellsAndComesDown(bool byItemId)
+    {
+        var (mounted, other) = (Bought(7), Bought(13));
+        Lodge(1, 3, byItemId ? 7 : mounted, 13);
+        Lodge(2, 3, byItemId ? 7 : mounted);
+
+        Assert.True(Offered(mounted));
+        Assert.NotNull(state.WebSell(ME, mounted).Offer);
+
+        Assert.Equal([[13L], [13L]], Hung(1));
+        Assert.Equal([[], []], Hung(2));
+        Assert.True(Offered(other));
+    }
+
+    [Theory]  // #2227: the sale reads the layout number as the reply does (3: the rustic one, its rack not owned)
+    [InlineData("\"3\"", "\"3\"", true)]
+    [InlineData("3", null, true)]
+    [InlineData("\"x\"", "3", true)]
+    [InlineData("99", "3", true)]   // the rows differ: the single lodge's wins (99: unknown to the catalogue)
+    [InlineData("3", "99", false)]
+    public void AWeaponSellsWhenTheLodgesLayoutHasAGunRackNotOwned(string? list, string? one, bool sells)
+    {
+        var mounted = Bought(7);
+        using (var con = state.Store.Open(ME))
+            foreach (var (path, engine) in new[] { ("/game/user/lodges", list), ("/game/user/lodge", one) })
+            {
+                var lodge = (JsonObject)JsonNode.Parse($$"""{"id": 1, "animal_slots": [], "weapon_slots": [{"slot_id": 500, "weapon_id": {{mounted}}, "rotation": 0}]}""")!;
+                if (engine is not null) lodge["lodge_engine_id"] = JsonNode.Parse(engine);
+                PlayerRows.AddLodge(con, path, "1", lodge);
+            }
+
+        if (!sells)
+        {
+            Refused(mounted, "placed");
+            return;
+        }
+        Assert.True(Offered(mounted));
+        Assert.NotNull(state.WebSell(ME, mounted).Offer);
+        Assert.Equal([[], []], Hung(1));
+    }
+
+    [Fact]
+    public void ASlotThatNamesAnotherHeldItemByTheSoldCopysNumberStaysHung()
+    {
+        var mounted = Bought(7);
+        Own(mounted);  // an item whose id is that number
+        Lodge(1, 3, mounted);
+
+        Assert.NotNull(state.WebSell(ME, mounted).Offer);
+
+        Assert.Equal([[mounted], [mounted]], Hung(1));
+    }
+
+    /// <summary>#2198: one lodge with its rack, or with one the catalogue does not know, keeps the weapon, whatever the others say; nothing is taken down.</summary>
+    [Theory]
+    [InlineData(3, 7010L)]   // the rack owned
+    [InlineData(99, null)]   // unknown
+    [InlineData(1, 7011L)]   // a second lodge with its rack, the first without
+    public void AWeaponThatALodgeMayShowIsRefusedAsPlaced(int engine, long? rack)
+    {
+        var (mounted, free) = (Bought(7), Bought(13));
+        Lodge(4, engine == 3 ? 1 : 3, free);  // beside it, a weapon on a lodge without its rack
+        if (rack is { } owned) Own(owned);
+        if (engine == 1) Lodge(1, 3, mounted);
+        Lodge(2, engine, mounted);
+
+        Assert.Equal((true, false), (Offered(free), Offered(mounted)));
+        Refused(mounted, "placed");
+        Assert.Equal([[mounted], [mounted]], Hung(2));
+    }
+
     /// <summary>A rack id that is no whole number the game could mean (1e20, a decimal, a text, null) names no copy: the inventory and a single sale still answer, and the copy beside it sells (#1290).</summary>
     [Fact]
     public void ARackWeaponIdThatIsNoWholeNumberKeepsNoCopyAndBreaksNoRead()
@@ -319,6 +423,60 @@ public class SellBackTests : StateTestBase
         var sold = state.WebSell(1001, 9001);
         Assert.Equal(("gm", 1600L), (sold.Offer!.Currency, sold.Offer.Refund));
         Assert.Equal(gm + 1600, Balance("gm", 1001));
+    }
+
+    /// <summary>#1970: the launcher's call closes the caller's open hunt at its last heartbeat, as the stale timer does, at once, while its launch is the latest; another account's hunt stays open, a call of an older launch and a second call change nothing.</summary>
+    [Fact]
+    public async Task TheLaunchersHuntEndClosesOnlyTheCallersOpenHuntOfItsLatestLaunchAsTheTimerDoes()
+    {
+        await using var server = await Loopback.StartAsync(new Replay.Game(Cfg, state, tmp), tmp);
+        var (now, other) = ((long)Py.Now(), state.Store.NextServerId());
+        state.CreateAccount(other, "playertwo", "76561190000000002");
+        foreach (var id in new[] { ME, other })
+            using (var con = state.Store.Open(id))
+                con.Exec("INSERT INTO expeditions (account_id, start_ts, last_seen) VALUES ($a, ?, ?)", now - 100, now - 10);
+        var (old, latest) = (state.Store.CreateToken(ME, launch: "L1"), state.Store.CreateToken(ME, launch: "L2"));
+        var cookie = ("Cookie", $"{SignIn.SessionCookie}={state.Store.CreateWebSession(ME, TimeSpan.FromHours(1))}");
+        Task<Reply> End(string? session, bool signedIn = true, bool ownPage = true)
+        {
+            List<(string, string)> headers = [("Content-Type", "application/x-www-form-urlencoded")];
+            if (signedIn) headers.Add(cookie);
+            if (ownPage) headers.Add(("X-Requested-With", "XMLHttpRequest"));
+            return server.SendAsync("POST", "web.test", "/account/hunt/end", headers, System.Text.Encoding.ASCII.GetBytes(session is null ? "" : $"session={session}"));
+        }
+        double? EndOf(long id)
+        {
+            using var con = state.Store.Open(id);
+            return con.Scalar("SELECT end_ts FROM expeditions WHERE account_id = $a") is { } v and not DBNull ? Convert.ToDouble(v) : null;
+        }
+        async Task<string> Status(Task<Reply> reply) => (string)JsonNode.Parse((await reply).Body)!["status"]!;
+
+        Assert.Equal(401, (await End(latest, signedIn: false)).Status);
+        Assert.Equal(400, (await End(latest, ownPage: false)).Status);
+        Assert.Equal("none", await Status(End(null)));  // no launch named
+        Assert.Equal("none", await Status(End("nonsense")));
+        Assert.Equal("none", await Status(End(old)));  // the game of an older launch: a newer start has begun since
+        state.Store.CreateToken(ME, launch: "L1");  // a renewal of the older launch's token (a new row, a later time) does not make it the latest again
+        Assert.Equal("none", await Status(End(old)));
+        Assert.Null(EndOf(ME));
+        Assert.Equal("ended", await Status(End(latest)));
+        Assert.Equal(now - 10, EndOf(ME));  // at the last heartbeat, as the stale close
+        Assert.Null(EndOf(other));
+        Assert.False((bool)state.WebInventory(ME)["hunting"]!);
+        Assert.Equal("none", await Status(End(latest)));
+        Assert.Equal(now - 10, EndOf(ME));
+    }
+
+    /// <summary>#1970: a hunt that never had a heartbeat ends at its start with distance 0, as the timer's no-heartbeat close does.</summary>
+    [Fact]
+    public void AHuntWithNoHeartbeatYetEndsAtItsStartWithNoDistance()
+    {
+        var now = (long)Py.Now();
+        using (var con = state.Store.Open(ME))
+            con.Exec("INSERT INTO expeditions (account_id, start_ts) VALUES ($a, ?)", now - 5);
+        Assert.True(state.EndHunt(ME, state.Store.CreateToken(ME, launch: "L1")));
+        using var read = state.Store.Open(ME);
+        Assert.Equal((now - 5d, 0d), (Convert.ToDouble(read.Scalar("SELECT end_ts FROM expeditions WHERE account_id = $a")), Convert.ToDouble(read.Scalar("SELECT distance FROM expeditions WHERE account_id = $a"))));
     }
 
     [Fact]

@@ -1502,7 +1502,10 @@ public class LauncherBridgeTests
     [InlineData(16010, true, "steam")]
     [InlineData(16010, false, "crash")] // Steam was not both tried and retried: a start with Steam that quit after the retry window, or one that never tried Steam
     [InlineData(3236495362, true, "blocked")]
+    [InlineData(3221225506, false, "denied")] // STATUS_ACCESS_DENIED (#1466)
     [InlineData(3221225781, false, "runtime")]
+    [InlineData(3221225775, false, "runtime")] // STATUS_INVALID_IMAGE_NOT_MZ: a DLL that is no image at all (#2192)
+    [InlineData(3221225595, false, "runtime")] // STATUS_INVALID_IMAGE_FORMAT: a runtime DLL of the wrong bitness (#2092)
     [InlineData(3221225785, false, "dll")] // STATUS_ENTRYPOINT_NOT_FOUND: a game file lacks a function another one imports
     [InlineData(0, false, "closed")]
     [InlineData(3221226505, false, "crash")]
@@ -1573,6 +1576,32 @@ public class LauncherBridgeTests
         (wall, up) = (wall - TimeSpan.FromHours(3) + TimeSpan.FromMinutes(20), up + TimeSpan.FromMinutes(20)); // the player sets the clock, 20 minutes pass
         Assert.Null(clock.Ahead);
         Assert.Equal(TimeSpan.Zero, clock.Offset);
+    }
+
+    // #1748: what Play warns of: the PC's clock more than 5 minutes off either way (the game renews its token 300 s before it ends)
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(-299, false)]
+    [InlineData(-300, false)]
+    [InlineData(-301, true)]
+    [InlineData(-3600, true)]
+    [InlineData(-33085, true)]
+    [InlineData(120, false)]
+    [InlineData(301, true)]
+    [InlineData(10800, true)]
+    public void TheClockIsOffForPlayOnlyBeyondFiveMinutesEitherWay(int pcAhead, bool off)
+    {
+        using var s = new Start();
+        var b = Watching(s, _ => null, clock: ClockOff(TimeSpan.FromSeconds(pcAhead)));
+        Assert.Equal(off ? TimeSpan.FromSeconds(pcAhead) : (TimeSpan?)null, b.ClockOff());
+    }
+
+    [Fact]
+    public void AnUnknownServerTimeNeverWarnsAtPlay()
+    {
+        using var s = new Start();
+        Assert.Null(Watching(s, _ => null, clock: new ServerClock()).ClockOff());
+        Assert.Null(Watching(s, _ => null).ClockOff());
     }
 
     [Fact]

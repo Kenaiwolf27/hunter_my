@@ -37,7 +37,7 @@ public sealed class Prefs
     public bool Compression { get; set; } = true;
     /// <summary>The Game settings were saved once: the first game start no longer asks for them.</summary>
     public bool GameSettingsSaved { get; set; }
-    /// <summary>The game's language (a code of <see cref="GameLanguages"/>, the launch URL's <c>lang</c>); null until the player chooses or switches the launcher's language to one the game has (<see cref="LauncherLanguageSwitcher"/>), then the launcher's language when the game has it (<see cref="GameSettingsService.LanguageAsync"/>).</summary>
+    /// <summary>The game's language (a code of <see cref="GameLanguages"/>, sent as the launch's <c>lang</c>); null until the player chooses or switches the launcher's language to one the game has (<see cref="LauncherLanguageSwitcher"/>), then the launcher's language when the game has it (<see cref="GameSettingsService.LanguageAsync"/>).</summary>
     public string? GameLanguage { get; set; }
     /// <summary>The language the player chose last for the games it hosts, a launcher language code (<c>fr</c>, <c>pt-BR</c>; <see cref="Resurgence.Ui.Languages"/>); null until it has chosen one (the host form then preselects the launcher's language).</summary>
     public string? HostLanguage { get; set; }
@@ -66,6 +66,8 @@ public sealed class Prefs
     public WindowPlace? Window { get; set; }
     /// <summary>The launcher's browser starts without hardware acceleration (<see cref="WebViewStart.NoGpuArgument"/>): set when the player accepts the restart that is offered after a start that failed or a page that did not load (<see cref="WebViewStart"/>). Nothing clears it but the player editing launcher.json.</summary>
     public bool DisableGpu { get; set; }
+    /// <summary>#1710: per display, its own gamma ramp and the one the launcher installed, kept while the launcher has the game's ramp applied (<see cref="Gamma"/>); put back at the next launcher start when the launcher ended without doing it. Null: nothing applied.</summary>
+    public List<GammaSaved?>? GammaOriginals { get; set; }
     /// <summary>The removal of the old connection setup (<see cref="LegacyCleanup"/>): done, put off, what was removed and what stayed; null: never offered.</summary>
     public OldSetupCleanup? OldSetupCleanup { get; set; }
 
@@ -82,10 +84,16 @@ public sealed class Prefs
         catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return null; }
     }
 
+    static readonly object SaveLock = new();
+
+    /// <summary>One save at a time (serializing and replacing): saves come from the page, the game's watch and the gamma keeper, and <see cref="FileSwap.Replace"/> writes every save through the same <c>.part</c> file.</summary>
     public void Save(string path)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        FileSwap.Replace(path, JsonSerializer.SerializeToUtf8Bytes(this, J));
+        lock (SaveLock)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            FileSwap.Replace(path, JsonSerializer.SerializeToUtf8Bytes(this, J));
+        }
     }
 }
 

@@ -11,13 +11,17 @@ public class PresentsTests : StateTestBase
     const long B = 8, C = 9;
 
     // made-up numbers: 2 to qualify, two tiers at 3 and 5 pickups of the community (the divisor is 1 here); item 901 may be owned once
-    static readonly Facts EventFacts = Facts.Parse("""
+    const string EventJson = """
         {"format": 1,
          "events": {"season": {"title": "Season", "missions": [1], "items": [10], "community": [],
            "presents": {"label": "Test present", "qualify": 2,
              "types": {"1032": {"colour": "Green", "count": 100, "gm": 10}, "1034": {"colour": "Red", "count": 200, "gm": 8}, "1037": {"colour": "Golden", "alias": "gold", "count": 50, "gm": 60, "em": 2}},
              "tiers": [{"level": 1, "min": 3, "items": [901]}, {"level": 2, "min": 5, "items": [901]}]}}}}
-        """);
+        """;
+    static readonly Facts EventFacts = Facts.Parse(EventJson);
+
+    /// <summary>The event as one with content: a coat only a game with the event's content shows (its connect to any other game is the one without the event).</summary>
+    static readonly Facts WithContent = Facts.Parse(EventJson.Replace("\"events\"", "\"content_coats\": {\"18\": {\"event\": \"season\", \"base_texture\": \"reindeer.dds\", \"coats\": [83]}}, \"events\""));
 
     /// <summary>EventFacts with `reserves` (raw JSON: "all", a list, or a bad shape) in the presents.</summary>
     static Facts PresentsOn(string reserves) => Facts.Parse("""
@@ -85,7 +89,9 @@ public class PresentsTests : StateTestBase
 
     static JsonNode Pickup(int id, int type, int x = 1, int z = 3) => O($$"""{"event": 24, "collectable_id": {{id}}, "type": {{type}}, "x": {{x}}, "y": 2, "z": {{z}}, "scale": 100}""");
 
-    string Counts(long account) => string.Join(",", Reply(state.ConnectReply(account))["collectables"]!.AsArray().Select(c => $"{c!["id"]}={c["extra"]!["count_per_area"]}"));
+    string Counts(long account, string? session) => string.Join(",", Reply(state.ConnectReply(account, session))["collectables"]!.AsArray().Select(c => $"{c!["id"]}={c["extra"]!["count_per_area"]}"));
+
+    string Counts(long account) => Counts(account, null);
 
     double Gm(long account) => state.Wallet(account)["gm"]!.GetValue<double>();
 
@@ -122,6 +128,68 @@ public class PresentsTests : StateTestBase
         Assert.Equal("1032=0,1033=0,1034=0,1037=0,2000=75", Counts(ME));
         early = false;
         Assert.Equal("1032=0,1033=0,1034=0,1037=0,2000=75", Counts(ME));
+    }
+
+    string Launched(long account, bool? reported)
+    {
+        var session = state.Store.CreateToken(account, launch: Store.NewLaunch());
+        if (reported is { } ok) state.SetSpeciesContent(account, session, ok);
+        return session;
+    }
+
+    [Fact]
+    public void TestAGameWithoutTheContentKeepsThePresentsOnAReserveTheEventDoesNotRunOn()
+    {
+        var facts = Facts.Parse(EventJson.Replace("\"events\"", "\"content_coats\": {\"18\": {\"event\": \"season\", \"base_texture\": \"reindeer.dds\", \"coats\": [83]}}, \"events\"").Replace("\"qualify\": 2,", "\"qualify\": 2, \"reserves\": \"all\","));
+        state = New(reserves: [3], facts: facts);  // the hunt is on reserve 0: the event's content is for reserve 3 only
+        Assert.Equal("1032=100,1033=0,1034=200,1037=50,2000=75", Counts(ME, Launched(ME, null)));
+    }
+
+    [Fact]
+    public void TestAGameWithoutTheEventsContentGetsNoEventAndSoNoPresents()
+    {
+        state = New(facts: WithContent);
+        string Placed(long account, bool? reported) => Counts(account, Launched(account, reported));
+        Assert.Equal("1032=100,1033=0,1034=200,1037=50,2000=75", Placed(ME, true));
+        Assert.Equal("1032=0,1033=0,1034=0,1037=0,2000=75", Placed(B, false));  // its launcher's fixes failed
+        Assert.Equal("1032=0,1033=0,1034=0,1037=0,2000=75", Placed(C, null));  // no report at all
+        Assert.Null(Reply(state.ConnectReply(B, Launched(B, false)))["ingame_event"]);
+        Assert.Equal("season", (string?)Reply(state.ConnectReply(ME, Launched(ME, true)))["ingame_event"]!["name"]);  // a game that reported its content
+    }
+
+    [Fact]
+    public void TestAPickupToastSpeaksTheLaunchLanguageAndStaysEnglishWithoutTexts()
+    {
+        state = New();
+        state.Texts = new([], new() { ["fr"] = new() { ["toast.present"] = "Cadeau ({0}) : {1}.{2}", ["colour.Green"] = "Vert", ["toast.stand.below"] = " Vos cadeaux : {0} sur {1}." } });
+        state.ConnectReply(ME);
+        state.NoteLanguage(ME, "fr_FR");
+        Hb(ME, Pickup(1, 1032));
+        Assert.Contains("Cadeau (Vert) : 10 gm$. Vos cadeaux : 1 sur 2.", Toasts(ME));
+        state.NoteLanguage(ME, "de_DE");  // no German text: the English toast
+        Hb(ME, Pickup(2, 1032));
+        Assert.Contains("Green present: 10 gm$. Your presents: 2 - you share in the community gifts now!", Toasts(ME));
+    }
+
+    [Fact]
+    public void TestAPresentPickupShowsItsRewardInTheLanguageAndAnAntlerKeepsItsNumber()
+    {
+        state = New();
+        state.Texts = new([], new() { ["fr"] = new() { ["toast.and"] = " et " } });
+        state.ConnectReply(ME);
+        state.NoteLanguage(ME, "fr_FR");
+        string Shown(JsonArray updates, int id) => (string)updates.Single(u => (long)u!["update"]! == 7 && (long)u["collectable_id"]! == id)!["score"]!;
+        Assert.Equal("60 gm$ et 2 em$", Shown(Hb(ME, Pickup(1, 1037)), 1));  // a golden one: update 7 says the reward, not points
+        state.NoteLanguage(ME, "en_US");
+        Assert.Equal("10 gm$", Shown(Hb(ME, Pickup(2, 1032)), 2));
+        var gm = Gm(ME);
+        var resent = Hb(ME, Pickup(2, 1032));  // the same pickup resent: the same text, no second payment, no second toast
+        Assert.Equal("10 gm$", Shown(resent, 2));
+        Assert.Equal(gm, Gm(ME));
+        Assert.DoesNotContain(resent, u => (long)u!["update"]! == 15);
+        Assert.DoesNotContain("present:", Toasts(ME));  // the toast of the first payment came with that reply; a resend queues none
+        var antler = Shown(Hb(ME, O("""{"event": 36, "collectable_id": 3, "species_id": 0, "antlers_score_percentage": 0.5}""")), 3);
+        Assert.True(double.TryParse(antler, System.Globalization.CultureInfo.InvariantCulture, out _), antler);
     }
 
     [Fact]
@@ -189,6 +257,24 @@ public class PresentsTests : StateTestBase
         Assert.Equal(1L, (long)state.EventPanel(ME)!["presents"]!["own"]!);
 
         long Hunts() { using var con = state.Store.Open(ME); return (long)con.Scalar("SELECT COUNT(*) FROM present_hunts WHERE account_id = $a")!; }
+    }
+
+    [Fact]
+    public void TestAResentPickupInAHuntWithoutPresentsGetsTheRewardTextAndPaysNothing()
+    {
+        state = New();
+        state.ConnectReply(ME);
+        Hb(ME, Pickup(1, 1032));
+        var gm = Gm(ME);
+        state = New(reserves: [2]);  // the reserve the presents do not cover: the next hunt is not placed
+        var now = state.Clock();
+        state.Clock = () => now + 600;
+        state.ConnectReply(ME);
+        var resent = Hb(ME, Pickup(1, 1032));
+        Assert.Equal("10 gm$", (string)resent.Single(u => (long)u!["update"]! == 7)!["score"]!);
+        Assert.Equal(gm, Gm(ME));
+        Assert.DoesNotContain(resent, u => (long)u!["update"]! == 15);
+        Assert.DoesNotContain("present:", Toasts(ME));  // the toast of the first payment came with that reply; a resend queues none
     }
 
     [Fact]
@@ -331,6 +417,19 @@ public class PresentsTests : StateTestBase
         Assert.Equal("True,True,True", Done());
     }
 
+    // the window says where the presents lie (#2040): the event's reserves, an empty list for every reserve
+    [Fact]
+    public void TestThePanelNamesTheReservesOfThePresents()
+    {
+        state = New();
+        int[] Shown() => System.Text.Json.JsonSerializer.Deserialize<int[]>(state.EventPanel(ME)!["presents"]!["reserves"]!.ToJsonString())!;
+        Assert.Equal(state.Seasonal!.Reserves, Shown());  // no list in the facts: the event's own
+        state = New(reserves: [3], facts: PresentsOn("\"all\""), db: "all.db");
+        Assert.Empty(Shown());  // "all" is every map
+        state = New(reserves: [3], facts: PresentsOn("[0, 1]"), db: "listed.db");
+        Assert.Equal([0, 1], Shown());  // the facts' list first
+    }
+
     [Fact]
     public void TestAResentPickupFinishesNoSecondObjective()
     {
@@ -365,6 +464,20 @@ public class PresentsTests : StateTestBase
     {
         state = New(titles: ["Find 2 Red presents near the lodge"]);
         Assert.Contains(state.RuleLines(), l => l.Contains("not understood, left over: near lodge"));
+    }
+
+    [Fact]
+    public void TestAGiftWhoseNameTheToastFontCannotDrawIsNamedInEnglishInTheTranslatedSentence()
+    {
+        state = New();
+        state.Texts = new([], new() { ["tr"] = new() { ["toast.gift"] = "{0} hediyesi {1}: {2}.", ["toast.refund"] = "{1} sende var: {0} gm$", ["label.Test present"] = "Test arma\u011Fan\u0131" } });
+        state.ItemTexts = new(new([], new() { ["tr"] = new() { ["i901.name"] = "Test Atk\u0131s\u0131" } }));
+        state.ConnectReply(ME);
+        state.NoteLanguage(ME, "tr_TR");
+        Hb(ME, Pickup(1, 1032), Pickup(2, 1032), Pickup(3, 1034));  // the first tier
+        Assert.Contains("Test present hediyesi 1: Test Beanie.", Toasts(ME));
+        Hb(ME, Pickup(4, 1034), Pickup(5, 1034));  // the second tier: the beanie owned is paid back
+        Assert.Contains("Test present hediyesi 2: Test Beanie sende var: 400 gm$.", Toasts(ME));
     }
 
     [Fact]
@@ -490,7 +603,7 @@ public class PresentsTests : StateTestBase
         }
         long Prizes(string where) { using var con = state.Store.Open(ME); return (long)con.Scalar($"SELECT COUNT(*) FROM present_prizes WHERE account_id = $a {where}")!; }
 
-        Reset(keepWallet: true);  // an archive claim: the wallet stays, with the 40 % in it
+        Reset(keepWallet: true);  // a revoked claim: the wallet stays, with the 40 % in it
         Assert.Equal(1, Prizes(""));  // only the tier paid in gm$ is kept
         var gm = Gm(ME);
         Hb(ME);

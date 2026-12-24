@@ -23,8 +23,8 @@ public sealed partial class State
             .Select(r => Parse(r[0])).FirstOrDefault() ?? new JsonObject();
 
     /// <summary>The harvests and the clues stored after event `after`, in order; with `spots`, the spotted animals (event 11) too, which only the stuck report reads; with `arrivals`, the places
-    /// entered (event 101), which only the confirmation at the start reads. Each with its <see cref="Hand"/> (`events.picked` and `events.hand`): a pick, or an event of a multiplayer session.</summary>
-    List<Recorded> RecordedOf(Db con, long after, bool spots = false, bool arrivals = false) =>
+    /// entered (event 101), which only the confirmation at the start reads. Each with its <see cref="Hand"/> (`events.picked` and `events.hand`): a pick, or an event of a multiplayer session. `noShapeIsIn`: <see cref="InPlace"/>.</summary>
+    List<Recorded> RecordedOf(Db con, long after, bool spots = false, bool arrivals = false, bool noShapeIsIn = false) =>
         [.. con.Rows("SELECT id, event, body, ts, picked, hand FROM events WHERE account_id = $a AND event IN (3, 12" + (spots ? ", 11" : "") + (arrivals ? ", 101" : "") + ") AND id > ?"
                      + " AND " + UnflaggedEvent + " ORDER BY id", after).Select(r =>  // a flagged harvest meets no objective (HarvestChecks.cs)
         {
@@ -35,9 +35,9 @@ public sealed partial class State
             {
                 var e7 = SpawnBefore(con, e["individual"], id);
                 var (clueSpecies, clueGender) = AnimalOf(e7, e7["species"]);
-                return (long)r[1] == 11 ? new Recorded(id, Kind.Spot, SpotOf(con, e, id, e7), clueSpecies, clueGender, ts, Hand: hand) : new Recorded(id, Kind.Track, ClueOf(con, id, e, e7), clueSpecies, clueGender, ts, Hand: hand);
+                return (long)r[1] == 11 ? new Recorded(id, Kind.Spot, SpotOf(con, e, id, e7), clueSpecies, clueGender, ts, Hand: hand) : new Recorded(id, Kind.Track, ClueOf(con, id, e, e7, noShapeIsIn), clueSpecies, clueGender, ts, Hand: hand);
             }
-            var kill = KillOf(con, e, id);
+            var kill = KillOf(con, e, id, noShapeIsIn: noShapeIsIn);
             var (species, gender) = AnimalOf(kill.E7, e["extended_species"]);
             return new Recorded(id, Kind.Harvest, kill, species, gender, ts, Hand: hand);
         }).OfType<Recorded>()];
@@ -47,12 +47,12 @@ public sealed partial class State
 
     /// <summary>The harvest and clue objectives of `m` that `events` meet, in order, each with the event that met it. `start` are the objectives counted as done before the first
     /// (those of other kinds, and the ones a restore brought); `after` is the last event the progress is not owed from. A harvest meets only the objectives its hand counts for (<see cref="Counts"/>). `floor` (<see cref="StartFloor"/>): an objective that waits for a start counts the events after it only; any other counts from `after`.</summary>
-    List<(Objective Objective, long At)> Replay(MissionDef m, IEnumerable<long> start, IEnumerable<Recorded> events, long after, long floor = 0)
+    List<(Objective Objective, long At)> Replay(MissionDef m, IEnumerable<long> start, IEnumerable<Recorded> events, long after, long floor = 0, bool? every = null)
     {
         var (done, met) = (start.Distinct().ToList(), new List<(Objective, long)>());
         foreach (var h in events)
             foreach (var kind in h.Arrival is null ? [h.Kind] : new[] { Kind.Start, Kind.Arrive })  // a place entered is a start too when it is a lodge (#1380), first: an ordered arrival after it counts from the same event
-                foreach (var o in Meet(m, done, kind, (r, last) => (h.Id > floor || !WaitsForStart(m, r)) && (r.Kind == Kind.Start && h.Arrival is { } a ? StartedBy(r, a) : h.Meets(r, last)), after, h.Hand))  // every objective the event finishes (`together`), each with it
+                foreach (var o in Meet(m, done, kind, (r, last) => (h.Id > floor || !WaitsForStart(m, r)) && (r.Kind == Kind.Start && h.Arrival is { } a ? StartedBy(r, a) : h.Meets(r, last)), after, h.Hand, every ?? m.FinishAll))  // every objective the event finishes (`together`), each with it
                     met.Add((o, h.Id));
         return met;
     }
@@ -108,30 +108,34 @@ public sealed partial class State
             accounts = all.Rows("SELECT id FROM accounts").Select(r => (long)r[0]).ToList();
         var confirmed = 0;
         foreach (var account in accounts)
-        {
-            // judged in read snapshots, which take no lock; only what a round found is written, each mission in its own short transaction (#1219: an account's judging took up to 31 s under BEGIN IMMEDIATE)
-            var read = new ConfirmRead();
-            using var look = Con(account);
-            for (var round = 0; round < 100; round++)  // a round finds what the rows allow; a row a player changed meanwhile is judged again in the next
+            StartPasses.Retry(() =>
             {
-                look.BeginRead();  // a fresh snapshot each round: it sees what the last round wrote
-                var found = ConfirmAccountPass(look, read: read, judgeOnly: true);
-                look.Rollback();
-                if (found == 0)
-                    break;
-                AfterConfirmJudged?.Invoke(account);
-                using var con = Con(account);
-                confirmed += ConfirmAccountPass(con, read: read, oneRound: true, commitEach: true);  // it begins and ends a transaction for each mission it writes
-            }
-        }
+                // judged in read snapshots, which take no lock; only what a round found is written, each mission in its own short transaction (#1219: an account's judging took up to 31 s under BEGIN IMMEDIATE)
+                var read = new ConfirmRead();
+                using var look = Con(account);
+                for (var round = 0; round < 100; round++)  // a round finds what the rows allow; a row a player changed meanwhile is judged again in the next
+                {
+                    look.BeginRead();  // a fresh snapshot each round: it sees what the last round wrote
+                    var found = ConfirmAccountPass(look, read: read, judgeOnly: true, every: false);
+                    look.Rollback();
+                    if (found == 0)
+                        break;
+                    AfterConfirmJudged?.Invoke(account);
+                    using var con = Con(account);
+                    confirmed += ConfirmAccountPass(con, read: read, oneRound: true, commitEach: true, every: false);  // it begins and ends a transaction for each mission it writes
+                }
+            });
         return confirmed;
     }
 
     /// <summary>The dry run of <see cref="ConfirmMissions"/> (`admin missions-recheck`): what the start would finish for every account (or `only`), one line per account and mission, with the pay of a mission it completes,
     /// then a total. The start only ever finishes objectives (a stored event that meets an open one under today's rules): it never reopens an objective or a mission, and a finished objective is never checked. Nothing is
-    /// written: the account's changes are made in a transaction that is rolled back.</summary>
-    public IEnumerable<string> RecheckMissions(long? only = null)
+    /// written: the account's changes are made in a transaction that is rolled back. The start finishes the first open objective an event meets, also in a mission with `FinishAll`.
+    /// `backfill` (`admin missions-backfill`, #2054): the same check for the missions with `FinishAll` only, each event finishing every open objective it meets, which the start never does; with `apply` the
+    /// accounts' changes are committed (the same lines as the dry run, then a total per mission); a second apply finds nothing.</summary>
+    public IEnumerable<string> RecheckMissions(long? only = null, bool backfill = false, bool apply = false)
     {
+        bool? every = backfill;
         if (missions.Count == 0)
         {
             yield return "no missions: no catalogue file, or a local server";
@@ -141,6 +145,7 @@ public sealed partial class State
         using (var all = Store.Open())
             accounts = (only is { } one ? all.Rows("SELECT id FROM accounts WHERE id = ?", one) : all.Rows("SELECT id FROM accounts ORDER BY id")).Select(r => (long)r[0]).ToList();
         long objectives = 0, completed = 0, gm = 0, em = 0, touched = 0;
+        var perMission = new SortedDictionary<long, (int Accounts, int Objectives)>();
         foreach (var account in accounts)
         {
             var report = new List<(long Mission, List<long> Objectives, bool Completes, long Gm, long Em)>();
@@ -148,22 +153,33 @@ public sealed partial class State
             using (var look = Con(account))
             {
                 look.BeginRead();  // the account is judged in a read snapshot (no lock, no write to go stale): most accounts have nothing to finish, and the judging is the long part (#1199). It stays open to the end of the write pass: the events it loaded read their lazy values from it
-                if (ConfirmAccountPass(look, read: found, judgeOnly: true) == 0)
+                if (ConfirmAccountPass(look, read: found, judgeOnly: true, every: every) == 0)
                     continue;
                 using var con = Con(account);
                 con.Begin();  // what the start would write is written in this transaction and rolled back: the write lock is held for those writes (and the judging of what they changed, in memory), not for the judging of the account
-                ConfirmAccountPass(con, report, found);
-                con.Rollback();
+                ConfirmAccountPass(con, report, found, every: every);
+                if (apply)
+                    con.Commit();
+                else
+                    con.Rollback();
             }
             if (report.Count == 0)
                 continue;
             touched++;
-            foreach (var (_, finished, completes, paidGm, paidEm) in report)
+            foreach (var (mission, finished, completes, paidGm, paidEm) in report)
+            {
                 (objectives, completed, gm, em) = (objectives + finished.Count, completed + (completes ? 1 : 0), gm + paidGm, em + paidEm);
+                var (n, o) = perMission.GetValueOrDefault(mission);
+                perMission[mission] = (n + 1, o + finished.Count);
+            }
             yield return $"account {account}: " + string.Join("; ", report.Select(r => $"mission {r.Mission} finishes objectives {string.Join(", ", r.Objectives)}"
                 + (r.Completes ? $" and completes (pays {r.Gm} gm$, {r.Em} em$)" : "")));
         }
-        yield return $"would finish {objectives} objectives in {touched} accounts, complete {completed} missions and pay {gm} gm$ and {em} em$; would reopen 0 (the start never reopens); dry run: nothing written";
+        if (backfill)
+            foreach (var (mission, (n, o)) in perMission)
+                yield return $"mission {mission}: {o} objectives in {n} accounts";
+        yield return $"{(apply ? "finished" : "would finish")} {objectives} objectives in {touched} accounts, complete {completed} missions and pay {gm} gm$ and {em} em$; "
+            + (apply ? "applied" : "would reopen 0 (the start never reopens); dry run: nothing written");
     }
 
     /// <summary>A test's hook: called after the read pass of an account found something and before its write pass, where a player's or an operator's write can land (#1219).</summary>
@@ -201,7 +217,7 @@ public sealed partial class State
     /// missions whose row differs from what `read` holds (or that it holds nothing of) and keeps the results in `read`; without `judgeOnly` it is the write pass: the dry run (<see cref="RecheckMissions"/>, rolled back) judges
     /// in memory what changed in its own rounds, against the events the read pass loaded; the start (`oneRound`) judges nothing and loads nothing under the lock: it writes a result only while the mission's row, read again
     /// after the transaction began, is the one it was judged on (else the mission waits for the next read pass), each mission in a transaction of its own (`commitEach`). It returns how many objectives it finished.</summary>
-    int ConfirmAccountPass(Db con, List<(long Mission, List<long> Objectives, bool Completes, long Gm, long Em)>? report = null, ConfirmRead? read = null, bool judgeOnly = false, bool oneRound = false, bool commitEach = false)
+    int ConfirmAccountPass(Db con, List<(long Mission, List<long> Objectives, bool Completes, long Gm, long Em)>? report = null, ConfirmRead? read = null, bool judgeOnly = false, bool oneRound = false, bool commitEach = false, bool? every = null)
     {
         if (con.Scalar("SELECT 1 FROM mission_prefs WHERE account_id = $a") is null)
             return 0;
@@ -210,7 +226,7 @@ public sealed partial class State
         {
             again = false;
             var (rows, marks, hunt) = (MissionRows(con), Marks(con), LatestHunt(con));
-            var work = rows.Where(r => r.Value.State == 2 && missions.TryGetValue(r.Key, out var m)
+            var work = rows.Where(r => r.Value.State == 2 && missions.TryGetValue(r.Key, out var m) && (every != true || m.FinishAll)
                                        && m.Objectives.Any(o => o.Rule.Kind is Kind.Harvest or Kind.Track or Kind.Arrive or Kind.Start && !r.Value.Done.Contains(o.Id))).ToList();
             // is the result `read` holds of the mission judged on the row it has now? The judging passes compare with the rows they have just read; the start's write pass reads the row again, under the lock.
             // It compares the mission's row and, for a single-hunt mission, the latest hunt (its `after`), so a hunt a player starts while the start's passes run on a listening server (#1308) never finishes an objective on the
@@ -262,7 +278,7 @@ public sealed partial class State
                 else
                 {
                     var floor = StartFloor(con, m, done, events, after);  // once, not per event
-                    met = [.. Replay(m, StartOf(m, done, mark, confirm: true), events.Where(h => h.Id > after), after, floor).Where(x => !done.Contains(x.Objective.Id) && !MissionTexts.NearerObjectives.Contains((id, x.Objective.Id)))];  // #1291: the start never finishes a nearer objective from a harvest made under the old 3 m
+                    met = [.. Replay(m, StartOf(m, done, mark, confirm: true), events.Where(h => h.Id > after), after, floor, every).Where(x => !done.Contains(x.Objective.Id) && !MissionTexts.NearerObjectives.Contains((id, x.Objective.Id)))];  // #1291: the start never finishes a nearer objective from a harvest made under the old 3 m
                     if (read is not null)
                     {
                         read.Met[id] = met;
@@ -307,7 +323,9 @@ public sealed partial class State
     /// <summary>The operator's rollback of what the lax rules finished: for every account (or `only`), each finished harvest and clue objective of a mission activated here that the
     /// rules of this version fully understand is checked against the harvests and clues made since its mission was activated (since the account's first event when that is not known,
     /// and, for a single-hunt mission, the single hunt that confirms most of the objectives it holds); one that no event meets is reopened, and a completed mission that loses one becomes active again. An
-    /// objective whose title has words the server does not read cannot be judged: it stays finished (and is counted as kept). The missions
+    /// objective whose title has words the server does not read cannot be judged: it stays finished (and is counted as kept). So does one that is met
+    /// as soon as a place the game never told of in the hunt, and that has no shape in `mission_areas.json`, is taken as entered: a shape that is not there now may have confirmed it, and reopening it would pay it again
+    /// when the shape is back; the account's line lists it. The missions
     /// a reopened one had made available are activated, so nobody is locked out. What the account was paid (gm$, em$, items) is not taken back, and the missions a restore
     /// brought are never touched: no event of theirs exists. With `apply` the rows are changed and a record of what was reopened is kept for the account (table
     /// `mission_rollbacks`); without it nothing is written. One line per account with a change, then a total.</summary>
@@ -321,15 +339,21 @@ public sealed partial class State
         List<long> accounts;
         using (var all = Store.Open())
             accounts = (only is { } one ? all.Rows("SELECT id FROM accounts WHERE id = ?", one) : all.Rows("SELECT id FROM accounts ORDER BY id")).Select(r => (long)r[0]).ToList();
-        long objectivesTotal = 0, missionsTotal = 0, notUnderstood = 0;
+        long objectivesTotal = 0, missionsTotal = 0, notUnderstood = 0, noShapeTotal = 0;
+        static string Listed(string what, List<(long Mission, List<long> Objectives)> list) => list.Count == 0 ? "" : what + string.Join("; ", list.Select(k => $"mission {k.Mission} objectives {string.Join(", ", k.Objectives)}"));
         foreach (var account in accounts)
         {
             using var con = Con(account);
             con.Begin(apply);  // a dry run only reads: it never holds the write lock (#1199)
-            var (reopened, activated, kept) = RollbackAccount(con, apply);
+            var (reopened, activated, kept, noShape) = RollbackAccount(con, apply);
             notUnderstood += kept;
+            noShapeTotal += noShape.Sum(k => k.Objectives.Count);
             if (reopened.Count == 0)
+            {
+                if (noShape.Count > 0)
+                    yield return $"account {account}: " + Listed("kept, no shape of the place: ", noShape);
                 continue;
+            }
             if (apply)
             {
                 var record = new JsonObject
@@ -343,22 +367,25 @@ public sealed partial class State
             objectivesTotal += reopened.Sum(r => r.Objectives.Count);
             missionsTotal += reopened.Count;
             yield return $"account {account}: " + string.Join("; ", reopened.Select(r => $"mission {r.Mission} ({(r.Was == 3 ? "completed, active again" : "active")}) objectives {string.Join(", ", r.Objectives)}"))
-                + (activated.Count > 0 ? $"; activated to stay unlocked: {string.Join(", ", activated)}" : "");
+                + (activated.Count > 0 ? $"; activated to stay unlocked: {string.Join(", ", activated)}" : "") + Listed("; kept, no shape of the place: ", noShape);
         }
-        yield return $"{(apply ? "reopened" : "would reopen")} {objectivesTotal} objectives in {missionsTotal} missions; kept: not understood {notUnderstood} finished objectives" + (apply ? "" : " (dry run: nothing written, --apply writes)");
+        yield return $"{(apply ? "reopened" : "would reopen")} {objectivesTotal} objectives in {missionsTotal} missions; kept: not understood {notUnderstood} finished objectives"
+            + (noShapeTotal > 0 ? $", no shape of the place in {MissionAreasFile} {noShapeTotal}" : "") + (apply ? "" : " (dry run: nothing written, --apply writes)");
     }
 
     /// <summary>The rollback of one account. With `moving` (the id of a harvest event that leaves the account, <see cref="MoveMpHarvests"/>; `gone`: the ones that left before it, which a dry run still sees) only the objectives
     /// the stored events meet now and meet no more without that event are reopened: what that harvest finished, not whatever today's rules do not meet.</summary>
-    (List<(long Mission, long Was, List<long> Objectives)> Reopened, List<long> Activated, int KeptNotUnderstood) RollbackAccount(Db con, bool apply, long? moving = null, ISet<long>? gone = null)
+    (List<(long Mission, long Was, List<long> Objectives)> Reopened, List<long> Activated, int KeptNotUnderstood, List<(long Mission, List<long> Objectives)> KeptNoShape) RollbackAccount(Db con, bool apply, long? moving = null, ISet<long>? gone = null)
     {
         var reopened = new List<(long Mission, long Was, List<long> Objectives)>();
+        var noShape = new List<(long Mission, List<long> Objectives)>();
         if (con.Scalar("SELECT 1 FROM mission_prefs WHERE account_id = $a") is null)
-            return (reopened, [], 0);
+            return (reopened, [], 0, noShape);
         var (rows, marks) = (MissionRows(con), Marks(con));
         var before = Available(rows).Select(m => m.Id).ToList();
         var events = new Lazy<List<Recorded>>(() => [.. RecordedOf(con, 0).Where(h => gone is null || !gone.Contains(h.Id))]);
         var without = new Lazy<List<Recorded>>(() => [.. events.Value.Where(h => h.Id != moving)]);
+        var placed = new Lazy<List<Recorded>>(() => RecordedOf(con, 0, noShapeIsIn: true));
         var hunts = new Lazy<List<long>>(() => [.. con.Rows("SELECT COALESCE(first_event, 0) FROM expeditions WHERE account_id = $a ORDER BY id").Select(r => (long)r[0])]);
         var notUnderstood = 0;
         foreach (var (id, (state, done)) in rows)
@@ -377,6 +404,16 @@ public sealed partial class State
                 drop = checkable.Where(d => met.Any(x => x.Objective.Id == d) && !after.Any(x => x.Objective.Id == d)).ToList();
                 met = after;
             }
+            else if (drop.Count > 0 && m.Objectives.Any(LacksShape))
+            {
+                var could = JudgeMission(m, state, done, mark, placed, hunts).Met.Where(x => drop.Contains(x.Objective.Id)).ToList();
+                if (could.Count > 0)
+                {
+                    noShape.Add((id, [.. could.Select(x => x.Objective.Id).Distinct().Order()]));
+                    drop = [.. drop.Where(d => !could.Any(x => x.Objective.Id == d))];
+                    met = [.. met, .. could];
+                }
+            }
             if (drop.Count == 0)
                 continue;
             reopened.Add((id, state, drop));
@@ -389,7 +426,7 @@ public sealed partial class State
         if (apply)
             foreach (var b in kept)
                 Activate(con, b);
-        return (reopened, kept, notUnderstood);
+        return (reopened, kept, notUnderstood, noShape);
     }
 
     /// <summary>The objectives a mission row holds as finished: all of a completed mission's, else the ones it lists.</summary>

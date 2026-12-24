@@ -63,8 +63,8 @@ public sealed partial class State
     /// <summary>The objectives an ordered objective waits for: every one before it, or the one its `After visiting ...` names.</summary>
     static IEnumerable<Objective> Before(MissionDef m, int i) => m.Objectives[i].Rule.After is { } after ? m.Objectives.Where(o => o.Id == after) : m.Objectives[..i];
 
-    /// <summary>`Gm` and `Em` are the sums of the `N gm$` and `N em$` entries of `rewards` (paid by every mission); the other entries (items, a trophy) are given by an event's mission only (<see cref="GiveMissionRewards"/>).</summary>
-    sealed record MissionDef(long Id, string Title, bool SingleExpedition, long[] Dependencies, long Gm, long Em, Objective[] Objectives, long[]? Reserves = null, JsonNode? Rewards = null);
+    /// <summary>`Gm` and `Em` are the sums of the `N gm$` and `N em$` entries of `rewards` (paid by every mission); the other entries (items, a trophy) are given by an event's mission only (<see cref="GiveMissionRewards"/>). `FinishAll` (the operator's's `"<mission id>": {"finish_all": true}` in `mission_rules.json`, #2054): one event finishes every open objective of the mission it meets, not the first in list order only.</summary>
+    sealed record MissionDef(long Id, string Title, bool SingleExpedition, long[] Dependencies, long Gm, long Em, Objective[] Objectives, long[]? Reserves = null, JsonNode? Rewards = null, bool FinishAll = false);
 
     // `Then`, `Finally`, `First`, `Lastly`, `After that,` and `After spotting the Wolves,` (up to the comma) put the objective after the ones before it
     static readonly Regex OrderedWord = new(@"\A\s*(?:(?:then|finally|first|lastly)\b|after\b[^,:]*(?=[,:])|after\b)[\s,:-]*", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -100,7 +100,7 @@ public sealed partial class State
     /// <summary>The mission texts per language (display only: the rules read the English titles of the catalogue). Loaded from `mission_texts_dir` (Replay.LoadState); none (English) unless given.</summary>
     public MissionTexts Texts { get; set { field = value; localizedReplies = []; } } = MissionTexts.None;  // a new set of texts: the catalogue replies are made again
 
-    /// <summary>The item and bundle texts per language (display only: the rules read the English ones). Loaded from `item_texts_dir` (Replay.LoadState); none (English) unless given.</summary>
+    /// <summary>The item and bundle texts and the species', reserves' and places' names per language (display only: the rules read the English ones). Loaded from `item_texts_dir` (Replay.LoadState); none (English) unless given.</summary>
     public ItemTexts ItemTexts { get; set { field = value; localizedReplies = []; } } = ItemTexts.None;
 
     /// <summary>The operator's data files as read (Replay.LoadState): the bytes the game gets unchanged for Application/application, Avatar/getAvatars and Challenge/get_challenges; null without the file.</summary>
@@ -110,7 +110,7 @@ public sealed partial class State
 
     volatile System.Runtime.CompilerServices.ConditionalWeakTable<byte[], System.Collections.Concurrent.ConcurrentDictionary<string, byte[]>> localizedReplies = [];
 
-    /// <summary>A catalogue reply in the language `lang` names: the missions' texts and the items' (<see cref="Texts"/>, <see cref="ItemTexts"/>), parsed and written once and kept for the next request of that
+    /// <summary>A catalogue reply in the language `lang` names: the missions' texts, then the items', bundles', species', reserves' and places' (<see cref="Texts"/>, <see cref="ItemTexts"/>), parsed and written once and kept for the next request of that
     /// language; the reply itself when neither has a text for it (English, or a language without texts).</summary>
     public byte[] Localized(byte[] reply, string? lang) =>
         localizedReplies.GetOrCreateValue(reply).GetOrAdd(MissionTexts.Code(lang) ?? "", code =>
@@ -545,7 +545,7 @@ public sealed partial class State
     static string Unmarked(string html) => WebUtility.HtmlDecode(Spaces.Replace(Tag.Replace(html, " "), " ").Trim());
 
     /// <summary>The website's missions page (GET /account/missions): `missions` (every definition: id, title, desc without its tags, state `active`, `available`, `completed` or `locked`,
-    /// objective titles and `objectives_done` (one flag per objective: the account holds it, all for a completed one), `objective_weapons` (one list per objective of the weapons it accepts, one name per weapon, empty for an objective that names none: <see cref="WeaponsOnPage"/>), `needs` (the titles of the missions it depends on that are not completed yet, `#<id>` for one with no definition: why a `locked` one is locked; a restored active or completed mission may carry some too), reward text, and the first reserve, species and weapon name its filter lists name, "" for none), `groups` (id, title, desc, favourite, mission ids in order),
+    /// objective titles and `objectives_done` (one flag per objective: the account holds it, all for a completed one), `objective_weapons` (one list per objective of the weapons it accepts, one name per weapon, empty for an objective that names none: <see cref="WeaponsOnPage"/>), `needs` (the titles of the missions it depends on that are not completed yet, `#<id>` for one with no definition: why a `locked` one is locked; a restored active or completed mission may carry some too), `placed` (the reserves where the server places an animal for an open objective of an active mission when a hunt starts, <see cref="OpenNamedAnimals"/>; for a single-hunt mission the objectives open once that start has forgotten its progress, <see cref="MissionLaunch"/>; empty for any other mission), reward text, and the first reserve, species and weapon name its filter lists name, "" for none), `groups` (id, title, desc, favourite, mission ids in order),
     /// `completed`, and the three switches. The titles, descriptions and objectives are in the language `lang` names (<see cref="MissionTexts"/>; English for none or one without texts); the rules never read them. Null when the catalogue has no missions.</summary>
     public JsonObject? WebMissions(long account, string? lang = null)
     {
@@ -572,6 +572,7 @@ public sealed partial class State
                 // the weapons each objective that names one accepts, one list per objective (empty for the others): beside `objectives`, as `objectives_done` is
                 ["objective_weapons"] = new JsonArray([.. missions[id].Objectives.Select(o => (JsonNode?)new JsonArray([.. WeaponsOnPage(o.Rule).Select(n => (JsonNode?)n)]))]),
                 ["needs"] = new JsonArray([.. missions[id].Dependencies.Where(n => !(rows.TryGetValue(n, out var done) && done.State == 3)).Select(n => (JsonNode?)(missions.TryGetValue(n, out var dep) ? T($"m{n}.title", dep.Title) : $"#{n}"))]),
+                ["placed"] = new JsonArray([.. (r.State == 2 ? OpenNamedAnimals(missions[id], missions[id].SingleExpedition ? [] : r.Done) : []).Select(a => reserves.GetValueOrDefault(a.Animal.Reserve)).OfType<string>().Distinct().Select(n => (JsonNode?)n)]),
                 ["reward"] = string.Join(", ", RewardLines(d["rewards"], EventOfMission(id), r.State != 3).Select(l => l.Text)),
                 ["reserve"] = First(d["reserves"], i => reserves.GetValueOrDefault(i)), ["species"] = First(d["species"], i => Named(species, i)),
                 ["weapon"] = First(d["weapons"], i => Named(items, i)),
@@ -706,9 +707,10 @@ public sealed partial class State
 
     /// <summary>Finish the first unfinished objective of this kind that `meets` accepts and that a harvest of this `hand` counts for (<see cref="Counts"/>); an ordered objective only once every one before it is finished; `after` is the last event the progress is not owed from. The ids of what it finishes are added to
     /// `done` and the objectives are returned, the first one first: more than one when the rule says `together` (the other objectives with the same rule, each in its own order, kind and credit); empty when none is met.</summary>
-    static List<Objective> Meet(MissionDef m, List<long> done, Kind kind, Func<Rule, long, bool> meets, long after = 0, Hand hand = Hand.Own)
+    static List<Objective> Meet(MissionDef m, List<long> done, Kind kind, Func<Rule, long, bool> meets, long after = 0, Hand hand = Hand.Own, bool all = false)
     {
-        bool Open(int i) => m.Objectives[i] is var o && o.Rule.Kind == kind && !done.Contains(o.Id) && (!o.Rule.Ordered || Before(m, i).All(p => done.Contains(p.Id))) && Counts(o.Rule, hand);
+        List<Objective> every = [];  // `all` (<see cref="MissionDef.FinishAll"/>): every open objective the event meets, in list order (an ordered one whose predecessors the event has just finished too)
+        bool Open(int i) => m.Objectives[i] is var o && o.Rule.Kind == kind && !done.Contains(o.Id) && (!o.Rule.Ordered || Before(m, i).All(p => done.Contains(p.Id)) && !Before(m, i).Any(p => every.Contains(p))) && Counts(o.Rule, hand);  // `all`: an ordered objective never finishes with the one before it, but by a later event
         for (var i = 0; i < m.Objectives.Length; i++)
         {
             var o = m.Objectives[i];
@@ -716,16 +718,21 @@ public sealed partial class State
                 continue;
             done.Add(o.Id);
             List<Objective> finished = [o];
+            if (all)
+                every.Add(o);
             if (o.Rule.Together)  // one animal finishes every objective that asks the same (the operator's `together`): the same rule meets the same event
                 for (var j = 0; j < m.Objectives.Length; j++)
                     if (m.Objectives[j] is var p && p.Rule.Together && p.Rule.Text == o.Rule.Text && Open(j))
                     {
                         done.Add(p.Id);
                         finished.Add(p);
+                        if (all)
+                            every.Add(p);
                     }
-            return finished;
+            if (!all)
+                return finished;
         }
-        return [];
+        return every;
     }
 
     /// <summary>For each active mission that was activated before the event `eventId`, finish its first unfinished objective of this kind that `meets` accepts (and the ones it finishes together with it); then the same
@@ -739,7 +746,7 @@ public sealed partial class State
         {
             if (state != 2 || !missions.TryGetValue(id, out var m) || marks[id].Seen >= eventId)
                 continue;
-            if (Meet(m, done, kind, meets, marks[id].Seen, hand) is not { Count: > 0 } finished)
+            if (Meet(m, done, kind, meets, marks[id].Seen, hand, m.FinishAll) is not { Count: > 0 } finished)
                 continue;
             Stamp(con, m, finished);
             con.Counted?.Add(new JsonObject
@@ -796,14 +803,28 @@ public sealed partial class State
     }
 
     /// <summary>The game's language of each account's latest launch (`POST /auth/launch`'s `lang`, <see cref="NoteLanguage"/>), a code of <see cref="GameTokens.GameLanguages"/>: what the game started in.</summary>
-    // ponytail: in memory, a restart forgets it (the game's pages and toasts fall back to the profile's language and English until the next launch, and an admin command run in its own process has none); a column of the hunt if that matters
-    readonly System.Collections.Concurrent.ConcurrentDictionary<long, string> launchLanguage = new();
+    // a cache of the account's `launch_language` column, so that a restart keeps it (#2127); filled on first use
+    readonly System.Collections.Concurrent.ConcurrentDictionary<long, string?> launchLanguage = new();
+    // two launches at once: the cache and the column end with the same language. One lock for all accounts, held over the write: while the database is busy, other players' launches wait here too
+    // ponytail: a lock per account if that queue ever shows
+    readonly Lock languageNote = new();
 
-    /// <summary>The game's language of a launch (#1320), as the launch URL carries it (en_US when missing or unknown): what the game starts in. The toasts and the game's pages (Me/me and the connect's `locale`, which the in-game pages take over the game's own language) speak it until the next launch.</summary>
-    public void NoteLanguage(long account, string? lang) => launchLanguage[account] = lang is not null && GameTokens.GameLanguages.Contains(lang) ? lang : "en_US";
+    /// <summary>The game's language of a launch (#1320), in our code whichever spelling `lang` has (en_US when missing or unknown): what the game starts in. The toasts and the game's pages (Me/me and the connect's `locale`, which the in-game pages take over the game's own language) speak it until the next launch.</summary>
+    public void NoteLanguage(long account, string? lang)
+    {
+        var code = GameTokens.Ours(lang ?? "");
+        if (!GameTokens.GameLanguages.Contains(code)) code = "en_US";
+        lock (languageNote)
+        {
+            launchLanguage[account] = code;
+            // a launch must not fail for it (a join has already entered the host's game): unstored, only a restart forgets it
+            try { Store.SetLaunchLanguage(account, code); }
+            catch (Microsoft.Data.Sqlite.SqliteException e) { Console.WriteLine($"launch language: not stored: {e.Message}"); }
+        }
+    }
 
-    /// <summary>The game's language of the account's latest launch; null: none noted since the server started.</summary>
-    public string? LaunchLanguageOf(long account) => launchLanguage.GetValueOrDefault(account);
+    /// <summary>The game's language of the account's latest launch; null: none ever noted for the account.</summary>
+    public string? LaunchLanguageOf(long account) => launchLanguage.GetOrAdd(account, Store.LaunchLanguageOf);
 
     /// <summary>The game's language of the latest launch when the in-game page has texts for it (<see cref="GameTokens.PageLanguages"/>), else null: the profile's own stays (a page asked for a language it has no file for keeps the texts it has).</summary>
     public string? PageLanguageOf(long account) => LaunchLanguageOf(account) is { } code && GameTokens.PageLanguages.Contains(code) ? code : null;

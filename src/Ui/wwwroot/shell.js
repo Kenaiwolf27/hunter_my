@@ -3,6 +3,22 @@ export function setLang(code) {
     document.documentElement.lang = code;
 }
 
+// True for a background tab or a minimized launcher (it hides its page control); a window that is only covered is not hidden.
+export function hidden() {
+    return document.hidden;
+}
+
+// Calls ref.PageShown() once, when the page is not hidden any more; a ref that is gone by then is ignored.
+export function onceVisible(ref) {
+    const h = () => {
+        if (document.hidden) return;
+        document.removeEventListener('visibilitychange', h);
+        ref.invokeMethodAsync('PageShown').catch(() => { });
+    };
+    document.addEventListener('visibilitychange', h);
+    h();
+}
+
 // #1171: true while a game the launcher started runs (Routes.razor); theme.css then stops every CSS animation of the page.
 export function gameRunning(on) {
     document.documentElement.classList.toggle('game-running', on);
@@ -97,6 +113,13 @@ export function watchLaunch() {
 // Ctrl+D in the launcher window opens or closes the developer tools, as the old launcher did (on key up); calls ref.DevTools().
 let keys;
 
+// the launcher's "server not reachable" notice asks again at once when the window gets the focus back
+export function watchFocus(ref) {
+    const asked = () => ref.invokeMethodAsync('Focused');
+    window.addEventListener('focus', asked);
+    return { stop: () => window.removeEventListener('focus', asked) };
+}
+
 export function watchKeys(ref) {
     keys = (e) => { if (e.ctrlKey && e.key.toLowerCase() === 'd') ref.invokeMethodAsync('DevTools'); };
     document.addEventListener('keyup', keys);
@@ -134,6 +157,11 @@ export function dialog(el, want, modal, ref, closeOnBackdrop) {
 // Scrolls the pack of the missions page (data-pack) into view, once it is open.
 export function scrollToPack(id) {
     requestAnimationFrame(() => document.querySelector(`[data-pack="${id}"]`)?.scrollIntoView({ block: 'start' }));
+}
+
+// Brings a <details> that was just opened to the top of its scroll box; closing it moves nothing.
+export function showOpened(el) {
+    if (el?.open) el.scrollIntoView({ block: 'start' });
 }
 
 // Saves a file made in the app through the browser (a stream from the server side).

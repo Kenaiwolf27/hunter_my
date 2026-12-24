@@ -43,14 +43,14 @@ public static class HrCore
         public const uint NoDayEnd = 256;
     }
 
-    /// <summary>What hr_core finds in the profile's content folder (<c>hunter-resurgence[-staging]\content</c> below the Windows user's local application data folder): <see cref="Found"/> an archive it will mount, <see cref="Nothing"/>, or <see cref="Refused"/> (a link anywhere, a name or path the game's calls cannot take).</summary>
-    internal enum Content { Nothing, Found, Refused }
+    /// <summary>What hr_core finds in the profile's content folder (<c>hunter-resurgence[-staging]\content</c> below the Windows user's local application data folder): <see cref="Found"/> an archive it will mount, <see cref="Nothing"/>, <see cref="Refused"/> (a link anywhere, a name or path the game's calls cannot take) or <see cref="PathUnreadable"/>: refused because the folder's own path cannot be spelled to the game.</summary>
+    internal enum Content { Nothing, Found, Refused, PathUnreadable }
 
     /// <summary>Whether this PC has content the game will mount: hr_core's rules (<c>content_folder::resolve</c>), which this mirrors and the cases in <c>native/hr_core/tests_data/vectors/content_walk.json</c> pin on both sides (hr_core is 32-bit and runs inside the game, so the launcher cannot call it). The launcher knows only this before the game starts, not whether the fixes will apply on this exe.</summary>
     internal static bool HasContent(string? localAppData, LauncherProfile profile) => ContentIn(localAppData, profile) == Content.Found;
 
-    /// <summary>The walk of <c>content_folder::resolve</c>. Nothing without a base or a folder, and when the walk finds no archive with its table (whatever the folder's spelling). Refused when the base is not absolute, the profile's folder or <c>content</c> is a link (any reparse point), and in the walk (names that start with a dot are checked as entries but not entered) a link, an <c>.arc</c>'s <c>.tab</c> that is a link, a read error; and, only when an archive is found, a folder or archive the walk reaches with a name that is not ASCII, or a folder path over 259 bytes (<c>&lt;folder&gt;\*.*</c>) or an archive's, or a folder with no ASCII spelling (its short name, under 200 bytes). Found: an <c>.arc</c> (lower case) with its <c>.tab</c> beside it, at any depth.</summary>
-    internal static Content ContentIn(string? localAppData, LauncherProfile profile)
+    /// <summary>The walk of <c>content_folder::resolve</c>. Nothing without a base or a folder, and when the walk finds no archive with its table (whatever the folder's spelling). Refused when the base is not absolute, the profile's folder or <c>content</c> is a link (any reparse point), and in the walk (names that start with a dot are checked as entries but not entered) a link, an <c>.arc</c>'s <c>.tab</c> that is a link, a read error; and, only when an archive is found, a folder or archive the walk reaches with a name that is not ASCII, or a folder path over 259 bytes (<c>&lt;folder&gt;\*.*</c>) or an archive's, or a folder path the game cannot be given in under 200 bytes (<see cref="Spell"/>; no spelling at all is <see cref="Content.PathUnreadable"/>). Found: an <c>.arc</c> (lower case) with its <c>.tab</c> beside it, at any depth.</summary>
+    internal static Content ContentIn(string? localAppData, LauncherProfile profile, Func<string, byte[]?>? spell = null)
     {
         const int MaxPathBytes = 200, Longest = 259;
         // a profile with a root is the tests' sandbox: hr_core is told not to look (Flag.NoContent), so there is no content
@@ -68,12 +68,9 @@ public static class HrCore
         if (!Scan(dir, 0, walk)) return Content.Refused;
         if (!walk.Pair) return Content.Nothing;
         if (walk.Unspellable) return Content.Refused;
-        var text = IsAscii(dir) ? dir : ShortName(dir);
-        if (text is null) return Content.Refused;
-        text = text.TrimEnd('\\', '/');
+        var text = spell is null ? Spell(dir, 0, ShortName) : spell(dir);
+        if (text is null) return Content.PathUnreadable;
         return text.Length >= MaxPathBytes || text.Length + walk.Longest > Longest ? Content.Refused : Content.Found;
-
-        static bool IsAscii(string t) => t.All(c => c < 128);
 
         // false: refused
         static bool Scan(string dir, int below, Walk walk)
@@ -113,12 +110,36 @@ public static class HrCore
     /// <summary>What a walk of the content found: an archive with its table, the longest path below the folder's own the game's calls are given (the <c>\*.*</c> pattern of each folder, each archive's name) and a folder or archive the walk reaches whose name is not ASCII.</summary>
     sealed class Walk { public bool Pair, Unspellable; public int Longest = 4; }
 
-    /// <summary>The 8.3 name of a folder whose path has other than ASCII characters, null when it has none or it is not ASCII (the game's calls take ANSI text).</summary>
+    /// <summary>The folder's path as the game's calls get it (<c>content_folder::spell</c>): as it is when plain ASCII, else its 8.3 name, else in the code page <paramref name="codePage"/> (0: the system's ANSI one, which the game reads it with) when that is exact; null when none of these can.</summary>
+    internal static byte[]? Spell(string dir, uint codePage, Func<string, string?> shortName) =>
+        IsAscii(dir) ? System.Text.Encoding.ASCII.GetBytes(dir)
+        : shortName(dir) is { } s ? System.Text.Encoding.ASCII.GetBytes(s)
+        : InCodePage(dir, codePage);
+
+    static bool IsAscii(string t) => t.All(c => c < 128);
+
+    /// <summary>The bytes only when they read back as exactly the same text (so never a best fit or a <c>?</c> for a letter the code page lacks).</summary>
+    static byte[]? InCodePage(string text, uint codePage)
+    {
+        var bytes = new byte[text.Length * 4]; // no code page takes more than 4 bytes for a UTF-16 unit
+        var n = WideCharToMultiByte(codePage, 0, text, text.Length, bytes, bytes.Length, 0, 0);
+        var back = new char[bytes.Length];
+        var m = MultiByteToWideChar(codePage, 0, bytes, n, back, back.Length);
+        return m > 0 && text.AsSpan().SequenceEqual(back.AsSpan(0, m)) ? bytes[..n] : null;
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern int WideCharToMultiByte(uint codePage, uint flags, string wide, int wideLength, [System.Runtime.InteropServices.Out] byte[] bytes, int size, nint defaultChar, nint usedDefault);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern int MultiByteToWideChar(uint codePage, uint flags, byte[] bytes, int length, [System.Runtime.InteropServices.Out] char[] wide, int size);
+
+    /// <summary>The 8.3 name of a folder whose path has other than ASCII characters, null when it has none or it is not ASCII.</summary>
     static string? ShortName(string path)
     {
         var buffer = new char[260];
         var n = GetShortPathName(path, buffer, (uint)buffer.Length);
-        return n == 0 || n >= buffer.Length || new string(buffer, 0, (int)n) is not { } text || text.Any(c => c >= 128) ? null : text;
+        return n == 0 || n >= buffer.Length || new string(buffer, 0, (int)n) is not { } text || !IsAscii(text) ? null : text;
     }
 
     [System.Runtime.InteropServices.DllImport("kernel32.dll", EntryPoint = "GetShortPathNameW", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
@@ -159,8 +180,9 @@ public static class HrCore
     /// <summary>
     /// How a start went. <paramref name="Resumed"/>: the game runs (every other game was ended). <paramref name="Refused"/>: why the game was ended on purpose (the host patch's reason, or why hr_core could not run).
     /// <paramref name="CrashRedirected"/>: whether the crash reporter's call was retargeted, null when not tried. <paramref name="LodgePatches"/>: the three lodge patches all applied. <paramref name="Tampered"/>: the payload ended the start.
+    /// <paramref name="ExitCode"/>: only when the game ended by itself while hr_core ran (#1930), with <paramref name="Ran"/> the time from its resume.
     /// </summary>
-    public sealed record Outcome(bool Resumed, string? Refused = null, bool? CrashRedirected = null, bool LodgePatches = false, bool Tampered = false);
+    public sealed record Outcome(bool Resumed, string? Refused = null, bool? CrashRedirected = null, bool LodgePatches = false, bool Tampered = false, int? ExitCode = null, TimeSpan Ran = default);
 
     /// <summary>
     /// Starts <paramref name="game"/> (created suspended) through hr_core (<paramref name="dll"/>, default <see cref="DllPath"/>), logs the report as each fix logged it before, and lets the game run. Every game that does not run
@@ -227,7 +249,7 @@ public static class HrCore
         for (; ; Thread.Sleep(Every))
         {
             // a game that ended meanwhile has no memory left to read
-            if (game.Read(block + StatusAt, 4) is not { } s) return Refuse("the game ended while hr_core ran");
+            if (game.Read(block + StatusAt, 4) is not { } s) return Ended(game, log, waited);
             if ((status = U32(s)) is not (Status.Pending or Status.Running)) break;
             if (waited.Elapsed >= within) return Refuse("hr_core did not answer");
         }
@@ -240,6 +262,23 @@ public static class HrCore
             _ => Refuse($"hr_core answered with status {status}"),
         };
     }
+
+    /// <summary>
+    /// The refusal when hr_core's status cannot be read: a fixed text, so that refusals group by it. How and when the game ended (its exit code, the time since the resume) goes to its own log line, to the run's record and to the
+    /// dialog's cause (#1930): it tells a crash from a kill by another program (#2078). A process that is still going away gets <see cref="ExitWithin"/> to end.
+    /// </summary>
+    static Outcome Ended(ISuspendedGame game, ILogger? log, Stopwatch waited)
+    {
+        var ran = waited.Elapsed;
+        var ms = (long)ran.TotalMilliseconds;
+        var code = game.ExitCode;
+        for (var w = Stopwatch.StartNew(); code is null && w.Elapsed < ExitWithin; code = game.ExitCode) Thread.Sleep(Every);
+        if (code is not { } c) return Refuse("hr_core's status could not be read, the game still runs");
+        log?.LogWarning("The game ended while hr_core ran: exit code {Code} (0x{Hex:X8}), {Ms} ms after the resume", c, c, ms);
+        return Refuse("the game ended while hr_core ran") with { ExitCode = c, Ran = ran };
+    }
+
+    static readonly TimeSpan ExitWithin = TimeSpan.FromMilliseconds(200);
 
     /// <summary>Logs the report, then lets hr_core return into the game (<c>go</c>).</summary>
     static Outcome Done(ISuspendedGame game, uint block, Request request, ILogger? log, Stopwatch waited)
@@ -323,6 +362,8 @@ public static class HrCore
         ["lodge_recount"] = ("The game's lodge recount patch is applied", "The game's lodge recount patch is not applied, the game starts without it: {Why}"),
         ["remote_kill"] = ("The game's remote kill patch is applied", "The game's remote kill patch is not applied, the game starts without it: {Why}"),
         ["spawn_fuel"] = ("The game's spawn fuel patch is applied", "The game's spawn fuel patch is not applied, the game starts without it: {Why}"),
+        ["lost_track"] = ("The game's lost track patch is applied", "The game's lost track patch is not applied, the game starts without it: {Why}"),
+        ["migration_spot"] = ("The game's migration spot patch is applied", "The game's migration spot patch is not applied, the game starts without it: {Why}"),
         ["shot_scale"] = ("The game's screenshot size patch is applied", "The game's screenshot size patch is not applied, the game starts without it: {Why}"),
         ["animation_list"] = ("The game's animation list patch is applied", "The game's animation list patch is not fully applied: {Why}"),
         ["frameless_start"] = ("The game's frameless start patch is applied", "The game's frameless start patch is not applied, the window is made borderless after it opens: {Why}"),
@@ -334,6 +375,7 @@ public static class HrCore
         ["antler_location"] = ("The game's antler location patch is applied", "The game's antler location patch is not applied, the game starts without the content folder: {Why}"),
         ["content_folder"] = ("The game's content folder patch is applied", "The game's content folder patch is not applied, the game starts without it: {Why}"),
         ["guest_clock"] = ("The game's guest clock patch is applied", "The game's guest clock patch is not applied, the game starts without it: {Why}"),
+        ["guest_calls"] = ("The game's guest calls patch is applied", "The game's guest calls patch is not applied, the game starts without it: {Why}"),
         ["log_lock"] = ("The game's log lock is applied", "The game's log lock is not applied, the game starts without it: {Why}"),
         ["payload"] = ("The game's payload is started", "The game's payload is not started, the game starts without it: {Why}"),
     };

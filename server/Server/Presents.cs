@@ -49,10 +49,18 @@ public sealed partial class State
         if (PresentHuntOf(con, eventId) is not { } hunt || con.Scalar("SELECT event FROM present_hunts WHERE account_id = $a AND hunt = ?", hunt) is not string key
             || HuntEventSent(con, eventId) != PresentName(key) || facts.PresentsOf(PresentName(key)) is not { } p
             || !p.Types.TryGetValue(type, out var present) || present.Count == 0)
+        {  // this hunt cannot pay it, but a resend of an already paid pickup (a reconnect into a hunt without presents) gets the reward text too
+            if (HuntEventSent(con, eventId) is { Length: > 0 } sent && facts.PresentsOf(sent) is { } q && q.Types.GetValueOrDefault(type) is { } paid
+                && con.Scalar("SELECT 1 FROM present_pickups WHERE account_id = $a AND collectable = ? AND event LIKE ?", PickupKey(e, type), sent + "@%") is not null)
+                SayReward(con, e, updates, paid);
             return;
+        }
         if (con.Exec("INSERT OR IGNORE INTO present_pickups (account_id, hunt, collectable, event, type, event_id) VALUES ($a, ?, ?, ?, ?, ?)",
                      hunt, PickupKey(e, type), key, type, eventId) == 0)
+        {  // a resend of a paid pickup (this hunt or another): pays nothing, but its update 7 says the reward too
+            SayReward(con, e, updates, present);
             return;
+        }
         var lines = new List<string>();
         foreach (var (currency, amount) in new[] { ("gm", present.Gm), ("em", present.Em) })
             if (amount > 0 && AddCurrency(con, currency, amount, $"{p.Label} ({present.Colour})") is { } balance)
@@ -62,9 +70,20 @@ public sealed partial class State
             }
         if (lines.Count == 0)
             return;
+        SayReward(con, e, updates, present);
         var (own, qualify) = (PresentOwn(con, key), p.Qualify);  // where the player stands, so the game says it too
-        var standing = own < qualify ? $" Your presents: {own} of {qualify}." : own == qualify ? $" Your presents: {own} - you share in the community gifts now!" : $" Your presents: {own}.";
-        Toast(con, $"{present.Colour} present: {string.Join(" and ", lines)}.{standing}");
+        string Standing(string? lang) => own < qualify ? Texts.Say(lang, "toast.stand.below", " Your presents: {0} of {1}.", $"{own}", $"{qualify}")
+            : own == qualify ? Texts.Say(lang, "toast.stand.equal", " Your presents: {0} - you share in the community gifts now!", $"{own}") : Texts.Say(lang, "toast.stand.above", " Your presents: {0}.", $"{own}");
+        Toast(con, lang => Texts.Say(lang, "toast.present", "{0} present: {1}.{2}", Texts.Text(lang, $"colour.{present.Colour}", present.Colour),
+            string.Join(Texts.Text(lang, "toast.and", " and "), lines), Standing(lang)));
+    }
+
+    /// <summary>The pickup message shows update 7's text as is: the reward of the colour, as the toast says it, not the drawn score as points.</summary>
+    void SayReward(Db con, JsonObject e, JsonArray updates, Facts.PresentType present)
+    {
+        var lines = new[] { ("gm", present.Gm), ("em", present.Em) }.Where(c => c.Item2 > 0).Select(c => $"{c.Item2} {c.Item1}$").ToList();
+        if (updates.LastOrDefault(u => u is JsonObject o && Is(o["update"], 7) && Is(o["collectable_id"], Py.D(e["collectable_id"]))) is JsonObject pickup && lines.Count > 0)
+            pickup["score"] = MissionTexts.ForToast(lang => string.Join(Texts.Text(lang, "toast.and", " and "), lines), LanguageOf(con));
     }
 
     /// <summary>The type of the present pickup the event row <paramref name="eventId"/> carries, when <see cref="PresentEvent"/> judged it (one row per pickup of its hunt, the row that first carried it: a resend is another
@@ -164,32 +183,35 @@ public sealed partial class State
                     Console.WriteLine($"present gift: {eventName} level {tier.Level}: item {string.Join(", ", missing)} is not in the catalogue, the tier is given to nobody until it is");
                 continue;
             }
-            var got = new List<string>();
+            var got = new List<Func<string?, string>>();
             foreach (var id in tier.Items)
             {
                 if (con.Exec("INSERT OR IGNORE INTO present_prizes (event, account_id, level, item, gm, ts) VALUES (?, $a, ?, ?, 0, ?)", eventName, tier.Level, id, (long)Clock()) == 0)
-                    continue;  // this item was given: a restore that kept the wallet keeps the rows of the items it paid back, and gives the others again
+                    continue;  // this item was given: a plain archive claim keeps every row, another restore that kept the wallet those of the items it paid back
                 var item = items[id];
                 var name = Py.Str(G(item, "name", "")).Split(" (")[0];
                 if (Room(con, id) > 0)
                 {
                     Give(con, [id]);
-                    got.Add(name);
+                    got.Add(lang => ItemName(lang, item, name));
                 }
                 else if (Listed(item, "silver_price") * SellBackPercent / 100 is > 0 and var refund && AddCurrency(con, "gm", refund, $"{p.Label} gift ({name})") is { } balance)
                 {
                     Into(updates)(new JsonObject { ["amount"] = balance, ["type"] = "gm", ["update"] = 15 });
-                    got.Add($"{refund} gm$ for {name}, which you own already");
+                    got.Add(lang => Texts.Say(lang, "toast.refund", "{0} gm$ for {1}, which you own already", $"{refund}", ItemName(lang, item, name)));
                     con.Exec("UPDATE present_prizes SET gm = ? WHERE event = ? AND account_id = $a AND level = ? AND item = ?", refund, eventName, tier.Level, id);
                 }
             }
             if (got.Count > 0)
-                Toast(con, $"{p.Label} gift {tier.Level}: {string.Join(", ", got)}.");
+                Toast(con, lang => Texts.Say(lang, "toast.gift", "{0} gift {1}: {2}.", MissionTexts.ToastName(Texts.Text(lang, $"label.{p.Label}", p.Label), p.Label), $"{tier.Level}", string.Join(", ", got.Select(g => g(lang)))));
         }
         con.Commit();
     }
 
-    /// <summary>The panel's `presents` (null for an event without): `label`, `qualify`, `own` and `qualified` (the player's pickups), `community` (all accounts'), the `types` the connect places (`colour`, the `gm` and `em` a pickup
+    /// <summary>The item's name in the language for a toast (<see cref="MissionTexts.ToastName"/>), without its parenthesis as the toast always had it.</summary>
+    string ItemName(string? lang, JsonObject item, string english) => ItemTexts.Name(lang, item) is { } n ? MissionTexts.ToastName(Py.Str(n).Split(" (")[0], english) : english;
+
+    /// <summary>The panel's `presents` (null for an event without): `label`, `reserves` (where they are placed: the facts' list, else the event's reserves; empty for every reserve), `qualify`, `own` and `qualified` (the player's pickups), `community` (all accounts'), the `types` the connect places (`colour`, the `gm` and `em` a pickup
     /// pays, cheapest first) and the gift `tiers` (level, the divided `min`, the `items` with their names, `reached`, `given`: the player has had it).</summary>
     JsonObject? PresentsPanel(Db con, SeasonalEvent e)
     {
@@ -201,7 +223,7 @@ public sealed partial class State
             .ToDictionary(r => Convert.ToInt64(r[0], System.Globalization.CultureInfo.InvariantCulture), r => Convert.ToInt64(r[1], System.Globalization.CultureInfo.InvariantCulture));
         return new JsonObject
         {
-            ["label"] = p.Label, ["qualify"] = p.Qualify, ["own"] = own, ["qualified"] = own >= p.Qualify, ["community"] = community,
+            ["label"] = p.Label, ["reserves"] = new JsonArray([.. (p.Reserves ?? e.Reserves).Select(r => (JsonNode?)JsonValue.Create(r))]), ["qualify"] = p.Qualify, ["own"] = own, ["qualified"] = own >= p.Qualify, ["community"] = community,
             ["types"] = new JsonArray([.. p.Types.Values.Where(t => t.Count > 0).OrderBy(t => t.Gm).ThenBy(t => t.Type)
                 .Select(t => (JsonNode?)new JsonObject { ["colour"] = t.Colour, ["gm"] = t.Gm, ["em"] = t.Em })]),
             ["tiers"] = new JsonArray([.. p.Tiers.Select(t => (JsonNode?)new JsonObject

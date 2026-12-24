@@ -279,9 +279,12 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
         try
         {
             Directory.CreateDirectory(folderOut);
-            // one report at a time: the older ones are the player's already saved or sent
-            foreach (var old in Try(() => Directory.GetFiles(folderOut, "hunter-resurgence-report-*.zip"), [], "") ?? []) Try(() => { File.Delete(old); return old; }, [], "");
-            var path = Path.Combine(folderOut, $"hunter-resurgence-report-{DateTime.UtcNow:yyyyMMdd-HHmmss}.zip");
+            // the older ones are the player's already saved or sent; one a dialog may still hold (written in the last 10 minutes) stays, and every build has its own name
+            // and at most the newest 3 are kept
+            var cutoff = DateTime.UtcNow.AddMinutes(-10);
+            foreach (var old in (Try(() => Directory.GetFiles(folderOut, "hunter-resurgence-report-*.zip"), [], "") ?? []).OrderByDescending(f => File.GetLastWriteTimeUtc(f)).Select((f, n) => (f, n)).Where(x => x.n >= 3 || File.GetLastWriteTimeUtc(x.f) < cutoff))
+                Try(() => { File.Delete(old.f); return old.f; }, [], "");
+            var path = Path.Combine(folderOut, $"hunter-resurgence-report-{DateTime.UtcNow:yyyyMMdd-HHmmss}-{Guid.NewGuid().ToString("N")[..6]}.zip");
             File.WriteAllBytes(path, ms.ToArray());
             return new(path, files, missing, ms.Length, trigger);
         }
@@ -402,7 +405,8 @@ public sealed class Diagnostics(Func<GameInstall?> install, IReadOnlyList<string
         var found = Try(() => CleanDlls.Foreign(Path.GetDirectoryName(g.ClientExe)!, cleanDlls ?? CleanDlls.Files), missing, "game folder DLLs");
         string Line((FileInfo File, CleanDlls.State State) f)
         {
-            var kind = f.State switch { CleanDlls.State.Changed => "changed", CleanDlls.State.Extra => "extra", _ => "not readable, not compared" };
+            var kind = f.State switch { CleanDlls.State.Changed => "changed", CleanDlls.State.Extra or CleanDlls.State.Original => "extra", _ => "not readable, not compared" };
+            if (f.State == CleanDlls.State.Missing) return $"Game folder DLL: {f.File.Name}, missing";
             try { return $"Game folder DLL: {f.File.Name}, {kind}, {f.File.Length} bytes, version {FileVersionInfo.GetVersionInfo(f.File.FullName).FileVersion ?? "none"}"; }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return $"Game folder DLL: {f.File.Name}, {kind}, size and version not readable"; } // gone since it was listed
         }

@@ -1,5 +1,5 @@
-// Item names, variants and descriptions in the player's language (docs/server.md, "Item texts"): display only, the rules and the purchases always read the English ones.
-// The folder is laid out like the missions' (MissionTexts): per language the original's texts, then ours, else English; the keys are `i<item id>.name|variant|desc` and `b<bundle id>.name|desc`.
+// Item names, variants and descriptions, and the names of the species, reserves and places, in the player's language (docs/server.md, "Item texts"): display only, the rules and the purchases always read the English ones.
+// The folder is laid out like the missions' (MissionTexts): per language the original's texts, then ours, else English; the keys are `i<item id>.name|variant|desc`, `b<bundle id>.name|desc` and `s|r|l<species|reserve|location id>.name`.
 using System.Text.Json.Nodes;
 
 namespace Resurgence.Server;
@@ -12,8 +12,14 @@ public sealed class ItemTexts(MissionTexts texts)
     /// <summary>The texts of the folder `item_texts_dir` (game text: not in the repository); a missing folder or file means English for it, as for <see cref="MissionTexts.Load"/>.</summary>
     public static ItemTexts Load(string dir, TextWriter? log = null) => new(MissionTexts.Load(dir, log, "item"));
 
+    /// <summary>As <see cref="MissionTexts.AddTo"/>.</summary>
+    public void AddTo(System.Security.Cryptography.IncrementalHash hash) => texts.AddTo(hash);
+
     // the fields of an item and of a bundle that have a text, with the end of their keys
-    static readonly (string Field, string Key)[] ItemFields = [("name", "name"), ("variationname", "variant"), ("description", "desc")], BundleFields = [("name", "name"), ("description", "desc")];
+    static readonly (string Field, string Key)[] ItemFields = [("name", "name"), ("variationname", "variant"), ("description", "desc")], BundleFields = [("name", "name"), ("description", "desc")], NameField = [("name", "name")];
+
+    /// <summary>The catalogue's sections whose entries have a name text and no other, with the letter of their keys. Only the original's translations are expected for them (<see cref="ItemTextsTool.Check"/>).</summary>
+    public static readonly (string Section, string Kind)[] NamedSections = [("species", "s"), ("reserves", "r"), ("locations", "l")];
 
     string? Of(string? lang, string key, JsonNode? english) =>
         english is JsonValue v && v.TryGetValue<string>(out var text) ? texts.Text(lang, key, text) : null;
@@ -31,6 +37,9 @@ public sealed class ItemTexts(MissionTexts texts)
                 if (s["id"] is { } id && Py.IsStr(s["title"]) && string.Equals((string)s["title"]!, $"item_subCategory_{Py.Str(id)}", StringComparison.OrdinalIgnoreCase) && defines.TryGetValue(Py.Str(id), out var define))
                     s["title"] = System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(System.Text.RegularExpressions.Regex.Replace(define, "^EVENT_ITEMS_|_ITEMS$", "").Replace('_', ' ').ToLowerInvariant());
     }
+
+    /// <summary>A species' name in the language (key `s&lt;species id&gt;.name`), else <paramref name="english"/>.</summary>
+    public string Species(string? lang, long id, string english) => texts.Text(lang, $"s{id}.name", english);
 
     /// <summary>The item's `name` in the language, as a new node (the English one, or null, when there is no text).</summary>
     public JsonNode? Name(string? lang, JsonObject item) => Node(lang, item, "i", "name", item["name"]);
@@ -67,7 +76,7 @@ public sealed class ItemTexts(MissionTexts texts)
         return changed;
     }
 
-    /// <summary>The catalogue's items and bundles (their names, variants and descriptions) in the language, in place. The ids and everything else stay as they are.</summary>
+    /// <summary>The catalogue's items and bundles (their names, variants and descriptions) and the names of its species, reserves and places in the language, in place. The ids and everything else stay as they are.</summary>
     public bool Apply(JsonObject catalogue, string? lang)
     {
         var changed = false;
@@ -82,6 +91,9 @@ public sealed class ItemTexts(MissionTexts texts)
             Set(i, "i", ItemFields);
         foreach (var b in (catalogue["bundles"] as JsonArray ?? []).OfType<JsonObject>())
             Set(b, "b", BundleFields);
+        foreach (var (section, kind) in NamedSections)
+            foreach (var entry in (catalogue[section] as JsonArray ?? []).OfType<JsonObject>())
+                Set(entry, kind, NameField);
         return changed;
     }
 }

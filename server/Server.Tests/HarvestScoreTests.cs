@@ -5,7 +5,7 @@ using static Resurgence.Server.Tests.Fixtures;
 
 namespace Resurgence.Server.Tests;
 
-/// <summary>Every species the game can harvest, shot ethically, gets its score and its gm$ from the facts file's tables alone (made-up measurements, no variants file).</summary>
+/// <summary>Every species the game can harvest, shot ethically, gets its score and its gm$ from the facts file's tables alone (made-up measurements).</summary>
 [Collection("ProcessState")]  // Scoring.Load replaces the process-wide variant table with the facts file's
 public class HarvestScoreTests : StateTestBase
 {
@@ -23,7 +23,7 @@ public class HarvestScoreTests : StateTestBase
         connect["species"] = new JsonArray(Enumerable.Range(0, 59).Select(i => (JsonNode?)new JsonObject { ["scale_factor"] = 1.0, ["variant_id"] = i }).ToArray());
         connect["ethical"] = new JsonArray(Enumerable.Range(0, 59).Select(_ => (JsonNode?)new JsonArray(Ammo)).ToArray());
         state = new State(Db, Py.DumpBytes(connect), BASE, ICON, APP, Facts.Default.Labels, Facts.Default.Textures);
-        Scoring.Load(O("""{"game_web_host": "static.test"}"""), null);
+        Scoring.Load(O("""{"game_web_host": "static.test"}"""));
         state.NoteLaunch(ME, "start=100&reserve=2"u8.ToArray());
     }
 
@@ -108,6 +108,7 @@ public class HarvestScoreTests : StateTestBase
     [InlineData(18, 83, "Midnight"), InlineData(18, 84, "Nordic"), InlineData(18, 85, "Frost"), InlineData(18, 86, "Royal")]
     [InlineData(14, 87, "Hearth"), InlineData(14, 88, "Evergreen"), InlineData(14, 89, "Solstice")]
     [InlineData(18, 90, "Clarice"), InlineData(8, 92, "Rime"), InlineData(11, 94, "Snowy Spruce")]
+    [InlineData(18, 96, "Albino Red-Nose"), InlineData(14, 98, "Grey Hearth"), InlineData(14, 108, "Albino Evergreen")]
     public void AKillInACommunityCoatIsScoredPaidNamedAndMounted(int species, int coat, string name)
     {
         var (usual, _) = Harvest(species, 0, individual: 1);

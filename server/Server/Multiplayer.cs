@@ -143,11 +143,22 @@ public sealed class Games
     /// joined elsewhere before that, or sent event 30 (could not connect to the host). A host's session ending decides nothing. In memory (a restart forgets); a host whose failures are all over a day old is dropped. Inside the lock.</summary>
     readonly Dictionary<long, Dictionary<long, double>> failedJoins = [];
 
+    /// <summary>One line per join result, without anyone's name, id, address or port: whether it worked, and whether the punch-through server sees the host's game from another port than the one it announced (event 29), and whether this player's join of this host's games already failed (<see cref="failedJoins"/>).</summary>
+    void LogJoin(Game g, long player, double now, bool worked)
+    {
+        var retry = failedJoins.TryGetValue(g.Host, out var players) && players.TryGetValue(player, out var at) && now - at < JoinFailureSeconds;
+        var host = g.Members[0];
+        var differs = Nat?.PortDiffers(host.Guid, host.Port) switch { true => "yes", false => "no", null => "unknown" };
+        Console.WriteLine($"multiplayer: join {(worked ? "worked" : "failed")}, host port differs: {differs}, retry: {(retry ? "yes" : "no")}");
+    }
+
     /// <summary>A failed join is no news while the punch-through server's list is not to be believed or empty (<see cref="NatClients.IsPopulated"/>: it is down, just restarted or unreachable, and every join fails then, whatever the host); without the setting every failure counts.
     /// The hosts whose failures all passed the window are dropped, so the table holds only the recent ones.</summary>
-    void JoinFailed(long host, long player, double now)
+    void JoinFailed(Game g, long player, double now)
     {
+        LogJoin(g, player, now, false);
         if (Nat is { } nat && !nat.IsPopulated()) return;
+        var host = g.Host;
         foreach (var old in failedJoins.Where(h => h.Value.Values.All(at => now - at >= JoinFailureSeconds)).Select(h => h.Key).ToList()) failedJoins.Remove(old);
         if (!failedJoins.TryGetValue(host, out var players)) failedJoins[host] = players = [];
         foreach (var old in players.Where(p => now - p.Value >= JoinFailureSeconds).Select(p => p.Key).ToList()) players.Remove(old);
@@ -170,7 +181,7 @@ public sealed class Games
             if (Gone(g.Members[0], now, host: true)) changed |= games.Remove(g.Id);
             else
             {
-                foreach (var m in g.Members.Where(m => m != g.Members[0] && m.Seen is null && Gone(m, now))) JoinFailed(g.Host, m.Account, now);
+                foreach (var m in g.Members.Where(m => m != g.Members[0] && m.Seen is null && Gone(m, now))) JoinFailed(g, m.Account, now);
                 changed |= g.Members.RemoveAll(m => m != g.Members[0] && Gone(m, now)) > 0;
             }
         if (Retire() | changed) Save();
@@ -309,10 +320,20 @@ public sealed class Games
         if (g.Host == account) games.Remove(g.Id);
         else
         {
-            if (g.Members.Find(m => m.Account == account)?.Seen is null) JoinFailed(g.Host, account, now);  // it left before its game was in the hunt
+            if (g.Members.Find(m => m.Account == account)?.Seen is null) JoinFailed(g, account, now);  // it left before its game was in the hunt
             g.Members.RemoveAll(m => m.Account == account);
         }
         Save();
+    }
+
+    /// <summary>Takes back the join that made `session` (its launch was refused or threw): that membership only, so a later join stays, and no failed join of the host.</summary>
+    public void Unjoin(long account, string session)
+    {
+        lock (gate)
+        {
+            var token = Store.Hash(session);
+            if (Of(account)?.Members.RemoveAll(m => m.Account == account && m.Session == token) > 0) Save();
+        }
     }
 
     /// <summary>The account is in no session any more; its own ends with it.</summary>
@@ -384,6 +405,7 @@ public sealed class Games
         lock (gate)
             if ((error = Refused(out var g)) is null)
             {
+                g.Members.RemoveAll(m => m.Account == account);  // a second join of this session replaces the first: no failed join of the host, even when the first never connected
                 LeaveLocked(now, account);
                 g.Members.Add(new(account, Store.Hash(token), now) { HostTent = hostTent, ContentDeclared = g.Content && declared });
                 Save();
@@ -482,10 +504,11 @@ public sealed class Games
                 if (first && me.Seen is not null)  // a joiner's first heartbeat: its game is in the hunt, unless it came to say it could not connect (it is out of the session then)
                     if (g.Members.Contains(me))
                     {
+                        LogJoin(g, account, now, true);
                         failedJoins.Remove(g.Host);
                         if (g.Members[0].Natted) Console.WriteLine("multiplayer: a joiner is in the hunt of a host whose IPv6 address was replaced");
                     }
-                    else JoinFailed(g.Host, account, now);
+                    else JoinFailed(g, account, now);
                 SettleNetworkId(g, me, now);
                 Save();  // ponytail: see Save, the whole text is rebuilt on every member heartbeat
             }
@@ -536,8 +559,9 @@ public sealed partial class State
     }
 
     /// <summary>Launch/join: the account joins session `network_id` (form as at <see cref="HostGame"/>: `start` and `loctype` or `lodge_id`, `loadout_id`, `password`) and a hunt opens in the
-    /// session's reserve, at its time unless the form has one. Error: see <see cref="Games.Join"/>, or <see cref="SignedOut"/> when <paramref name="under"/> (the credential of the request, <see cref="Store.AddTokenUnder"/>) ended meanwhile; else the session token the game will connect with.</summary>
-    public (string? Error, string? Session) JoinGame(long account, byte[] formBody, Req? from = null, Store.Credential? under = null)
+    /// session's reserve, at its time unless the form has one. Error: see <see cref="Games.Join"/>, or <see cref="SignedOut"/> when <paramref name="under"/> (the credential of the request, <see cref="Store.AddTokenUnder"/>) ended meanwhile; else the session token the game will connect with.
+    /// <paramref name="opening"/> (the session token) runs once the join is accepted, before the hunt opens; false: the launch is refused, <see cref="SignedOut"/>, no hunt opens. Refused, or anything from there on thrown, the join is taken back (<see cref="Games.Unjoin"/>).</summary>
+    public (string? Error, string? Session) JoinGame(long account, byte[] formBody, Req? from = null, Store.Credential? under = null, Func<string, bool>? opening = null)
     {
         var form = Py.ParseQs(Encoding.UTF8.GetString(formBody));
         if (Num(Form1(form, "network_id")) is not { } id) return ("gone", null);
@@ -559,15 +583,21 @@ public sealed partial class State
         if (joined is null) return (error, null);
         form["reserve"] = [joined.Reserve.ToString()];
         if (Form1(form, "time") == "") form["time"] = [joined.Time];
-        NoteLaunch(account, form, hostTent is not null, from);
-        return (null, session);
+        var opened = false;
+        try
+        {
+            if (opening?.Invoke(session!) != false)
+            {
+                NoteLaunch(account, form, hostTent is not null, from);
+                opened = true;
+            }
+        }
+        finally { if (!opened) games.Unjoin(account, session!); }
+        return opened ? (null, session) : (SignedOut, null);
     }
 
     /// <summary>The error of <see cref="JoinGame"/> when the credential of the join ended meanwhile (Sign out everywhere).</summary>
     public const string SignedOut = "signed_out";
-
-    /// <summary>The account leaves the session it is in (a join whose launch lost to a Sign out everywhere).</summary>
-    public void LeaveGame(long account) => games.Leave(Clock(), account);
 
     /// <summary>The connect reply's `network` for a player of a session: the host's own, or a joiner's with the host as its one client (its address as the server saw its connect, its port and network id from event 29).</summary>
     static JsonObject Network(Games.Game g, Games.Member me, string? handle, string? hostHandle)
@@ -600,20 +630,22 @@ public sealed partial class State
     readonly System.Collections.Concurrent.ConcurrentDictionary<(long Account, long Expedition), SeasonalEvent> huntBlocks = new();
 
     /// <summary>The decision a first connect of a hunt of a player who <paramref name="plays"/> seasonal events (his setting) on the game's reserve number <paramref name="reserve"/> makes at <paramref name="now"/> (the setting, the event's window and the reserve),
-    /// from one reading of the event in force.</summary>
-    EventDecision Decide(bool plays, int reserve, double now) =>
-        plays && Seasonal is { } e && e.Running(now) ? new(ContentOf(e, reserve) is null ? "" : e.Name, e.Name, e) : new("", "");
+    /// from one reading of the event in force. A game without the event's content (<paramref name="hasContent"/>, <see cref="HasSpeciesContent"/>) gets no event on the event's own reserves (<see cref="SeasonalEvent.Covers"/>) when the event has content (<see cref="Facts.NeedsContent"/>): its own built-in
+    /// Christmas settings would draw the event's creatures without the event's changes (red-nosed reindeer).</summary>
+    EventDecision Decide(bool plays, bool hasContent, int reserve, double now) =>
+        plays && Seasonal is { } e && e.Running(now) && (hasContent || !(facts.NeedsContent(e.Name) && e.Covers(reserve))) ? new(ContentOf(e, reserve) is null ? "" : e.Name, e.Name, e) : new("", "");
 
     /// <summary>The event a decision sent, as settings.json had it when the decision was made (an edit since reaches new hunts only, #1974); one the run does not know is the event in force of that name; null when it sent none.</summary>
     SeasonalEvent? EventOf(EventDecision d) =>
         d.Sent == "" ? null : d.Block ?? (Seasonal is { } e && e.Name == d.Sent ? e : null);
 
-    /// <summary>The event a decision shows for a game on the game's reserve number <paramref name="reserve"/> (the games list's `event`): the event the game sends (`Sent`, with or without content there) when the event lists that reserve, else '' (none).</summary>
-    string ListedEvent(EventDecision d, int reserve) => EventOf(d) is { } e && e.Covers(reserve) ? d.Sent : "";
+    /// <summary>The event a decision shows for a game on the game's reserve number <paramref name="reserve"/> (the games list's `event`): the event the game sends (`Sent`, with or without content there) when the event lists that reserve, or when one of its
+    /// client-side species is drawn there (<see cref="EventReserve"/>) and the game has the event's content (<paramref name="hasContent"/>: without it none is drawn); else '' (none).</summary>
+    string ListedEvent(EventDecision d, int reserve, bool hasContent) => EventOf(d) is { } e && (e.Covers(reserve) || hasContent && EventReserve(e, reserve)) ? d.Sent : "";
 
     /// <summary>The decision of a multiplayer game (#996): the one its host's open hunt recorded at its first connect, and while the host has not connected, the one the server would make for him
     /// (<see cref="Decide"/> at <paramref name="now"/>). A game has one decision whoever joins it: the host's.</summary>
-    EventDecision HostDecision(long host, int reserve, double now) => HostRecorded(host) ?? Decide(PlaysEvent(host), reserve, now);
+    EventDecision HostDecision(long host, int reserve, double now) => HostRecorded(host) ?? Decide(PlaysEvent(host), AccountHasSpeciesContent(host), reserve, now);
 
     /// <summary>The decision the host's open hunt recorded; null while he has none.</summary>
     EventDecision? HostRecorded(long host)
@@ -668,6 +700,7 @@ public sealed partial class State
         var score = caller is { } me ? HunterScore(me) : 0;
         var friends = caller is { } you ? Store.FriendsOf(you, LocalAccount).Friends : [];
         var callerPlays = website && caller is { } viewer && PlaysEvent(viewer);  // read once for the list, not once per game
+        var callerContent = website && caller is { } reader && AccountHasSpeciesContent(reader);  // the same
         var bannedBy = caller is { } me2 ? Store.BannedBy(me2) : [];
         var starts = new Lazy<Dictionary<long, List<JsonObject>>>(StartLocations);
         // a game whose host is banned or locked since is gone for everyone, and such a member is left out (<see cref="Games.Retire"/>)
@@ -705,9 +738,9 @@ public sealed partial class State
             if (website)
             {
                 var gameReserve = (int)g.Reserve - 1;  // the game's own reserve number, as the lodge's / 100
-                var gameEvent = ListedEvent(HostDecision(g.Host, gameReserve, Clock()), gameReserve);
+                var gameEvent = ListedEvent(HostDecision(g.Host, gameReserve, Clock()), gameReserve, g.ContentPinned ? g.Content : AccountHasSpeciesContent(g.Host));  // the host's game as its first connect pinned it
                 list["event"] = gameEvent == "" ? null : gameEvent;
-                list["event_differs"] = caller is not null && ListedEvent(Decide(callerPlays, gameReserve, Clock()), gameReserve) != gameEvent;
+                list["event_differs"] = caller is not null && ListedEvent(Decide(callerPlays, callerContent, gameReserve, Clock()), gameReserve, callerContent) != gameEvent;
                 list["joins_fail"] = g.JoinsFail;
                 list["distance"] = caller is null || g.Host == caller || Places is null ? null : HostDistance.Bucket(viewerPlace.Value, Places.Locate(g.Members[0].Ip));
             }
@@ -797,13 +830,13 @@ public sealed partial class State
     public bool HarvestScreenOwn(long account) => !creditedAway.ContainsKey(account) && !LatestHarvestDone(account);
 
     /// <summary>`GET /v1/harvest/screen` (#1441): <see cref="HarvestScreenOwn"/> as `taxidermy`; `credited_to`, the shooter's handle, when the harvest counts for him (the page's "Shot by" line); `bonus` `{multiplier, name}` while a harvest gm$ bonus runs
-    /// (<see cref="BonusAt"/>; `name` is the setting's, null when it has none). Each of the two is absent otherwise.</summary>
+    /// (<see cref="BonusAt"/>; `name` is the setting's in the account's launch language, null when it has none). Each of the two is absent otherwise.</summary>
     public JsonObject HarvestScreen(long account)
     {
         var screen = new JsonObject { ["taxidermy"] = HarvestScreenOwn(account) };
         if (creditedAway.TryGetValue(account, out var shooter) && !Store.Hidden(shooter) && Store.HandleOf(shooter) is { } handle)  // his handle now, after a rename too; none once he is banned or locked
             screen["credited_to"] = handle;
-        if (BonusAt(Clock()) is { } bonus)
+        if (BonusAt(Clock(), LaunchLanguageOf(account)) is { } bonus)
             screen["bonus"] = new JsonObject { ["multiplier"] = bonus.Multiplier, ["name"] = bonus.Name };
         return screen;
     }

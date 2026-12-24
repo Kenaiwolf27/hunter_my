@@ -37,8 +37,11 @@ public class EventCampaignTests : StateTestBase
         var app = APP;
         foreach (var (id, name) in new[] { (9001, "Unlimited Ammo Subscription"), (9002, "First Aid Kit"), (9003, "Camping Supplies"), (9004, "Scent Eliminator Mini"), (9005, "Wind Indicator"), (9006, "Face Paint") })
             app["items"]!.AsArray().Add(O($$"""{"id": {{id}}, "name": "{{name}}"}"""));
+        foreach (var (id, name) in new[] { (0, "Test Whitetail"), (14, "Test Fox"), (18, "Test Reindeer") })
+            if (!app["species"]!.AsArray().Any(x => (long)x!["id"]! == id))
+                app["species"]!.AsArray().Add(O($$"""{"id": {{id}}, "name": "{{name}}"}"""));
         app["missions"] = JsonNode.Parse($$"""[{"id": 1, "title": "Personal", "dependencies": [], "rewards": {{rewards}}, "objectives": [{"id": 0, "title": "Harvest a Test Deer"}]}]""");
-        var s = new State(db ?? Path.Combine(tmp, "state.db"), Py.DumpBytes(connect ?? CONNECT), BASE, ICON, app, LOCALE, TEXTURES, offline: false, facts: facts ?? CampaignFacts,
+        var s = new State(db ?? Path.Combine(tmp, "state.db"), Py.DumpBytes(connect ?? CONNECT), BASE, ICON, app, LOCALE, new() { [2] = "albino", [87] = "hearth", [88] = "evergreen", [89] = "solstice", [90] = "clarice" }, offline: false, facts: facts ?? CampaignFacts,
                           seasonal: season ?? new("season", "SEASON", [], Start, Start.AddSeconds(End - Start.ToUnixTimeSeconds())))
         { CommunityDivisor = divisor };
         s.Clock = () => Start.ToUnixTimeSeconds() + 3600;
@@ -229,7 +232,7 @@ public class EventCampaignTests : StateTestBase
            new JsonArray([.. campaign["tiers"]!.AsArray().Select(t => (JsonNode?)((string)t!["image"]!).Replace("halloween_2026_campaign_", ""))]));
     }
 
-    // the shipped Christmas entry (#1978): every reindeer the event spawns (the cow 0, the rare 2, 5 and 16, the winter coats 83 to 86, Clarice 90), no `ethical` rule, tiers 100 to 1,000 at divisor 20
+    // the shipped Christmas entry (#1978): every reindeer the event spawns (the cow 0, the rare 2, 5 and 16, the winter coats 83 to 86, Clarice 90), no `ethical` rule, tiers 1,000 to 11,000 at divisor 20
     [Fact]
     public void TestTheShippedChristmasCampaignCountsEveryReindeerOfTheEventAndPaysTheTiers()
     {
@@ -239,20 +242,34 @@ public class EventCampaignTests : StateTestBase
         while (ethical.Count <= 18) ethical.Add(new JsonArray());
         ethical[18] = new JsonArray(1);
         state = New(facts: shipped, season: new("christmas", "CHRISTMAS", [5], Start, Start.AddSeconds(End - Start.ToUnixTimeSeconds())), connect: connect);
-        foreach (var coat in new long[] { 0, 2, 5, 16, 83, 84, 85, 86, 90 })
+        foreach (var coat in new long[] { 0, 2, 5, 16, 83, 84, 85, 86, 90, 95, 96, 97 })
             Hogs(A, 1, species: 18, coat: coat);
         Hogs(A, 3, species: 18, coat: 14);  // the red nose does not spawn
         Hogs(A, 3, species: 8, coat: 83);  // another species
         Hogs(A, 5, species: 18, coat: 90);
-        Hogs(B, 235, species: 18, coat: 90);
+        Hogs(B, 985, species: 18, coat: 90);
         HogHitWith(A, 1, species: 18, coat: 0);  // the species' own list permits it: counts
         HogHitWith(A, 99999, species: 18, coat: 0);  // ammunition outside the species' list: disqualified
         var campaign = Campaign();
-        Eq("[15, 250, 15, true]", T(campaign["own"], campaign["community"], campaign["qualify"], campaign["qualified"]));
-        Eq("[250, 600, 1200, 2000, 3000]", new JsonArray([.. campaign["tiers"]!.AsArray().Select(t => t!["min"]!.DeepClone())]));
+        Eq("[18, 1003, 15, true]", T(campaign["own"], campaign["community"], campaign["qualify"], campaign["qualified"]));
+        Eq("[1000, 2500, 4500, 7500, 11000]", new JsonArray([.. campaign["tiers"]!.AsArray().Select(t => t!["min"]!.DeepClone())]));
         Eq("[150, 300, 450, 650, 900]", new JsonArray([.. campaign["tiers"]!.AsArray().Select(t => t!["em"]!.DeepClone())]));
         state.Clock = () => End;
-        Assert.Contains("would give 150 em$", state.EventPrizes(false)[0]);  // the community made 250: tier 1 only
+        Assert.Contains("would give 150 em$", state.EventPrizes(false)[0]);  // the community made 1003: tier 1 only
+    }
+
+    // a nosed rare bull (coat 95) is a campaign reindeer: its harvest raises the player's count
+    [Fact]
+    public void TestANosedRareBullRaisesTheChristmasCampaignCount()
+    {
+        var connect = CONNECT;
+        var ethical = (JsonArray)connect["ethical"]!;
+        while (ethical.Count <= 18) ethical.Add(new JsonArray());
+        ethical[18] = new JsonArray(1);
+        state = New(facts: Facts.Load(Path.Combine(AppContext.BaseDirectory, "facts", "facts.json")), season: new("christmas", "CHRISTMAS", [5], Start, Start.AddSeconds(End - Start.ToUnixTimeSeconds())), connect: connect);
+        Hogs(A, 1, species: 18, coat: 95);
+        Hogs(A, 1, species: 8, coat: 95);  // another species does not count
+        Eq("[1, 1]", T(Campaign()["own"], Campaign()["community"]));
     }
 
     // the animals block of the event window (#2028): the shipped list goes out as it is, an event without one sends null, a list that breaks its shape is refused at start
@@ -262,8 +279,57 @@ public class EventCampaignTests : StateTestBase
         state = New(facts: Facts.Load(Path.Combine(AppContext.BaseDirectory, "facts", "facts.json")), season: new("christmas", "CHRISTMAS", [5], Start, Start.AddSeconds(End - Start.ToUnixTimeSeconds())));
         var animals = state.EventPanel(A)!["animals"]!.AsArray();
         Eq("""["reindeer", "clarice", "fox-hearth", "fox-evergreen", "fox-solstice", "yule-cat", "moose", "moose-rime", "roe", "roe-snowy-spruce"]""", new JsonArray([.. animals.Select(a => a!["key"]!.DeepClone())]));
-        Eq("""{"key": "clarice", "species": 62, "coat": 90, "reserves": [5], "rarity": {"one_in": 10, "of": "female_reindeer"}}""", animals[1]);
-        Eq("""{"key": "reindeer", "species": 62, "reserves": [5]}""", animals[0]);
+        Eq("""{"key": "clarice", "species": 62, "coat": 90, "reserves": [5], "coats": [{"key": "common", "percent": 55}, {"key": "midnight", "percent": 20}, {"key": "nordic", "percent": 15}, {"key": "clarice", "percent": 10}], "rarity": {"one_in": 10, "of": "female_reindeer"}}""", animals[1]);
+        Eq("""{"key": "reindeer", "species": 62, "reserves": [5], "coats": [{"key": "midnight", "percent": 60}, {"key": "nordic", "percent": 35}, {"key": "frost", "percent": 4}, {"key": "royal", "percent": 1}]}""", animals[0]);
+    }
+
+    // the competitions block names the event's animal a rule is about (#2040: the window draws its picture) and carries the prizes
+    [Fact]
+    public void TestThePanelsCompetitionsCarryTheirPrizesAndTheirAnimal()
+    {
+        state = New(facts: Facts.Load(Path.Combine(AppContext.BaseDirectory, "facts", "facts.json")), season: new("christmas", "CHRISTMAS", [5], Start, Start.AddSeconds(End - Start.ToUnixTimeSeconds())));
+        string Def(int n, string rule, string prizes = "[]") => $$"""{"id": {{1_000_000 + n}}, "name": "C{{n}}", "from": "{{Start:yyyy-MM-dd'T'HH:mm:ss'Z'}}", "until": "{{Start.AddDays(7):yyyy-MM-dd'T'HH:mm:ss'Z'}}", "rule": {{rule}}, "prizes": {{prizes}}}""";
+        state.LoadCompetitions(JsonNode.Parse("[" + string.Join(",",
+            Def(1, """{"species": 18, "client_species": 62, "metric": "score"}""", """[{"place": 1, "em": 600, "trophy": "xmas_gold"}, {"place": 2, "em": 400}]"""),
+            Def(2, """{"species": 18, "client_species": 62, "coats": [90], "metric": "score", "order": "lowest"}"""),
+            Def(3, """{"species": 14, "coats": [87, 88, 89], "metric": "score"}"""),
+            Def(4, """{"species": 0, "metric": "score"}""")) + "]"));
+        var block = state.EventPanel(A)!["competitions"]!.AsArray();
+        Eq("""["reindeer", "clarice", "fox-hearth", null]""", new JsonArray([.. block.Select(c => c!["animal"]?.DeepClone())]));
+        Eq("""[{"place": 1, "em": 600, "gm": 0, "trophy": "trophy-xmas-gold"}, {"place": 2, "em": 400, "gm": 0, "trophy": null}]""", block[0]!["prizes"]);
+    }
+
+    [Fact]
+    public void TestThePanelCountsTheDaysOfTheEventsDailyTrophy()
+    {
+        state = New(facts: Facts.Load(Path.Combine(AppContext.BaseDirectory, "facts", "facts.json")), season: new("christmas", "CHRISTMAS", [5], Start, Start.AddSeconds(End - Start.ToUnixTimeSeconds())));
+        Eq("""{"days": 0, "goal": 10, "name": "Christmas 2026 Daily", "trophy": "trophy-christmas-2026-daily"}""", state.EventPanel(A)!["daily"]!);
+        state.Texts = new([], new() { ["fr"] = new() { ["t.Christmas 2026 Daily"] = "Noël 2026 Quotidien" } });
+        Assert.Equal("Noël 2026 Quotidien", (string?)state.EventPanel(A, "fr")!["daily"]!["name"]);  // the trophy's name in the player's language
+        Assert.Equal("Christmas 2026 Daily", (string?)state.EventPanel(A, "de")!["daily"]!["name"]);
+
+        using (var con = state.Store.Open(A)) con.Exec("INSERT INTO daily_missions (account_id, body) VALUES ($a, ?)", """{"events": {"christmas": 7, "other": 3}}""");
+
+        Assert.Equal(7, (long)state.EventPanel(A)!["daily"]!["days"]!);
+    }
+
+    // a competition that ended since the event started is listed apart in `ended_competitions` with its final top three (#2040); an older one is not
+    [Fact]
+    public void TestThePanelListsTheCompetitionsThatEndedDuringTheEventApart()
+    {
+        state = New(season: new("christmas", "CHRISTMAS", [5], Start, Start.AddSeconds(End - Start.ToUnixTimeSeconds())));
+        const string Rule = """{"species": 0, "metric": "score"}""";
+        string Def(int n, DateTimeOffset from, DateTimeOffset until) => $$"""{"id": {{1_000_000 + n}}, "name": "C{{n}}", "from": "{{from:yyyy-MM-dd'T'HH:mm:ss'Z'}}", "until": "{{until:yyyy-MM-dd'T'HH:mm:ss'Z'}}", "rule": {{Rule}}}""";
+        state.LoadCompetitions(JsonNode.Parse("[" + string.Join(",", Def(1, Start.AddDays(-9), Start.AddDays(-2)), Def(2, Start.AddMinutes(-5), Start.AddMinutes(10)), Def(3, Start.AddDays(1), Start.AddDays(2))) + "]"));
+
+        var panel = state.EventPanel(A)!;
+        var (block, ended) = (panel["competitions"]!.AsArray(), panel["ended_competitions"]!.AsArray());
+
+        Eq("""["C3"]""", new JsonArray([.. block.Select(c => c!["name"]!.DeepClone())]));  // an older launcher reads any state but running as upcoming: never an ended row here
+        Eq("""["upcoming"]""", new JsonArray([.. block.Select(c => c!["state"]!.DeepClone())]));
+        Eq("""["C2"]""", new JsonArray([.. ended.Select(c => c!["name"]!.DeepClone())]));
+        Eq("""["ended"]""", new JsonArray([.. ended.Select(c => c!["state"]!.DeepClone())]));
+        Assert.NotNull(ended[0]!["top"]);
     }
 
     [Fact]
@@ -280,6 +346,10 @@ public class EventCampaignTests : StateTestBase
     [InlineData("""[{"species": 1}]""")]
     [InlineData("""[{"key": "x", "species": 1, "rarity": {"one_in": 5, "of": "unicorn"}}]""")]
     [InlineData("""[{"key": "x", "species": 1}, {"key": "x", "species": 2}]""")]
+    [InlineData("""[{"key": "x", "species": 1, "coats": []}]""")]
+    [InlineData("""[{"key": "x", "species": 1, "coats": [{"key": "a", "percent": 0}]}]""")]
+    [InlineData("""[{"key": "x", "species": 1, "coats": [{"key": "a", "percent": 60}, {"key": "a", "percent": 30}]}]""")]
+    [InlineData("""[{"key": "x", "species": 1, "coats": [{"key": "a", "percent": 60}, {"key": "b", "percent": 50}]}]""")]
     public void TestAnAnimalsListThatBreaksItsShapeIsRefused(string animals) =>
         Assert.Throws<InvalidDataException>(() => Facts.Parse("""{"format": 1, "events": {"season": {"title": "Season", "missions": [], "items": [], "community": [], "animals": """ + animals + "}}}"));
 

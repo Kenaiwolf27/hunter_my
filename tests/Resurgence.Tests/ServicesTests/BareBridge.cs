@@ -6,6 +6,10 @@ namespace Resurgence.Tests.ServicesTests;
 public sealed class BareBridge : ILauncherBridge
 {
     public List<string> Started { get; } = [];
+    public TimeSpan? Clock { get; set; }
+    public TimeSpan? ClockOff() => Clock;
+    public InstallCheck? LowDisk { get; set; }
+    public InstallCheck? LowSystemDisk() => LowDisk;
     public Result OpenFolder(string kind) => Result.Success;
     public Result ShowFile(string path) => Result.Success;
     public GameInstallInfo GameInstall => new(null, null, []);
@@ -15,7 +19,7 @@ public sealed class BareBridge : ILauncherBridge
     public void OpenExternal(string url) { }
     public Result StartGame(GameLaunch launch) { Started.Add(launch.Url); return Result.Success; }
     public Task<Result> CloseGameAsync() => Task.FromResult(Result.Success);
-    public Task<GameExit?> WhenGameExitsAsync() => Task.FromResult<GameExit?>(null);
+    public Task<GameExit?> WhenGameExitsAsync() => new TaskCompletionSource<GameExit?>().Task;  // the game runs on: the launcher's end-of-hunt call (#1970) waits
     public Result RunGameRuntimes() => Result.Success;
     public void ToggleDevTools() { }
     public void RestartLauncher() { }

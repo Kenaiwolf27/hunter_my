@@ -110,12 +110,11 @@
   <data name="Events.Until" xml:space="preserve"><value>{0} asti</value></data>
   <data name="Events.halloween.Rule" xml:space="preserve"><value>Metsästä Halloween Feral Hogs -sikoja millä tahansa metsästysalueella, yksin tai kavereiden kanssa. Jokainen sika lasketaan koko yhteisölle. Saavuta {0} sikaa päästäksesi yhteisön palkintojen piiriin; ne jaetaan tapahtuman päättyessä.</value></data>
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Yhteisön tavoite</value></data>
-  <data name="Events.halloween.CommunityLine" xml:space="preserve"><value>Yhteisö: {0} sikaa - {1} seuraavaan tasoon</value></data>
+  <data name="Events.halloween.CommunityLine" xml:space="preserve"><value>Yhteisö: {0} sikaa · {1} seuraavaan tasoon</value></data>
   <data name="Events.AllReached" xml:space="preserve"><value>Kaikki palkinnot saavutettu! Ne jaetaan tapahtuman päättyessä.</value></data>
-  <data name="Events.halloween.TierTip" xml:space="preserve"><value>Tason {0} palkinto: {1} sikaa, +{2} em$, lyhty</value></data>
+  <data name="Events.halloween.TierTip" xml:space="preserve"><value>Tason {0} palkinto: {1} sikaa, {2} em$, lyhty</value></data>
   <data name="Events.TierReached" xml:space="preserve"><value>saavutettu</value></data>
-  <data name="Events.halloween.Bring" xml:space="preserve"><value>Kaada niin monta sikaa kuin pystyt!</value></data>
-  <data name="Events.halloween.OwnScore" xml:space="preserve"><value>Tuloksesi: {0} sikaa - {1} kelpoisuuteen</value></data>
+  <data name="Events.halloween.OwnScore" xml:space="preserve"><value>Tuloksesi: {0} sikaa · {1} kelpoisuuteen</value></data>
   <data name="Events.Qualified" xml:space="preserve"><value>Pääsit yhteisön palkintojen piiriin!</value></data>
   <data name="Events.Board" xml:space="preserve"><value>Tulostaulukko</value></data>
   <data name="Events.YourRank" xml:space="preserve"><value>Sijoituksesi: {0}</value></data>
@@ -127,19 +126,17 @@
   <data name="Events.Missions" xml:space="preserve"><value>Tehtävät</value></data>
   <data name="Events.halloween.Count" xml:space="preserve"><value>{0} sikaa</value></data>
   <data name="Events.Rule" xml:space="preserve"><value>Metsästä tapahtuman eläimiä millä tahansa sen metsästysalueella, yksin tai kavereiden kanssa. Jokainen saalis lasketaan koko yhteisölle. Saavuta {0} saalista päästäksesi yhteisön palkintojen piiriin; ne jaetaan tapahtuman päättyessä.</value></data>
-  <data name="Events.CommunityLine" xml:space="preserve"><value>Yhteisö: {0} saalista - {1} seuraavaan tasoon</value></data>
-  <data name="Events.Bring" xml:space="preserve"><value>Kaada niin monta tapahtuman eläintä kuin pystyt!</value></data>
-  <data name="Events.OwnScore" xml:space="preserve"><value>Tuloksesi: {0} saalista - {1} kelpoisuuteen</value></data>
-  <data name="Events.TierTip" xml:space="preserve"><value>Tason {0} palkinto: {1} saalista, +{2} em$, pokaali</value></data>
+  <data name="Events.CommunityLine" xml:space="preserve"><value>Yhteisö: {0} saalista · {1} seuraavaan tasoon</value></data>
+  <data name="Events.OwnScore" xml:space="preserve"><value>Tuloksesi: {0} saalista · {1} kelpoisuuteen</value></data>
+  <data name="Events.TierTip" xml:space="preserve"><value>Tason {0} palkinto: {1} saalista, {2} em$, pokaali</value></data>
   <data name="Events.TierReplaced" xml:space="preserve"><value>palkintoa ei anneta: korkeampi taso on saavutettu</value></data>
   <data name="Events.Count" xml:space="preserve"><value>{0} saalista</value></data>
-  <data name="Events.Ammo" xml:space="preserve"><value>Jokainen saalis arvioidaan lajin oman sallitun ammuksen mukaan.</value></data>
   <data name="Events.PresentsTitle" xml:space="preserve"><value>Löydä lahjat!</value></data>
   <data name="Events.PresentsRule" xml:space="preserve"><value>Jokaisella kartalla on lahjoja. Poimi yksi, ja se maksaa heti värin mukaan.</value></data>
-  <data name="Events.PresentsLine" xml:space="preserve"><value>Yhteisö: {0} lahjaa löydetty - {1} seuraavaan lahjaan</value></data>
+  <data name="Events.PresentsLine" xml:space="preserve"><value>Yhteisö: {0} lahjaa löydetty · {1} seuraavaan lahjaan</value></data>
   <data name="Events.PresentsAll" xml:space="preserve"><value>Kaikki lahjat on avattu!</value></data>
-  <data name="Events.PresentsOwn" xml:space="preserve"><value>Lahjasi: {0} / {1} - vielä {2}, jotta saat osuuden lahjoista</value></data>
-  <data name="Events.PresentsQualified" xml:space="preserve"><value>Lahjasi: {0} - saat jokaisen lahjan, jonka yhteisö avaa!</value></data>
+  <data name="Events.PresentsOwn" xml:space="preserve"><value>Lahjasi: {0} / {1} · vielä {2}, jotta saat osuuden lahjoista</value></data>
+  <data name="Events.PresentsQualified" xml:space="preserve"><value>Lahjasi: {0} · saat jokaisen lahjan, jonka yhteisö avaa!</value></data>
   <data name="Events.PresentsDelivery" xml:space="preserve"><value>Avatut lahjat lisätään varastoosi metsästäessäsi; peli näyttää viestin, kun lahja saapuu.</value></data>
   <data name="Events.GiftLocked" xml:space="preserve"><value>Lukittu</value></data>
   <data name="Events.GiftNext" xml:space="preserve"><value>Seuraava</value></data>
@@ -152,19 +149,19 @@
   <data name="Events.AnimalsTitle" xml:space="preserve"><value>Joulun eläimet</value></data>
   <data name="Events.Animal.reindeer" xml:space="preserve"><value>Joulupeura</value></data>
   <data name="Events.Animal.clarice" xml:space="preserve"><value>Clarice</value></data>
-  <data name="Events.Animal.fox-hearth" xml:space="preserve"><value>Joulukettu: Hearth</value></data>
-  <data name="Events.Animal.fox-evergreen" xml:space="preserve"><value>Joulukettu: Evergreen</value></data>
-  <data name="Events.Animal.fox-solstice" xml:space="preserve"><value>Joulukettu: Solstice</value></data>
-  <data name="Events.Animal.yule-cat" xml:space="preserve"><value>Yule Cat</value></data>
+  <data name="Events.Animal.fox-hearth" xml:space="preserve"><value>Joulukettu: Takka</value></data>
+  <data name="Events.Animal.fox-evergreen" xml:space="preserve"><value>Joulukettu: Ikivihreä</value></data>
+  <data name="Events.Animal.fox-solstice" xml:space="preserve"><value>Joulukettu: Päivänseisaus</value></data>
+  <data name="Events.Animal.yule-cat" xml:space="preserve"><value>Joulukissa</value></data>
   <data name="Events.Animal.moose" xml:space="preserve"><value>Jouluhirvi</value></data>
-  <data name="Events.Animal.moose-rime" xml:space="preserve"><value>Jouluhirvi: Rime</value></data>
+  <data name="Events.Animal.moose-rime" xml:space="preserve"><value>Jouluhirvi: Kuura</value></data>
   <data name="Events.Animal.roe" xml:space="preserve"><value>Joulukauris</value></data>
-  <data name="Events.Animal.roe-snowy-spruce" xml:space="preserve"><value>Joulukauris: Snowy Spruce</value></data>
-  <data name="Events.Rarity.female_reindeer" xml:space="preserve"><value>Noin 1 / {0} naarasporoista</value></data>
-  <data name="Events.Rarity.red_fox" xml:space="preserve"><value>Noin 1 / {0} punakettuista</value></data>
-  <data name="Events.Rarity.lynx" xml:space="preserve"><value>Noin 1 / {0} ilveksistä</value></data>
-  <data name="Events.Rarity.moose" xml:space="preserve"><value>Noin 1 / {0} hirvistä</value></data>
-  <data name="Events.Rarity.roe_buck" xml:space="preserve"><value>Noin 1 / {0} kauriinpukeista</value></data>
+  <data name="Events.Animal.roe-snowy-spruce" xml:space="preserve"><value>Joulukauris: Lumikuusi</value></data>
+  <data name="Events.Rarity.female_reindeer" xml:space="preserve"><value>Noin {0} % naarasporoista</value></data>
+  <data name="Events.Rarity.red_fox" xml:space="preserve"><value>Noin {0} % punakettuista</value></data>
+  <data name="Events.Rarity.lynx" xml:space="preserve"><value>Noin {0} % ilveksistä</value></data>
+  <data name="Events.Rarity.moose" xml:space="preserve"><value>Noin {0} % hirvistä</value></data>
+  <data name="Events.Rarity.roe_buck" xml:space="preserve"><value>Noin {0} % kauriinpukeista</value></data>
   <data name="Events.When" xml:space="preserve"><value>Metsästys voi alkaa kello {0}–{1} välillä.</value></data>
   <data name="Events.WhenAt" xml:space="preserve"><value>Metsästykset alkavat kello {0}.</value></data>
   <data name="Events.christmas.Dailies" xml:space="preserve"><value>Joka päivä uusi päivittäinen tehtävä. Joulun aikana jokainen päivittäinen tehtävä on jouluinen: Hemmeldal, Whiterime Ridge, Hirschfelden, Val-des-Bois, Bushrangers Run. Suorita päivittäinen tehtävä 10 päivänä tapahtuman aikana ja ansaitse pokaali ”Christmas 2026 Daily”.</value></data>
@@ -175,13 +172,11 @@
   <data name="Events.Colour.Purple" xml:space="preserve"><value>Violetti</value></data>
   <data name="Events.Colour.Golden" xml:space="preserve"><value>Kulta</value></data>
   <data name="Events.christmas.Rule" xml:space="preserve"><value>Metsästä Christmas Reindeer -poroja Hemmeldalissa, yksin tai kavereiden kanssa. Jokainen poro lasketaan koko yhteisölle. Saavuta {0} poroa päästäksesi yhteisön palkintojen piiriin; ne jaetaan tapahtuman päättyessä.</value></data>
-  <data name="Events.christmas.CommunityLine" xml:space="preserve"><value>Yhteisö: {0} poroa - {1} seuraavaan tasoon</value></data>
-  <data name="Events.christmas.Bring" xml:space="preserve"><value>Kaada niin monta jouluporoa kuin pystyt!</value></data>
-  <data name="Events.christmas.OwnScore" xml:space="preserve"><value>Tuloksesi: {0} poroa - {1} kelpoisuuteen</value></data>
-  <data name="Events.christmas.TierTip" xml:space="preserve"><value>Tason {0} palkinto: {1} poroa, +{2} em$, pokaali</value></data>
+  <data name="Events.christmas.CommunityLine" xml:space="preserve"><value>Yhteisö: {0} poroa · {1} seuraavaan tasoon</value></data>
+  <data name="Events.christmas.OwnScore" xml:space="preserve"><value>Tuloksesi: {0} poroa · {1} kelpoisuuteen</value></data>
+  <data name="Events.christmas.TierTip" xml:space="preserve"><value>Tason {0} palkinto: {1} poroa, {2} em$, pokaali</value></data>
   <data name="Events.christmas.Count" xml:space="preserve"><value>{0} poroa</value></data>
   <data name="Events.Items" xml:space="preserve"><value>Tapahtuman kauppatuotteet</value></data>
-  <data name="Events.halloween.Ammo" xml:space="preserve"><value>Tapahtuman alueilla eläimet ovat riivattuja: ne hyökkäävät kimppuusi, ja tavallinen ammus vain raapaisee niitä. Käytä tapahtuman hopea-ammuksia. Siellä yksikin osuma muulla ammuksella tekee saaliista epäeettisen (hylätty), vaikka hopea lopettaisi sen, ja tämä koskee kaikkia riivattuja eläimiä, myös pienriistaa. Tapahtuman turkin kantavat kojootti ja mustahäntäpeura lasketaan myös riivatuiksi: ne eivät ole sitkeämpiä, mutta niihin sallitaan vain hopea.</value></data>
   <data name="Events.AmmoOff" xml:space="preserve"><value>Poista ”Pelaa kausitapahtumia” käytöstä, niin metsästät tavallisia eläimiä seuraavasta metsästyksestäsi alkaen. Moninpelissä isännän asetus on voimassa.</value></data>
   <data name="Event.Line" xml:space="preserve"><value>Tapahtuma käynnissä: {0}. Alueet: {1}.</value></data>
   <data name="Event.AllReserves" xml:space="preserve"><value>kaikki</value></data>
@@ -399,7 +394,6 @@
   <data name="GameSettings.Borderless" xml:space="preserve"><value>Reunaton</value></data>
   <data name="GameSettings.Exclusive" xml:space="preserve"><value>Kokonäyttö (yksinomainen)</value></data>
   <data name="GameSettings.Windowed" xml:space="preserve"><value>Ikkunoitu</value></data>
-  <data name="GameSettings.BorderlessHelp" xml:space="preserve"><value>Täyttää koko näytön sen omalla resoluutiolla. Alt+Tab vaihtaa heti.</value></data>
   <data name="GameSettings.Vsync" xml:space="preserve"><value>Pystysynkronointi</value></data>
   <data name="GameSettings.Resolution" xml:space="preserve"><value>Näytön resoluutio</value></data>
   <data name="GameSettings.ResolutionFormat" xml:space="preserve"><value>{0} x {1} ({2} Hz)</value></data>
@@ -413,7 +407,6 @@
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Anisotrooppinen suodatus</value></data>
   <data name="GameSettings.ContextHelp" xml:space="preserve"><value>Tilannekohtaiset ohjeet</value></data>
   <data name="GameSettings.AudioMemory" xml:space="preserve"><value>Laajennettu äänimuisti</value></data>
-  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Käyttää noin 30 Mt enemmän muistia ääniin. Tulee voimaan seuraavalla käynnistyksellä.</value></data>
   <data name="GameSettings.Low" xml:space="preserve"><value>Matala</value></data>
   <data name="GameSettings.Medium" xml:space="preserve"><value>Keskitaso</value></data>
   <data name="GameSettings.High" xml:space="preserve"><value>Korkea</value></data>
@@ -698,6 +691,7 @@
   <data name="Mis.Description" xml:space="preserve"><value>Kuvaus</value></data>
   <data name="Mis.Objectives" xml:space="preserve"><value>Tavoitteet</value></data>
   <data name="Mis.WeaponsCount" xml:space="preserve"><value>Aseet, jotka kelpaavat:</value></data>
+  <data name="Mis.Placed" xml:space="preserve"><value>Tämän tehtävän eläin on alueella {0}. Se ilmestyy, kun metsästys alkaa siellä tehtävän ollessa aktiivinen.</value></data>
   <data name="Mis.LockedBy" xml:space="preserve"><value>Sinun on suoritettava seuraavat tehtävät avataksesi tehtävän {0}:</value></data>
   <data name="Mis.Reserves" xml:space="preserve"><value>Alueet</value></data>
   <data name="Mis.Rewards" xml:space="preserve"><value>Palkinnot</value></data>
@@ -708,12 +702,12 @@
   <data name="Mis.ResumeOwned" xml:space="preserve"><value>Sinulla on: {0}</value></data>
   <data name="Mis.ResumeNothing" xml:space="preserve"><value>Ei jatkettavaa</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>AKTIVOI</value></data>
-  <data name="Mis.Broken" xml:space="preserve"><value>Putkesi on katkennut. Aloita uusi painamalla AKTIVOI tai jatka edellistä putkeasi OSTAMALLA tai KÄYTTÄMÄLLÄ ”Jatka putkea” -palvelua.</value></data>
+  <data name="Mis.Broken" xml:space="preserve"><value>Putkesi on katkennut. Aloita uusi painamalla AKTIVOI tai jatka edellistä putkeasi valitsemalla OSTA tai KÄYTÄ (”Jatka putkea”).</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* Päivittäistehtävät pysyvät passiivisina, kunnes päätät aktivoida tai jatkaa putkea.</value></data>
   <data name="Mis.ActivationDone" xml:space="preserve"><value>Aktivointi valmis!</value></data>
   <data name="Mis.Enjoy" xml:space="preserve"><value>Nauti palvelustasi!</value></data>
   <data name="Mis.ActivateAll" xml:space="preserve"><value>Aktivoi kaikki</value></data>
-  <data name="Mis.Buy" xml:space="preserve"><value>Osta</value></data>
+  <data name="Mis.Buy" xml:space="preserve"><value>OSTA</value></data>
   <data name="Mis.Use" xml:space="preserve"><value>KÄYTÄ</value></data>
   <data name="Mis.ConfirmActivation" xml:space="preserve"><value>Vahvista aktivointi</value></data>
   <data name="Mis.Auto" xml:space="preserve"><value>Aktivoi uudet saatavilla olevat tehtävät automaattisesti</value></data>
@@ -960,7 +954,7 @@
   <data name="Bank.Q2" xml:space="preserve"><value>Miten ostan em$ lahjaksi kaverille?</value></data>
   <data name="Bank.A2" xml:space="preserve"><value>Valitse tämän ikkunan ”Osta em$” -välilehdellä ”Osta lahjaksi” -ruutu ja napsauta sitten sen em$-määrän ”OSTA”-painiketta, jonka haluat ostaa. Siirryt Steamin verkkosivuston ostoyhteenvetoon. Napsauta ”Valtuuta”-painiketta. Siirryt vahvistussivulle (kiitos ostoksestasi). Napsauta em$-saldoasi näytön yläreunassa (kohdassa ”em$ XXXX”) ja avaa {0}Ostohistoria{1}. Ostohistorian uusimman merkinnän pitäisi olla ”Ostettu lahjaksi. Lahjakoodi:”, jonka perässä on lahjakoodi. Kopioi koodi ja lähetä se kaverille, jolle haluat antaa lahjan. Kaverin täytyy sitten lunastaa koodi, jotta em$-lahja lisätään hänen saldoonsa.</value></data>
   <data name="Bank.Q3" xml:space="preserve"><value>Miten lunastan lahjakoodin?</value></data>
-  <data name="Bank.A3" xml:space="preserve"><value>Napsauta tämän ikkunan oikeassa yläkulmassa olevaa ”Lunasta alennuskoodi” -painiketta, liitä lahjakoodisi siihen ja napsauta ”OK”-painiketta. Näkyviin tulee vahvistusviesti; napsauta ”Napsauta tästä lunastaaksesi tämän lahjan” -painiketta. Näkyviin tulee viesti, joka vahvistaa lahjan lisäämisen tilillesi. Napsauta OK ja nauti lahjastasi!</value></data>
+  <data name="Bank.A3" xml:space="preserve"><value>Napsauta tämän ikkunan oikeassa yläkulmassa olevaa ”Lunasta alennuskoodi” -painiketta, liitä lahjakoodisi siihen ja napsauta ”OK”-painiketta. Näkyviin tulee vahvistusviesti; napsauta ”Lunasta tämä lahja napsauttamalla tästä” -painiketta. Näkyviin tulee viesti, joka vahvistaa lahjan lisäämisen tilillesi. Napsauta OK ja nauti lahjastasi!</value></data>
   <data name="Bank.Q4" xml:space="preserve"><value>Alennushinta jäi minulta väliin. Voinko silti saada alennuksen?</value></data>
   <data name="Bank.A4" xml:space="preserve"><value>Kun alennus on päättynyt, emme voi enää tarjota alennettua hintaa.</value></data>
   <data name="Bank.Q5" xml:space="preserve"><value>Palautuskäytäntö</value></data>
@@ -1140,9 +1134,11 @@
   <data name="Stat.Max" xml:space="preserve"><value>Maks.</value></data>
   <data name="Stat.Distance" xml:space="preserve"><value>Kuljettu matka</value></data>
   <data name="Stat.Duration" xml:space="preserve"><value>Retken kesto</value></data>
+  <data name="Stat.HarvestGm" xml:space="preserve"><value>Saaliista ansaitut gm$</value></data>
   <data name="Stat.NoShots" xml:space="preserve"><value>Ei laukauksia</value></data>
   <data name="Stat.NoShotsExp" xml:space="preserve"><value>Tällä retkellä ei ammuttu laukauksia.</value></data>
   <data name="Stat.NoAnimalsExp" xml:space="preserve"><value>Tällä retkellä ei ollut eläinkohtaamisia.</value></data>
+  <data name="Stat.Carcass" xml:space="preserve"><value>Susien jättämä raato: ei lasketa saaliiksi.</value></data>
   <data name="Stat.NoKillsExp" xml:space="preserve"><value>Tällä retkellä ei ollut varmistettuja kaatoja.</value></data>
   <data name="Stat.NoExpeditions" xml:space="preserve"><value>Tämä metsästäjä ei ole vielä tehnyt yhtään retkeä.</value></data>
   <data name="Stat.Start" xml:space="preserve"><value>Aloitus</value></data>
@@ -1468,7 +1464,7 @@
   <data name="Help.Support.Intro" xml:space="preserve"><value>Yhteisön palvelinta ylläpitävät vapaaehtoiset. Virallista tukea tai tikettijärjestelmää ei ole: pelaajat ja palvelimen ylläpitäjät vastaavat, kun ehtivät.</value></data>
   <data name="Help.Support.Where.Title" xml:space="preserve"><value>Mistä saat apua</value></data>
   <data name="Help.Support.Discord" xml:space="preserve"><value>{0}: kysy kanavalla #🆘-help tai ilmoita virheestä viestillä #bug-reports-foorumilla.</value></data>
-  <data name="Help.Support.Report" xml:space="preserve"><value>Avaa käynnistimessä {0} ja sitten {1}. Se tekee zip-paketin pelin lokeista ja asetuksista sekä muutamasta tiedosta tietokoneestasi. Salasanat ja tunnisteet poistetaan lokeista; kaatumisvedos, jos Windows teki sellaisen, lisätään sellaisenaan. Näet ensin luettelon ja tallennat sitten zipin Lataukset-kansioon tai lähetät sen yhteisön palvelimelle, joka antaa sinulle viitenumeron mainittavaksi.</value></data>
+  <data name="Help.Support.Report" xml:space="preserve"><value>Avaa käynnistimessä {0} ja sitten {1}. Se tekee zip-paketin pelin lokeista ja asetuksista sekä muutamasta tiedosta tietokoneestasi. Salasanat ja tunnisteet poistetaan lokeista; kaatumisvedos, jos Windows teki sellaisen, lisätään sellaisenaan. Zip lähetetään heti yhteisön palvelimelle, joka antaa sinulle viitenumeron mainittavaksi; voit tallentaa kopion myös Lataukset-kansioon.</value></data>
   <data name="Help.Support.Github" xml:space="preserve"><value>{0}: voit ilmoittaa virheen tai idean myös projektin issue-seurannassa. Se ei ole tukipiste.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Kysyttävää varmuuskopiosta tai tilistä? Kysy Discordissa</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
@@ -1570,8 +1566,8 @@
   <data name="Settings.Restore" xml:space="preserve"><value>Palauta varmuuskopiosi</value></data>
   <data name="Footer.YourData" xml:space="preserve"><value>Tietosi</value></data>
   <data name="Restore.Title" xml:space="preserve"><value>Palauta varmuuskopiosi</value></data>
-  <data name="Restore.Intro" xml:space="preserve"><value>Lähetä varmuuskopiotyökalun tekemä zip. Operaattori tarkistaa sen käsin ja, jos kaikki on kunnossa, palauttaa varusteesi, lompakkosi, taitosi, tilastosi, saavutuksesi ja palkintosi tälle palvelimelle.</value></data>
-  <data name="Restore.Hint" xml:space="preserve"><value>Varmuuskopion lähettäminen korvaa profiilisi tällä palvelimella: esineet, lompakon, taidot, tilastot, saavutukset, palkinnot ja majat. Täällä pelaamasi metsästykset säilyvät, samoin täällä kaupasta ostamasi esineet.</value></data>
+  <data name="Restore.Intro" xml:space="preserve"><value>Lähetä varmuuskopiotyökalun tekemä zip. Operaattori tarkistaa sen käsin ja, jos kaikki on kunnossa, palauttaa varusteesi, lompakkosi, taitosi, tilastosi, saavutuksesi, palkintosi, tallennetut varustesarjasi ja tehtäväsi tälle palvelimelle.</value></data>
+  <data name="Restore.Hint" xml:space="preserve"><value>Varmuuskopion lähettäminen korvaa profiilisi tällä palvelimella: esineet, lompakon, taidot, tilastot, saavutukset, palkinnot, majat, tallennetut varustesarjat ja tehtävät. Täällä pelaamasi metsästykset säilyvät, samoin täällä kaupasta ostamasi esineet.</value></data>
   <data name="Restore.Rule1" xml:space="preserve"><value>Käytä varmuuskopiota, joka on tehty tilassa ”My account”. Operaattori näkee, onko se tehty Steam-tilille, jolla kirjauduit sisään; se on vihje, ei todiste.</value></data>
   <data name="Restore.Rule2" xml:space="preserve"><value>Varmuuskopion voi palauttaa vain kerran. Jos et ole vielä pelannut tällä palvelimella, tilisi saa silloin varmuuskopion käyttäjätunnuksen ja nimen.</value></data>
   <data name="Restore.Rule3" xml:space="preserve"><value>Jokainen zip säilytetään, jotta operaattori voi tarkistaa sen käsin. Mitään ei palauteta automaattisesti, joten se voi viedä hetken.</value></data>
@@ -1676,7 +1672,7 @@
   <data name="Claim.Yes" xml:space="preserve"><value>kyllä</value></data>
   <data name="Claim.No" xml:space="preserve"><value>ei</value></data>
   <data name="Claim.UseName" xml:space="preserve"><value>Käytä vanhaa nimeäni</value></data>
-  <data name="Claim.Warning" xml:space="preserve"><value>Tämä korvaa esineesi, taitosi, saavutuksesi, trofeesi ja majasi tällä palvelimella vanhalla profiililla. Täällä kaupasta ostamasi esineet säilyvät. Jos olet jo palauttanut oman varmuuskopiosi, mitään siitä ei korvata: lunastus vain lisää sen, mikä varmuuskopiosta puuttuu. Täällä tekemäsi metsästykset, kaadot ja kuvat säilyvät. Voit lunastaa vain yhden profiilin.</value></data>
+  <data name="Claim.Warning" xml:space="preserve"><value>Tämä korvaa esineesi, taitosi, saavutuksesi, trofeesi, majasi ja tallennetut varustesarjasi tällä palvelimella vanhalla profiililla. Täällä tekemäsi tehtävät säilyvät. Vanhassa profiilissa ei ole tallennettuja varustesarjoja eikä tehtäviä: vanhat palautuvat vain omasta varmuuskopio-zipistäsi. Täällä kaupasta ostamasi esineet sekä täällä voittamasi esineet ja trofeet säilyvät. Jos olet jo palauttanut oman varmuuskopiosi, mitään siitä ei korvata: lunastus vain lisää sen, mikä varmuuskopiosta puuttuu. Täällä tekemäsi metsästykset, kaadot ja kuvat säilyvät. Voit lunastaa vain yhden profiilin.</value></data>
   <data name="Claim.Button" xml:space="preserve"><value>Lunasta tämä profiili</value></data>
   <data name="Claim.State.waiting" xml:space="preserve"><value>Pyyntösi ({0}, tehty {1}) odottaa operaattoria.</value></data>
   <data name="Claim.State.restored" xml:space="preserve"><value>Vanha profiilisi {0} palautettiin ({1}).</value></data>
@@ -1716,6 +1712,7 @@
   <data name="Signin.Steam" xml:space="preserve"><value>Kirjaudu Steamilla</value></data>
   <data name="Signin.LinkExpired" xml:space="preserve"><value>Kirjautumista ei vahvistettu ajoissa. Yritä uudelleen.</value></data>
   <data name="Signin.LinkFailed" xml:space="preserve"><value>Palvelimeen ei saatu yhteyttä. Yritä uudelleen.</value></data>
+  <data name="Session.Unreachable" xml:space="preserve"><value>Palvelimeen ei saada yhteyttä, yritetään uudelleen…</value></data>
   <data name="Alert.NotNow" xml:space="preserve"><value>Ei nyt</value></data>
   <data name="Check.Ok" xml:space="preserve"><value>Pelin tarkistus: OK</value></data>
   <data name="Check.Game.NotFound" xml:space="preserve"><value>Peliä ei löytynyt.</value></data>
@@ -1739,7 +1736,10 @@
   <data name="Check.FixDisplay" xml:space="preserve"><value>Käytä näyttöni tilaa</value></data>
   <data name="Check.Dlls.Extra" xml:space="preserve"><value>Pelin kansiossa on tiedostoja, jotka eivät kuulu peliin: {0}. Siellä olevat grafiikkatyökalut ja modit voivat estää pelin käynnistymisen. Siirrä ne pois kansiosta ja käynnistä uudelleen.</value></data>
   <data name="Check.Dlls.Changed" xml:space="preserve"><value>Pelin tiedostoja on muutettu: {0}. Tämä voi estää pelin käynnistymisen. Steamissä Ominaisuudet, Asennetut tiedostot, Tarkista pelitiedostojen eheys.</value></data>
+  <data name="Check.Dlls.Missing" xml:space="preserve"><value>Pelin tiedostoja puuttuu: {0}. Tämä voi estää pelin käynnistymisen. Steamissä Ominaisuudet, Asennetut tiedostot, Tarkista pelitiedostojen eheys.</value></data>
   <data name="Check.Running" xml:space="preserve"><value>Peli on jo käynnissä: sulje se ja käynnistä se sitten täältä.</value></data>
+  <data name="Check.Runtime.Missing" xml:space="preserve"><value>Peli tarvitsee osan, jota tässä tietokoneessa ei ole: {0} ({1} puuttuu).</value></data>
+  <data name="Check.Content.UserName" xml:space="preserve"><value>Tapahtuman sisältöä ei voitu ladata: Windows-käyttäjänimessäsi on kirjaimia, joita peli ei pysty lukemaan.</value></data>
   <data name="Check.OpenSteam" xml:space="preserve"><value>Avaa Steam</value></data>
   <data name="Check.SeeAll" xml:space="preserve"><value>Näytä kaikki</value></data>
   <data name="Check.Title" xml:space="preserve"><value>Pelin tarkistus</value></data>
@@ -1752,8 +1752,10 @@
   <data name="Check.Name.disk" xml:space="preserve"><value>Levytila</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Peli ei ole käynnissä</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>Pelikansion tiedostot</value></data>
+  <data name="Check.Name.runtime" xml:space="preserve"><value>Pelin osat</value></data>
   <data name="Check.Name.exe" xml:space="preserve"><value>Pelin ohjelmatiedosto</value></data>
   <data name="Check.Name.display" xml:space="preserve"><value>Näyttö</value></data>
+  <data name="Check.Name.content" xml:space="preserve"><value>Tapahtuman sisältö</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Varoitus</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Estää käynnistyksen</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Vanhempi asennus löytyi</value></data>
@@ -1812,7 +1814,6 @@
   <data name="Report.Holds" xml:space="preserve"><value>Raportti sisältää nämä tiedostot:</value></data>
   <data name="Report.Missing" xml:space="preserve"><value>Näitä ei voitu lukea, ja ne jätettiin pois:</value></data>
   <data name="Report.Save" xml:space="preserve"><value>Tallenna</value></data>
-  <data name="Report.Send" xml:space="preserve"><value>Lähetä</value></data>
   <data name="Report.Sending" xml:space="preserve"><value>Lähetetään…</value></data>
   <data name="Report.Saved" xml:space="preserve"><value>Tallennettu nimellä {0}</value></data>
   <data name="Report.Sent" xml:space="preserve"><value>Lähetetty.</value></data>
@@ -1831,7 +1832,7 @@
   <data name="Report.ErrSignIn" xml:space="preserve"><value>Et ole kirjautunut sisään. Kirjaudu uudelleen ja yritä uudestaan.</value></data>
   <data name="Report.ErrFormat" xml:space="preserve"><value>Yhteisöpalvelin ei hyväksynyt raporttia.</value></data>
   <data name="Report.ErrSize" xml:space="preserve"><value>Raportti on liian suuri lähetettäväksi. Tallenna se sen sijaan.</value></data>
-  <data name="Report.ErrLimit" xml:space="preserve"><value>Raportti on jo matkalla, tai olet lähettänyt kymmenen viimeisen 24 tunnin aikana. Yritä myöhemmin uudelleen.</value></data>
+  <data name="Report.ErrLimit" xml:space="preserve"><value>Raportti on jo matkalla, tai olet lähettänyt 10 viimeisen 24 tunnin aikana. Yritä myöhemmin uudelleen.</value></data>
   <data name="Report.ErrDisk" xml:space="preserve"><value>Yhteisöpalvelimella ei ole nyt tilaa raporteille. Tallenna raportti sen sijaan.</value></data>
   <data name="Report.ErrSave" xml:space="preserve"><value>Raporttia ei voitu tallentaa Latauksiin. Lähetä se sen sijaan.</value></data>
   <data name="Report.ErrNetwork" xml:space="preserve"><value>Yhteisöpalvelimeen ei saatu yhteyttä. Yritä uudelleen tai tallenna raportti sen sijaan.</value></data>
@@ -1855,14 +1856,30 @@
   <data name="Exit.Title" xml:space="preserve"><value>Peli sulkeutui heti</value></data>
   <data name="Exit.Steam" xml:space="preserve"><value>Peliä ei voitu käynnistää, ei Steamin kanssa eikä ilman sitä.</value></data>
   <data name="Exit.Blocked" xml:space="preserve"><value>Windows esti pelin.</value></data>
-  <data name="Exit.BlockedHow" xml:space="preserve"><value>Salli se Windows-suojauksessa (Smart App Control tai tietoturvaohjelmasi).</value></data>
-  <data name="Exit.Runtime" xml:space="preserve"><value>Pelin tarvitsema Windows-osa puuttuu.</value></data>
+  <data name="Exit.BlockedHow" xml:space="preserve"><value>Smart App Control tai jokin muu Windowsin sovellustenhallinnan sääntö ei sallinut pelin tiedoston suorittamista. Windows tarkistaa tällaiset tiedostot verkossa ja voi sallia saman tiedoston myöhemmin, joten yritä hetken kuluttua uudelleen. Windows-suojaus, Sovellusten ja selaimen hallinta, näyttää, onko Smart App Control käytössä. Siinä ei ole poikkeusta yksittäiselle ohjelmalle: esto poistuu vain kytkemällä se pois koko tietokoneelta, mikä heikentää tietokoneen suojausta.</value></data>
+  <data name="Exit.BlockedChanged" xml:space="preserve"><value>Tarkista ensin pelin tiedostot Steamissä: näitä on muutettu, ja Windows saattaa estää jonkin niistä: {0}</value></data>
+  <data name="Exit.Denied" xml:space="preserve"><value>Windows tai tietoturvaohjelma esti itse pelin (käyttö estetty).</value></data>
+  <data name="Exit.DeniedSteps" xml:space="preserve"><value>1. Käynnistä peli kerran järjestelmänvalvojana: jos se silloin käynnistyy, kyse on käyttöoikeuksista.
+2. Windows-suojaus, Sovellusten ja selaimen hallinta, Smart App Control: katso, onko se käytössä.
+3. Tapahtumienvalvonta, Microsoft, Windows, CodeIntegrity, Operational: katso tämän käynnistyksen ajankohta.
+4. Muuten Process Monitor näyttää tiedoston (suodatin: pelin ohjelmatiedosto, tulos ACCESS DENIED).</value></data>
+  <data name="Exit.DeniedFile" xml:space="preserve"><value>Windows esti peliltä pääsyn tiedostoon, jonka se tarvitsee: {0}</value></data>
+  <data name="Exit.DeniedGame" xml:space="preserve"><value>Poista vain tämä tiedosto pelin kansiosta, älä koskaan samannimistä tiedostoa Windows-kansiosta. Tarkista sitten pelin tiedostot Steamissä: uusi kopio saa kansion tavalliset käyttöoikeudet.</value></data>
+  <data name="Exit.DeniedMod" xml:space="preserve"><value>Se ei ole pelin oma tiedosto, joten tarkistus Steamissä ei palauta sitä. Poista modi, johon se kuuluu, tai palauta tiedosto modista. Tarkoitetaan vain pelin kansiossa olevaa kopiota, ei koskaan samannimistä tiedostoa Windows-kansiossa.</value></data>
+  <data name="Exit.DeniedSystem" xml:space="preserve"><value>Älä poista sitä. Palauta sen käyttöoikeudet tai asenna pelin osat uudelleen.</value></data>
+  <data name="Exit.Runtime" xml:space="preserve"><value>Pelin tarvitsema osa puuttuu tai on vääränlainen.</value></data>
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Asenna pelin osat</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Peli sulkeutui itsestään ennen kuin metsästys alkoi.</value></data>
   <data name="Exit.DxvkOff" xml:space="preserve"><value>Peli sulkeutui käynnistyessään suorituskykyrenderöijällä, joten se poistettiin käytöstä tällä tietokoneella. Voit ottaa sen uudelleen käyttöön Pelin asetuksissa.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Lähetä ongelmaraportti, niin voimme tutkia asiaa.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Tietokoneesi kello on {0} edellä: aseta se päivittymään automaattisesti.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Tietokoneesi kello on {0} jäljessä: aseta se päivittymään automaattisesti.</value></data>
+  <data name="Clock.Behind" xml:space="preserve"><value>Tietokoneesi kello on {0} jäljessä. Noin 15 minuutin metsästyksen jälkeen mitään ei enää tallenneta.
+
+Korjaa näin: avaa Windowsin Asetukset &gt; Aika ja kieli &gt; Päivämäärä ja aika, ota käyttöön ”Määritä aika automaattisesti” ja ”Määritä aikavyöhyke automaattisesti” ja paina ”Synkronoi nyt”. Aloita sen jälkeen uudelleen.</value></data>
+  <data name="Clock.Ahead" xml:space="preserve"><value>Tietokoneesi kello on {0} edellä. Peli voi silloin sulkeutua heti käynnistyksen jälkeen tai jättää kaiken tallentamatta.
+
+Korjaa näin: avaa Windowsin Asetukset &gt; Aika ja kieli &gt; Päivämäärä ja aika, ota käyttöön ”Määritä aika automaattisesti” ja ”Määritä aikavyöhyke automaattisesti” ja paina ”Synkronoi nyt”. Aloita sen jälkeen uudelleen.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Pelitiedosto on korvattu (usein steam_api.dll tai modin DLL). Tarkista pelin tiedostot Steamissa.</value></data>
   <data name="Exit.Verify" xml:space="preserve"><value>Tarkista pelin tiedostot Steamissa</value></data>
   <data name="Exit.Crash" xml:space="preserve"><value>Peli pysähtyi.</value></data>
@@ -1877,6 +1894,7 @@
   <data name="Exit.NoWindow" xml:space="preserve"><value>Peli ei avannut ikkunaa, joten käynnistin sulki sen. Päivitä näytönohjaimen ajuri, sulje muut pelin kopiot ja käynnistä peli uudelleen. Jos se toistuu, lähetä ongelmaraportti.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Peli suljettiin metsästyksen alkaessa. Se voi kestää jopa 30 sekuntia, kun peli etsii reititintäsi, eikä sen ikkuna välttämättä vastaa. Käynnistä uudelleen ja odota.</value></data>
   <data name="Exit.DirectCut" xml:space="preserve"><value>Palvelin vastasi, mutta sen vastaus ei koskaan saapunut peliin. Verkkosi näyttää katkaisevan suuret lataukset palvelimemme isännältä (Cloudflare). VPN täystunnelitilassa (TUN) tai Cloudflare WARP korjaa asian; VPN-sovellus välityspalvelintilassa kattaa vain käynnistysohjelman, ei peliä.</value></data>
+  <data name="Exit.DirectTimeout" xml:space="preserve"><value>Pelin yhteys palvelimeen aikakatkaistiin. Verkkosi saattaa estää tai katkaista liikenteen palvelimemme isännälle (Cloudflare). VPN täystunnelitilassa (TUN) tai Cloudflare WARP voi korjata asian; VPN-sovellus välityspalvelintilassa kattaa vain käynnistysohjelman, ei peliä.</value></data>
   <data name="Exit.Mods" xml:space="preserve"><value>Peli kaatui kansiossaan olevien modien tiedostojen takia: {0}.</value></data>
   <data name="Exit.MoveMods" xml:space="preserve"><value>Siirrä ne</value></data>
   <data name="Exit.RestoreMods" xml:space="preserve"><value>Palauta ne</value></data>
@@ -1900,18 +1918,18 @@
   <data name="Mods.AskAgain" xml:space="preserve"><value>Kysy uudelleen</value></data>
   <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Peli näyttää sivuillaan ”Error!” tai sulkeutuu käynnistyessä</value></data>
   <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Modit ja grafiikkatyökalut asettavat tiedostoja pelin viereen (esimerkiksi d3d9.dll, winmm.dll tai .asi-liitännäisiä). Joillakin tietokoneilla ne estävät pelin käynnistymisen tai saavat varusteet, kartan ja Esc-valikon epäonnistumaan virheellä ”Error!” muutaman sekunnin kuluttua. Kun pelin kansiossa on tällaisia tiedostoja, pelin käynnistys nimeää ne ja tarjoaa kohdan ”{2}”: ne siirtyvät omaan varmuuskopiokansioonsa, mitään ei poisteta ja peli käynnistyy. ”{3}” käynnistää pelin niiden kanssa. Palauttaminen: {0}, ”{1}”.</value></data>
-  <data name="Launch.NoRuntimes" xml:space="preserve"><value>Pelin kansiossa ei ole asennettavia osia: tarkista pelin tiedostot Steamissä.</value></data>
+  <data name="Launch.NoRuntimes" xml:space="preserve"><value>Pelin kansiossa ei ole asennettavia osia: tarkista pelin tiedostot Steamissä tai asenna itse Microsoft Visual C++ 2010 Redistributable (x86) ja DirectX End-User Runtime (June 2010).</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Valmis</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Käynnistä peli Steamin kautta</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Pienennä käynnistin pelin ollessa käynnissä</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Suorituskykyrenderöijä (beta)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Noin 20 % korkeampi FPS ja vähemmän kaatumisia muistin loppumisen takia. Käyttää noin 1 Gt enemmän näytönohjaimen muistia. Poista käytöstä, jos kuva näyttää virheelliseltä tai näytönohjaimen muisti on vähissä.</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Piirtää pelin Vulkanilla. Testikoneellamme se antoi noin 20 % enemmän FPS:ää, ja pelin muisti loppuu harvemmin.
+Käyttää enemmän näyttömuistia kuin tavallinen renderöijä. Ota pois päältä, jos kuva näyttää väärältä tai peli alkaa nykiä.</value></data>
   <data name="GameSettings.DxvkNo" xml:space="preserve"><value>Tämä tietokone ei pysty ajamaan sitä, joten peli käynnistyy ilman sitä. Tarkistuksen tulos: {0}</value></data>
   <data name="GameSettings.DxvkOldDriver" xml:space="preserve"><value>Näytönohjaimen ajuri on liian vanha tälle renderöijälle (se vaatii Vulkan 1.4:n): päivitä se. Siihen asti peli käynnistyy ilman sitä. Tarkistuksen tulos: {0}</value></data>
   <data name="GameSettings.MsaaDxvk" xml:space="preserve"><value>Suorituskykyrenderöijä sallii enintään 4x: 8x:llä tähtääminen lehvistön yli heikentää kuvataajuutta.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Vaihda…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Pelin kieli</value></data>
-  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Pelin valikkojen ja sivujen kieli. Tulee voimaan seuraavalla käynnistyksellä.</value></data>
   <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Kieli seuraavalla käynnistyksellä: {0}. Jotkin pelin tekstit ovat vain englanniksi.</value></data>
   <data name="GameSettings.Units" xml:space="preserve"><value>Yksiköt</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metrinen (m, kg)</value></data>
@@ -1920,6 +1938,43 @@
   <data name="GameSettings.TimeZoneAuto" xml:space="preserve"><value>Automaattinen (selain)</value></data>
   <data name="GameSettings.DateFormat" xml:space="preserve"><value>Päivämäärän muoto</value></data>
   <data name="GameSettings.TimeFormat" xml:space="preserve"><value>Kellonajan muoto</value></data>
+  <data name="GameSettings.Quality" xml:space="preserve"><value>Grafiikan laatu</value></data>
+  <data name="GameSettings.Advanced" xml:space="preserve"><value>Lisäasetukset</value></data>
+  <data name="GameSettings.GroupDisplay" xml:space="preserve"><value>Näyttö ja grafiikka</value></data>
+  <data name="GameSettings.GroupLanguage" xml:space="preserve"><value>Kieli ja yksiköt</value></data>
+  <data name="GameSettings.GroupDetails" xml:space="preserve"><value>Grafiikan yksityiskohdat</value></data>
+  <data name="GameSettings.GroupStart" xml:space="preserve"><value>Pelin käynnistys</value></data>
+  <data name="GameSettings.GroupInGame" xml:space="preserve"><value>Pelissä</value></data>
+  <data name="GameSettings.GroupDates" xml:space="preserve"><value>Päivämäärät ja kellonajat</value></data>
+  <data name="GameSettings.GroupFiles" xml:space="preserve"><value>Tiedostot ja korjaus</value></data>
+  <data name="GameSettings.SaveFirst" xml:space="preserve"><value>Tallenna muutokset ensin tai peruuta ne.</value></data>
+  <data name="GameSettings.Custom" xml:space="preserve"><value>Mukautettu</value></data>
+  <data name="GameSettings.AboutHint" xml:space="preserve"><value>Osoita asetusta, niin näet, mitä se tekee.</value></data>
+  <data name="GameSettings.AboutDisplay" xml:space="preserve"><value>Reunaton: täyttää koko näytön sen omalla resoluutiolla. Alt+Tab vaihtaa heti.
+Kokonäyttö: näyttö on vain pelin käytössä. Pois vaihtaminen kestää pidempään.
+Ikkunoitu: peli on tavallisessa ikkunassa.</value></data>
+  <data name="GameSettings.AboutResolution" xml:space="preserve"><value>Kuinka monta pikseliä peli piirtää ja kuinka monta kertaa sekunnissa näyttö päivittyy. Pienempi resoluutio on nopeampi mutta vähemmän terävä.</value></data>
+  <data name="GameSettings.AboutQuality" xml:space="preserve"><value>Säätää yhdessä maiseman monimutkaisuuden, tekstuurien laadun ja varjojen laadun. Matalampi on nopeampi, korkeampi näyttää paremmalta.
+Mukautettu: kolme on säädetty erikseen lisäasetuksissa.</value></data>
+  <data name="GameSettings.AboutUnits" xml:space="preserve"><value>Etäisyydet ja painot pelissä, käynnistimessä ja sivustolla: metrit ja kilogrammat tai jaardit ja paunat.</value></data>
+  <data name="GameSettings.AboutTexture" xml:space="preserve"><value>Kuinka teräviltä maa, kasvit ja eläimet näyttävät läheltä. Tulee voimaan seuraavalla käynnistyksellä.</value></data>
+  <data name="GameSettings.AboutShadow" xml:space="preserve"><value>Kuinka teräviä varjot ovat. Jokainen porras kaksinkertaistaa niiden tarkkuuden ja kuormittaa näytönohjainta enemmän.</value></data>
+  <data name="GameSettings.AboutMsaa" xml:space="preserve"><value>Tasoittaa sahalaitaiset reunat. Suurempi arvo näyttää siistimmältä mutta laskee kuvataajuutta.</value></data>
+  <data name="GameSettings.AboutAniso" xml:space="preserve"><value>Pitää maan terävänä, kun näet sen loivassa kulmassa, kuten polun kaukana edessäsi.</value></data>
+  <data name="GameSettings.AboutVsync" xml:space="preserve"><value>Estää kuvaa repeytymästä, kun käännyt. Kuvataajuus ei silloin ylitä näytön virkistystaajuutta.</value></data>
+  <data name="GameSettings.AboutFolder" xml:space="preserve"><value>Kansio, josta käynnistin käynnistää pelin. Vaihda se, jos käynnistin löysi väärän tai sinulla on useita kopioita.</value></data>
+  <data name="GameSettings.AboutSteam" xml:space="preserve"><value>Päällä: peli käynnistyy Steamin kautta.
+Pois: käynnistin käynnistää sen suoraan.</value></data>
+  <data name="GameSettings.AboutMinimize" xml:space="preserve"><value>Käynnistin siirtyy tehtäväpalkkiin metsästyksen ajaksi ja palaa, kun peli sulkeutuu. Ota pois päältä, jos haluat pitää sen auki esimerkiksi toisella näytöllä.</value></data>
+  <data name="GameSettings.AboutHints" xml:space="preserve"><value>Näyttää pelissä vinkkejä siitä, mitä olet tekemässä. Hyödyllinen aloittelijalle.</value></data>
+  <data name="GameSettings.AboutAudio" xml:space="preserve"><value>Antaa pelille noin 30 Mt lisää muistia ääntä varten. Jätä pois päältä, jos pelin muisti loppuu. Tulee voimaan seuraavalla käynnistyksellä.</value></data>
+  <data name="GameSettings.AboutTimeZone" xml:space="preserve"><value>Käynnistimen ja sivuston kellonaikojen aikavyöhyke. Automaattinen käyttää tämän tietokoneen vyöhykettä.</value></data>
+  <data name="GameSettings.AboutDates" xml:space="preserve"><value>Miten päivämäärät kirjoitetaan käynnistimessä ja sivustolla.</value></data>
+  <data name="GameSettings.AboutTimes" xml:space="preserve"><value>Miten kellonajat kirjoitetaan käynnistimessä ja sivustolla.</value></data>
+  <data name="GameSettings.AboutSteamOption" xml:space="preserve"><value>Steamin Pelaa-painike avaa tämän käynnistimen.</value></data>
+  <data name="GameSettings.AboutLogfiles" xml:space="preserve"><value>Avaa kansion, johon peli kirjoittaa lokinsa. Hyödyllinen, kun ilmoitat ongelmasta.</value></data>
+  <data name="GameSettings.AboutLauncherCache" xml:space="preserve"><value>Poistaa sivut ja kuvat, joita käynnistin säilyttää tällä tietokoneella. Kokeile, jos käynnistin näyttää väärältä. Pysyt kirjautuneena.</value></data>
+  <data name="GameSettings.AboutGameCache" xml:space="preserve"><value>Poistaa sivut, joita peli säilyttää tällä tietokoneella. Kokeile, jos pelin valikot näyttävät vääriltä tai jäävät tyhjiksi. Sulje peli ensin.</value></data>
   <data name="Servers.WhyHostNetwork" xml:space="preserve"><value>Isännän verkko</value></data>
   <data name="Servers.WhyPunch" xml:space="preserve"><value>Ei vielä tavoitettavissa</value></data>
   <data name="Join.HostNetwork" xml:space="preserve"><value>Et voi liittyä tähän peliin: isännän yhteyttä ei tueta (peli ei voi yhdistää IPv6:n kautta). Pyydä isäntää päivittämään launcher ja aloittamaan peli uudelleen.</value></data>
@@ -1972,7 +2027,7 @@
   <data name="Help.Faq.Steam.Link" xml:space="preserve"><value>Avaa Steam-lisenssisi</value></data>
   <data name="Help.Faq.Install.Title" xml:space="preserve"><value>Windows näyttää ”Windows suojasi tietokoneesi”, kun asennan käynnistimen</value></data>
   <data name="Help.Faq.Old.Title" xml:space="preserve"><value>Olen pelannut aiemmin: miten saan vanhan profiilini takaisin?</value></data>
-  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Kirjaudu sisään Steam-tilillä, jolla pelaat. Valitse ensimmäisellä kirjautumisella ”{0}”; myöhemmin avaa {2}, sitten {1}, ja valitse ”{3}”. Kirjoita vanha metsästäjänimesi ja hae se. Vaatimus palauttaa esineet, taidot, saavutukset, pokaalit, mökit, varusteet, tehtävät ja tilastot, mutta ei lompakkoasi. Yksi vaatimus tiliä kohti.</value></data>
+  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Kirjaudu sisään Steam-tilillä, jolla pelaat. Valitse ensimmäisellä kirjautumisella ”{0}”; myöhemmin avaa {2}, sitten {1}, ja valitse ”{3}”. Kirjoita vanha metsästäjänimesi ja hae se. Vaatimus palauttaa esineet, taidot, saavutukset, pokaalit, mökit ja tilastot, mutta ei lompakkoasi. Vanhat tallennetut varustesarjat ja tehtävät palautuvat vain omasta varmuuskopio-zipistäsi; täällä tekemäsi tehtävät säilyvät. Yksi vaatimus tiliä kohti.</value></data>
   <data name="Help.Faq.Old.Low" xml:space="preserve"><value>Yli 500 HunterScoren pelaajat löytyvät todennäköisimmin. Alle 500 profiili ei todennäköisesti ole arkistossa, ja silloin aloitat uutena metsästäjänä. Jos sinulla on vielä varmuuskopiotyökalulla tehty varmuuskopion zip, lähetä se samassa paikassa: ylläpitäjä tarkistaa sen käsin.</value></data>
   <data name="Help.Faq.Net.Title" xml:space="preserve"><value>Kuvat pysyvät tyhjinä tai peli ei yhdistä</value></data>
   <data name="Help.Faq.Net.Text" xml:space="preserve"><value>Joillakin internetoperaattoreilla palvelimen suuremmat vastaukset eivät tule perille: käynnistin näyttää kuvien tilalla tyhjiä nimettyjä laatikoita, tai peli jää mustalle ruudulle. Käynnistä ensin käynnistin uudelleen. Jos se ei auta, VPN kuten Cloudflare WARP on auttanut pelaajia. Kerro sitten Discordissa, missä maassa olet ja mikä operaattori sinulla on, niin voimme tutkia asiaa.</value></data>
@@ -1984,6 +2039,7 @@
   <data name="Referral.CopyLink" xml:space="preserve"><value>Kopioi kutsulinkki</value></data>
   <data name="Referral.Copied" xml:space="preserve"><value>Kopioitu</value></data>
   <data name="Referral.Share" xml:space="preserve"><value>Lähetä linkki kaverille. Kun hän on rekisteröitynyt ja syöttänyt koodisi, näet hänen edistymisensä kutsusivulla.</value></data>
+  <data name="Referral.FriendsOnly" xml:space="preserve"><value>Jaa koodisi kavereille, älä muiden pelaajien peleissä.</value></data>
   <data name="Referral.Progress" xml:space="preserve"><value>Katso kutsumiesi kavereiden edistyminen</value></data>
   <data name="Referral.Summary" xml:space="preserve"><value>Hyväksytyt kaverit: {0} · seuraava palkintotaso: {1}</value></data>
   <data name="Referral.SummaryAll" xml:space="preserve"><value>Hyväksytyt kaverit: {0} · kaikki palkintotasot saavutettu</value></data>
@@ -2055,6 +2111,7 @@
   <data name="GM.Full" xml:space="preserve"><value>Ruokintalaitteesi on täynnä</value></data>
   <data name="GM.AtLimit" xml:space="preserve"><value>Sisältää jo {0}; nosta kohtaa "{1}".</value></data>
   <data name="GM.ActiveFrom" xml:space="preserve"><value>Aktiivinen alkaen {0}</value></data>
+  <data name="GM.PenaltyUntil" xml:space="preserve"><value>Rangaistus päättyy {0}</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Syötti</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Tila</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>LAHJOITA</value></data>
@@ -2354,6 +2411,16 @@
   <data name="Legacy.Refused" xml:space="preserve"><value>Ei poistettu (Windowsin kehote hylättiin): {0}. Se ei enää tee mitään: peli ei käytä niitä nimiä, eikä varmenteen myöntäjä voi allekirjoittaa mitään (sen avain tuhottiin, kun se luotiin), ja se kelpaa vain pelin vanhoille palvelinnimille. Voit poistaa sen myöhemmin Asetuksista.</value></data>
   <data name="Launch.NoDirect" xml:space="preserve"><value>Yhteisöpalvelin ei ole vielä valmis tälle launcherille, joten peliä ei voi käynnistää. Yritä myöhemmin uudelleen.</value></data>
   <data name="Launch.TooOld" xml:space="preserve"><value>Launcherisi on liian vanha: lataa uusi.</value></data>
+  <data name="Update.Checking" xml:space="preserve"><value>Etsitään uudempaa launcheria…</value></data>
+  <data name="Update.Progress" xml:space="preserve"><value>Päivitetään launcheria… {0} %</value></data>
+  <data name="Update.Ready" xml:space="preserve"><value>Uusi launcher on ladattu.</value></data>
+  <data name="Update.RestartNow" xml:space="preserve"><value>Käynnistä uudelleen nyt</value></data>
+  <data name="Update.Blocked" xml:space="preserve"><value>Pelin kopio on käynnissä ({0}), joten launcher ei voi päivittyä. Sulje se ja yritä sitten uudelleen.</value></data>
+  <data name="Update.Failed" xml:space="preserve"><value>Launcher ei voinut tarkistaa päivitystä: {0}</value></data>
+  <data name="Update.None" xml:space="preserve"><value>Uudempaa launcheria ei ole vielä löytynyt.</value></data>
+  <data name="Update.BlockedUnnamed" xml:space="preserve"><value>Pelin kopio on käynnissä, joten launcher ei voi päivittyä. Sulje se ja yritä sitten uudelleen.</value></data>
+  <data name="Update.DownloadFailed" xml:space="preserve"><value>Launcherin päivitystä ei voitu ladata: {0}</value></data>
+  <data name="Update.RestartBlocked" xml:space="preserve"><value>Pelin kopio on käynnissä, joten launcher ei voi käynnistyä uudelleen nyt. Sulje se ja paina sitten Käynnistä uudelleen nyt.</value></data>
   <data name="Launch.UnknownGame" xml:space="preserve"><value>Tätä pelin kopiota ei tueta: sen ohjelmatiedosto ei ole se, jonka launcher tuntee. Tarkista pelin tiedostot Steamissa ja käynnistä sitten uudelleen.</value></data>
   <data name="Exit.NoConnect" xml:space="preserve"><value>Peli ei voinut yhdistää yhteisöpalvelimeen, vaikka palvelin vastaa launcherille.</value></data>
   <data name="Menu.Rewards" xml:space="preserve"><value>PALKINNOT</value></data>
@@ -2385,6 +2452,7 @@
   <data name="Card.Accent" xml:space="preserve"><value>Korostusväri</value></data>
   <data name="Card.Opacity" xml:space="preserve"><value>Taustan peittävyys</value></data>
   <data name="Card.Mark" xml:space="preserve"><value>Näytä palvelimen tunnus</value></data>
+  <data name="Card.TrophyFeed" xml:space="preserve"><value>Julkaise trofeekuvani Discordissa</value></data>
   <data name="Card.Reset" xml:space="preserve"><value>Palauta oletus</value></data>
   <data name="Card.Group.Position" xml:space="preserve"><value>Sijainti ja asettelu</value></data>
   <data name="Card.Group.Text" xml:space="preserve"><value>Teksti</value></data>
@@ -2402,4 +2470,51 @@
   <data name="Card.Shadow" xml:space="preserve"><value>Tekstin varjo</value></data>
   <data name="Card.Drag" xml:space="preserve"><value>Vedä korttia kuvan päällä tai siirrä sitä nuolinäppäimillä.</value></data>
   <data name="Card.Failed" xml:space="preserve"><value>Korttia ei voitu tallentaa tai ladata. Yritä uudelleen.</value></data>
+  <data name="Events.AllChances" xml:space="preserve"><value>Kaikki todennäköisyydet</value></data>
+  <data name="Events.AllComps" xml:space="preserve"><value>Kaikki {0} kilpailua</value></data>
+  <data name="Events.AllMaps" xml:space="preserve"><value>Kaikki kartat</value></data>
+  <data name="Events.AllObjectives" xml:space="preserve"><value>Kaikki {0} tavoitetta</value></data>
+  <data name="Events.AnimalsLede" xml:space="preserve"><value>Erikoiseläimiä elää tapahtuman kartoilla. Todennäköisyys koskee kyseisen lajin eläimiä.</value></data>
+  <data name="Events.CompWhole" xml:space="preserve"><value>Koko tapahtuma</value></data>
+  <data name="Events.GiftAt" xml:space="preserve"><value>Myös yhteisön lahja {0} lahjalla</value></data>
+  <data name="Events.GiftsTitle" xml:space="preserve"><value>Yhteisön lahjat</value></data>
+  <data name="Events.HideDone" xml:space="preserve"><value>{0} tavoitetta tehty · piilota</value></data>
+  <data name="Events.ShowDone" xml:space="preserve"><value>{0} tavoitetta tehty · näytä</value></data>
+  <data name="Events.HighestOnly" xml:space="preserve"><value>Maksetaan vain korkein saavutettu taso, ei tasojen summaa.</value></data>
+  <data name="Events.LiveComps" xml:space="preserve"><value>Käynnissä olevat kilpailut</value></data>
+  <data name="Events.MissionNo" xml:space="preserve"><value>Tehtävä {0}</value></data>
+  <data name="Events.MyCampaign" xml:space="preserve"><value>Kampanja</value></data>
+  <data name="Events.MyEvent" xml:space="preserve"><value>Oma tapahtumani</value></data>
+  <data name="Events.MyNone" xml:space="preserve"><value>ei vielä</value></data>
+  <data name="Events.christmas.MyCount" xml:space="preserve"><value>Porot</value></data>
+  <data name="Events.halloween.MyCount" xml:space="preserve"><value>Siat</value></data>
+  <data name="Events.MyCount" xml:space="preserve"><value>Saaliit</value></data>
+  <data name="Events.DailyDays" xml:space="preserve"><value>{0} / {1} päivää</value></data>
+  <data name="Events.MyQualified" xml:space="preserve"><value>pätevöitynyt</value></data>
+  <data name="Events.CompEndsIn" xml:space="preserve"><value>Päättyy {0} kuluttua</value></data>
+  <data name="Events.CoatChance" xml:space="preserve"><value>Harvinaisin – {0}: {1} %</value></data>
+  <data name="Events.TopThree" xml:space="preserve"><value>Kolme parasta</value></data>
+  <data name="Events.MyPresents" xml:space="preserve"><value>Lahjat</value></data>
+  <data name="Events.MyReward" xml:space="preserve"><value>Palkinto nyt</value></data>
+  <data name="Events.Of" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Events.OpenStore" xml:space="preserve"><value>Avaa kaupassa</value></data>
+  <data name="Events.RewardItems" xml:space="preserve"><value>esinettä</value></data>
+  <data name="Events.RewardNow" xml:space="preserve"><value>Palkinto nyt: {0} em$ · vain korkein taso</value></data>
+  <data name="Events.RewardNowShort" xml:space="preserve"><value>Palkinto nyt: {0} em$</value></data>
+  <data name="Events.Setting" xml:space="preserve"><value>Asetus</value></data>
+  <data name="Events.StoreLede" xml:space="preserve"><value>Tapahtuman esineet niin kauan kuin se kestää.</value></data>
+  <data name="Events.TabAnimals" xml:space="preserve"><value>Eläimet</value></data>
+  <data name="Events.TabCampaign" xml:space="preserve"><value>Kampanja ja lahjat</value></data>
+  <data name="Events.TabOverview" xml:space="preserve"><value>Yleiskatsaus</value></data>
+  <data name="Events.TabStore" xml:space="preserve"><value>Kauppa</value></data>
+  <data name="Events.ToNext" xml:space="preserve"><value>{0} seuraavaan tasoon</value></data>
+  <data name="Events.WhereTitle" xml:space="preserve"><value>Missä metsästää</value></data>
+  <data name="Events.Coat.midnight" xml:space="preserve"><value>Keskiyö</value></data>
+  <data name="Events.Coat.nordic" xml:space="preserve"><value>Pohjoinen</value></data>
+  <data name="Events.Coat.frost" xml:space="preserve"><value>Halla</value></data>
+  <data name="Events.Coat.royal" xml:space="preserve"><value>Kuninkaallinen</value></data>
+  <data name="Events.Coat.common" xml:space="preserve"><value>Tavallinen</value></data>
+  <data name="Events.Coat.clarice" xml:space="preserve"><value>Clarice-turkki</value></data>
+  <data name="Events.Replaces.moose" xml:space="preserve"><value>Korvaa kaikki hirvet kartoillaan</value></data>
+  <data name="Events.Replaces.roe" xml:space="preserve"><value>Korvaa kaikki metsäkauriit kartoillaan</value></data>
 </root>

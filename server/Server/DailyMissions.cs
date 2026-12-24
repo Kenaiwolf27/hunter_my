@@ -54,7 +54,7 @@ public sealed partial class State
     long DailyReward(long day) => DifficultyAt(day).Reward * (10 + Math.Min(day / facts.DailyCycle.Length, MaxBonusCycles)) / 10;
 
     /// <summary>Is the calendar day `today` (UTC) a whole day inside the event's window: from the first midnight at or after its start to the last midnight at or before its end (Christmas, 2026-12-20 13:00 to 2027-01-10 23:00: the
-    /// 21st to the 9th). A day that the window cuts is never an event day, so an event template is never on offer, or shown, outside the event.</summary>
+    /// 21st to the 9th). A day that the window cuts is never an event day, so an event template is never on offer outside the event's whole days; a day already finished on one keeps it until the date changes, even when the operator cut the event short (<see cref="DailyState"/>'s keep rule).</summary>
     bool EventDay(string name, DateOnly today) =>
         Seasonal is { } e && e.Name == name && today.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc) is var begin && begin >= e.Start && begin.AddDays(1) <= e.End;
 
@@ -171,7 +171,7 @@ public sealed partial class State
             StartStreak(s, today);
             var now = at ?? Clock();
             // what counts from here: this first contact, plus the hunt that is running now (its first event on; a hunt whose heartbeats stopped is over, as everywhere else) and its events of today at its next event (<see cref="DailyAdvance"/>)
-            var hunt = con.Rows("SELECT COALESCE(first_event, 0), end_ts IS NULL AND COALESCE(last_seen, start_ts) >= ? FROM expeditions WHERE account_id = $a ORDER BY id DESC LIMIT 1", now - HEARTBEAT_TIMEOUT).FirstOrDefault();
+            var hunt = con.Rows("SELECT COALESCE(first_event, 0), end_ts IS NULL AND COALESCE(last_seen, start_ts) >= ? FROM expeditions WHERE account_id = $a ORDER BY id DESC LIMIT 1", SilenceCut(now, HEARTBEAT_TIMEOUT)).FirstOrDefault();
             var running = hunt is not null && Py.L(Py.FromSql(hunt[1])) == 1;
             s["from"] = running ? Py.L(Py.FromSql(hunt![0])) : (long)con.Scalar("SELECT COALESCE(MAX(id), 0) FROM events WHERE account_id = $a AND id < ?", before ?? long.MaxValue)!;
             if (running)
@@ -272,7 +272,7 @@ public sealed partial class State
     }
 
     /// <summary>A day completed at `at` (Unix seconds) counts for the event that runs then (`daily_missions.event_trophies` of the facts), in the row's `events` (event name to days). The day that makes `count` gives the event's daily trophy,
-    /// a `Trophy/list` row, once: from `count` days on it is given when the account has no trophy of that name (a restore or claim clears the trophies, and the count stays: <see cref="GiveBackTrophies"/> gives it back). Every account is counted, whatever its "Play seasonal events" says (#2027).
+    /// a `Trophy/list` row, once: from `count` days on it is given when the account has no trophy of that name (a restore or a revoked claim clears the trophies, and the count stays: <see cref="GiveBackTrophies"/> gives it back; a plain archive claim puts the trophy back itself). Every account is counted, whatever its "Play seasonal events" says (#2027).
     /// Call inside the transaction that saves the row.</summary>
     void CountForEvent(Db con, JsonObject s, double at)
     {
@@ -284,7 +284,7 @@ public sealed partial class State
         GiveBackTrophies(con, s);
     }
 
-    /// <summary>The event daily trophies the row's `events` counts have reached and the account does not hold are given (after a restore or claim cleared the trophies; the counts stay), also after the event ended.</summary>
+    /// <summary>The event daily trophies the row's `events` counts have reached and the account does not hold are given (after a restore or a revoked claim cleared the trophies; the counts stay), also after the event ended.</summary>
     void GiveBackTrophies(Db con, JsonObject s)
     {
         if (s["events"] is not JsonObject counts)

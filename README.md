@@ -4,7 +4,7 @@
 
 **[Play now](#how-to-play)** · **[Discord](https://discord.gg/bRHPJ474Ce)** · **[Website](https://hunter-resurgence.com)** · **[Download](https://hunter-resurgence.com/download)** · **[Player guide](docs/guide.md)**
 
-[![ci](https://github.com/yinyin99/hunter-resurgence/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/yinyin99/hunter-resurgence/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/yinyin99/hunter-resurgence)](https://github.com/yinyin99/hunter-resurgence/releases/latest) [![license](https://img.shields.io/github/license/yinyin99/hunter-resurgence)](LICENSE)
+[![ci](https://github.com/hunter-resurgence/hunter-resurgence/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hunter-resurgence/hunter-resurgence/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/hunter-resurgence/hunter-resurgence)](https://github.com/hunter-resurgence/hunter-resurgence/releases/latest) [![license](https://img.shields.io/github/license/hunter-resurgence/hunter-resurgence)](LICENSE)
 
 Also searched as theHunter (2009), the Hunter Classic, theHunter private server.
 
@@ -29,7 +29,7 @@ Also searched as theHunter (2009), the Hunter Classic, theHunter private server.
 
 Next time, press **Play** in Steam (or **Hunt now** on the website, or the Start menu shortcut); the launcher keeps you signed in for 30 days and updates itself.
 
-**Something goes wrong?** The [player guide's Problems list](docs/guide.md#problems) covers the common cases. In the launcher, **Settings**, **Report a problem** builds a zip of the logs that you can save, or send to the server and quote its reference on Discord ([Help and support](#help-and-support)).
+**Something goes wrong?** The [player guide's Problems list](docs/guide.md#problems) covers the common cases. In the launcher, **Settings**, **Report a problem** builds a zip of the logs and sends it to the server at once; quote its reference on Discord (you can also save a copy) ([Help and support](#help-and-support)).
 
 **To uninstall**: close Steam first, then Windows Settings, Apps, Installed apps, Hunter Resurgence, **Uninstall**. Answer **Yes** when it asks to close Steam, for administrator rights or to delete the certificate: that is how it puts Steam's **Play** button back and removes the old connection setup, if it was in place. It also asks whether to delete the launcher's own data (your choice).
 
@@ -50,6 +50,7 @@ Next time, press **Play** in Steam (or **Hunt now** on the website, or the Start
 **Your progress**
 - Skills, statistics, achievements, ranks, milestones and personal bests; HunterScore.
 - Leaderboards by season (score and range per species, Hall of Fame, personal bests) and the minigame boards.
+- Competitions while the operator runs them: every harvest that fits the rules counts, with no sign-up.
 - Lodges you can edit, taxidermy and trophies, the gallery, dogs and their level rewards.
 - Game Management on the website and in the launcher: rename and lock your lodges, refill your bait sites. Placed items, pick-ups and stack transfers work in the game.
 - Loadouts, saved and chosen at launch.
@@ -72,7 +73,7 @@ Next time, press **Play** in Steam (or **Hunt now** on the website, or the Start
 
 Planned, with no dates:
 
-- Competitions and antler boards
+- Antler boards
 - The full in-game map
 - Offline / LAN play on your own PC
 
@@ -80,7 +81,7 @@ Planned, with no dates:
 
 Sign in on [the website](https://hunter-resurgence.com/restore) with the Steam account you play with, then:
 
-- **No backup?** Look up your old in-game name. If your profile is found, claim it: it brings back your items, skills, achievements, trophies, lodges, loadouts, missions and statistics, but not your wallet. Players with over 500 HunterScore are the most likely to be found. One claim per account. Very high scores (10,000 or more) are checked by the operator first.
+- **No backup?** Look up your old in-game name. If your profile is found, claim it: it brings back your items, skills, achievements, trophies, lodges and statistics, but not your wallet. Missions you did here, and items and trophies you won here, stay. Old loadouts and missions only come from your own "My account" backup zip. Players with over 500 HunterScore are the most likely to be found. One claim per account. Very high scores (10,000 or more) are checked by the operator first.
 - **Have a backup zip?** Upload it. The operator (the person who runs the server) checks it by hand; a backup made in "My account" mode also brings back your wallet.
 - **Kills without their picture?** Send the trophy shot pictures the game saved on your PC from the same page; the launcher can find them for you.
 
@@ -92,7 +93,7 @@ When you start the game from the launcher, the launcher fixes these bugs of the 
 
 - **Crashes:** in hunts, most often with the inventory or the mission list open; when a dog carries a bird that has just been harvested; in multiplayer, when another player faints or dies on your screen, and when you leave a lodge you entered from a far door.
 - **Multiplayer:** an animal the host kills also dies for you and can be harvested; a guest's dog retrieves a bird at the first command; joining another player's lodge works, and the players in a lodge see each other.
-- **Animals:** the Snow Goose's call can be identified as a clue, so missions that ask for it can be finished; rabbits no longer honk all the time; only one in 7 Snow Goose flight honk requests reaches the game's sound code (every 7th, which keeps a flock of up to about 6 geese audible; larger flocks and a second flock in range still have some honks cut); snowshoe hares no longer get the albino or the Halloween coat at random (a hare taken for an event animal got silver-ammunition kills disqualified); the Halloween polar bear charges.
+- **Animals:** the Snow Goose's call can be identified as a clue, so missions that ask for it can be finished; rabbits no longer honk all the time; only one in 7 Snow Goose flight honk requests reaches the game's sound code (every 7th, which keeps a flock of up to about 6 geese audible; larger flocks and a second flock in range still have some honks cut); snowshoe hares no longer get the albino or the Halloween coat at random (a hare taken for an event animal got silver-ammunition kills disqualified); the Halloween polar bear charges; tracks and blood trails near you no longer vanish for good where many animals fled, and far more of their prints are drawn.
 - **Trophies:** each trophy keeps one rack (antlers, horns): a new kill looks the same in the hunt and on its wall and full-body mounts, and an older wall mount may change once, then stays. The Confirm kill outline of a shotgun kill colours every organ hit, and the Confirm kill page shows the score instead of waiting on "Calculating score".
 - **Hints and keys:** in trophy shot mode, the trophy lodge and the profile photo mode, the help hint names your **Make sound** key instead of H. With the direct connection, keys can be rebound in the game's options page.
 - **Slow internet:** with the direct connection, the game asks for compressed replies, so its first connection is much faster on a slow line.
@@ -104,8 +105,8 @@ How each one works: [docs/launcher.md](docs/launcher.md#game-bug-fixes).
 The community server is run by volunteers: there is no official support and no ticket system.
 
 - **Questions and help:** the [Discord](https://discord.gg/bRHPJ474Ce)'s help channel.
-- **Bugs and ideas:** the Discord's `#bug-reports` and `#ideas` forums, or a [GitHub issue](https://github.com/yinyin99/hunter-resurgence/issues).
-- **The game fails to start or closes:** in the launcher, **Settings**, **Report a problem**; send it to the server and give the reference you get on Discord.
+- **Bugs and ideas:** the Discord's `#bug-reports` and `#ideas` forums, or a [GitHub issue](https://github.com/hunter-resurgence/hunter-resurgence/issues).
+- **The game fails to start or closes:** in the launcher, **Settings**, **Report a problem**; it is sent at once, give the reference you get on Discord.
 
 ## Get involved
 
@@ -137,7 +138,7 @@ Yes, on Steam. The game is no longer sold, so only an account that already has i
 
 The game's files are never changed. When the launcher starts the game, it changes the game's server name in memory, so the game connects directly to the community server, and it [fixes some of the game's bugs](#game-bugs-the-launcher-fixes) the same way; nothing on disk changes. Older launchers used Windows hosts file entries and a local certificate good only for the game's server names instead; this launcher removes them by itself, once, after a hunt that connected (Windows asks for your permission; Settings, **Remove the old connection setup**, does it later). What it changes: [docs/launcher.md](docs/launcher.md#direct-connection).
 
-The Setup and the launcher's exes are code-signed, so Windows shows the publisher instead of "Unknown publisher". Windows SmartScreen can still warn about a new release until enough people have installed it, and an antivirus program may still flag a new file. The Download page can serve the Setup of an earlier release than the latest one: the file's version is in its Properties, under Details. The notes of that version, on the [releases page](https://github.com/yinyin99/hunter-resurgence/releases), list the SHA-256 of its Setup, to compare with your download, and its VirusTotal results. The source is here for anyone to read, and the releases are built from it on GitHub. A release can also run signed code that the server hands the launcher at the start of the game, and that code is not in this repository: the [Your data](https://hunter-resurgence.com/your-data) page says what the launcher checks before it runs it and what is left to the operator's word.
+The Setup and the launcher's exes are code-signed, so Windows shows the publisher instead of "Unknown publisher". Windows SmartScreen can still warn about a new release until enough people have installed it, and an antivirus program may still flag a new file. The Download page can serve the Setup of an earlier release than the latest one: the file's version is in its Properties, under Details. The notes of that version, on the [releases page](https://github.com/hunter-resurgence/hunter-resurgence/releases), list the SHA-256 of its Setup, to compare with your download, and its VirusTotal results. The source is here for anyone to read, and the releases are built from it on GitHub. A release can also run signed code that the server hands the launcher at the start of the game, and that code is not in this repository: the [Your data](https://hunter-resurgence.com/your-data) page says what the launcher checks before it runs it and what is left to the operator's word.
 
 ### Is my Steam account safe?
 
@@ -190,4 +191,4 @@ Unofficial fan project. Not affiliated with, endorsed by or connected to the dev
 
 Copyright (C) 2026 Aurélien FAGIOLI ([yinyin99](https://github.com/yinyin99)) and the Hunter Resurgence project. Licensed under the [GNU AGPL-3.0](LICENSE): copies and modified versions keep this notice.
 
-Additional term under section 7(b) of the AGPL-3.0: copies and modified versions of the website and the launcher must keep the attribution "Hunter Resurgence © yinyin99", linked to https://github.com/yinyin99/hunter-resurgence, in the footer where this project shows it (or, if the footer is removed, as visibly in the program's legal notices).
+Additional term under section 7(b) of the AGPL-3.0: copies and modified versions of the website and the launcher must keep the attribution "Hunter Resurgence © yinyin99", linked to https://github.com/hunter-resurgence/hunter-resurgence, in the footer where this project shows it (or, if the footer is removed, as visibly in the program's legal notices).

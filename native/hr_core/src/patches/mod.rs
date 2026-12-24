@@ -18,6 +18,7 @@ pub mod dog_answer;
 pub mod empty_fetch;
 pub mod frameless_start;
 pub mod goose_call;
+pub mod guest_calls;
 pub mod guest_clock;
 pub mod help_hint;
 pub mod host_patch;
@@ -29,6 +30,8 @@ pub mod lodge_join;
 pub mod lodge_recount;
 pub mod lodge_visibility;
 pub mod log_lock;
+pub mod lost_track;
+pub mod migration_spot;
 pub mod pellet_organs;
 pub mod predator_self;
 pub mod rabbit_sound;
@@ -173,6 +176,16 @@ pub fn apply_all(
     );
     tell(
         report,
+        "lost_track",
+        lost_track::LostTrack::KNOWN.apply(game),
+    );
+    tell(
+        report,
+        "migration_spot",
+        migration_spot::MigrationSpot::KNOWN.apply(game),
+    );
+    tell(
+        report,
         "shot_scale",
         shot_scale::ShotScale::KNOWN.apply(game),
     );
@@ -263,6 +276,11 @@ pub fn apply_all(
         "guest_clock",
         guest_clock::GuestClock::KNOWN.apply(game),
     );
+    tell(
+        report,
+        "guest_calls",
+        guest_calls::GuestCalls::KNOWN.apply(game),
+    );
     tell(report, "log_lock", log_lock::LogLock::KNOWN.apply(game));
     true
 }
@@ -316,6 +334,7 @@ mod tests {
             dog_answer::DogAnswer,
             empty_fetch::EmptyFetch,
             frameless_start::FramelessStart,
+            guest_calls::GuestCalls,
             guest_clock::GuestClock,
             help_hint::HelpHint,
             joint_guard::JointGuard,
@@ -324,6 +343,8 @@ mod tests {
             lodge_join::LodgeJoin,
             lodge_recount::LodgeRecount,
             lodge_visibility::LodgeVisibility,
+            lost_track::LostTrack,
+            migration_spot::MigrationSpot,
             pellet_organs::PelletOrgans,
             predator_self::PredatorSelf,
             rabbit_sound::RabbitSound,
@@ -354,7 +375,7 @@ mod tests {
             antler_location::AntlerLocation::KNOWN.checks,
             |g| antler_location::AntlerLocation::KNOWN.apply(g),
         ));
-        assert_eq!(fixes.len(), 27);
+        assert_eq!(fixes.len(), 30);
         // the lodge recount also checks the import of `GetTickCount` and its name
         let recount = lodge_recount::LodgeRecount::KNOWN;
         let at = fixes

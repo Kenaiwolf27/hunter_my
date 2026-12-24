@@ -317,6 +317,26 @@ public class HunterscoreTests : StateTestBase
         Assert.Equal([("#6", 1, 0.0, 0.0), ("#8", 0, 0.0, 0.0), ("Test Fungus", 1, 78.5, 78.5), ("Test Pumpkin", 2, 6.25, 4.5)], rows.OrderBy(r => r.Item1, StringComparer.Ordinal));
     }
 
+    /// <summary>A bird of the A/G species whose last hit found it on the ground shows harvest value 0, on the hunt page and on the score sheet (#1108); in the air, another bird or a hit without a state: the game's value.</summary>
+    [Theory]
+    [InlineData(7, ", \"animal_state\": 3", 0)]  // pheasant on the ground
+    [InlineData(7, ", \"animal_state\": 11", 89.795)]  // pheasant flying
+    [InlineData(2, ", \"animal_state\": 3", 89.795)]  // turkey on the ground
+    [InlineData(7, "", 89.795)]  // no state recorded
+    public void TestABirdShotOnTheGroundShowsNoHarvestValue(int species, string animalState, double shown)
+    {
+        state = Online();
+        state.CreateAccount(B, "second");
+        state.ConnectReply(B);
+        state.HeartbeatReply(B, Events(
+            O($$"""{"event": 7, "individual": 81, "species": {{species}}, "gender": 0, "weight_grams": 1000, "texture": 0}"""),
+            O($$"""{"event": 1, "individual": 81, "weapon_id": 5, "ammunition_id": 10, "distance_cms": 4000{{animalState}}}"""),
+            O($$"""{"event": 3, "individual": 81, "extended_species": {{species}}, "harvest_value": 89795}""")));
+        var kill = state.PublicHunt(B, null)!["kills"]!.AsArray().Single()!;
+        Assert.Equal(shown, (double)kill["harvestValue"]!);
+        Assert.Equal(shown, (double)state.PublicSheet(B, (long)kill["id"]!)!["harvestValue"]!);
+    }
+
     /// <summary>A kill of the hunt page counts its hits and lists each weapon of them once, in the order it was first used, with the harvest value of the sheet; the weapon and the range stay those of the last hit.</summary>
     [Fact]
     public void TestAKillListsItsHitsAndTheDistinctWeaponsUsed()
@@ -336,6 +356,35 @@ public class HunterscoreTests : StateTestBase
         Assert.Equal((double)state.PublicSheet(B, (long)kill["id"]!)!["harvestValue"]!, (double)kill["harvestValue"]!);
     }
 
+    /// <summary>The owner's hunt page sums the gm$ paid for its own kills (#2209): every `CSS Reward` row of each, nothing else, and no other viewer gets the figure.</summary>
+    [Fact]
+    public void TestTheOwnersHuntPageSumsWhatItsHarvestsPaid()
+    {
+        state = Online();
+        state.CreateAccount(B, "second");
+        state.ConnectReply(B);
+        state.HeartbeatReply(B, Events(
+            O("""{"event": 7, "individual": 81, "species": 1, "gender": 0, "weight_grams": 1000, "texture": 0}"""),
+            O("""{"event": 3, "individual": 81, "extended_species": 1}"""),
+            O("""{"event": 7, "individual": 82, "species": 1, "gender": 0, "weight_grams": 1000, "texture": 0}"""),
+            O("""{"event": 3, "individual": 82, "extended_species": 1}""")));
+        var ids = state.PublicHunt(B, null)!["kills"]!.AsArray().Select(k => (long)k!["id"]!).ToArray();
+        using (var con = state.Store.Open(B))
+        {
+            con.Exec("DELETE FROM wallet_log WHERE account_id = $a");
+            Assert.Equal(0, (long)state.PublicHunt(B, null, own: true)!["harvestGm"]!);  // played here, paid nothing
+            void Paid(double gm, string summary, double? without = null) =>
+                con.Exec("INSERT INTO wallet_log (account_id, ts, currency, amount, after, summary, item_ids, base) VALUES ($a, 0, 'gm', ?, 0, ?, '[]', ?)", gm, summary, without);
+            Paid(100, $"CSS Reward (Animal Id: {ids[0]})");
+            Paid(30, $"CSS Reward (Animal Id: {ids[0]})");  // the same kill paid again
+            Paid(250, $"CSS Reward (Animal Id: {ids[1]})", 200);  // with a bonus: what was paid counts
+            Paid(500, $"CSS Reward (Animal Id: {ids.Max() + 1})");  // another hunt's kill
+            Paid(1000, "gm$ reward");  // a mission
+        }
+        Assert.Equal(380, (long)state.PublicHunt(B, null, own: true)!["harvestGm"]!);
+        Assert.False(state.PublicHunt(B, null, viewer: 7)!.ContainsKey("harvestGm"));
+    }
+
     /// <summary>A kill gives what its X-ray needs (#1472): the species id of the outline, and the distinct organ ids of all its hits (bit index + 1; a vein, which has no picture, is left out), none for a kill with no organ bits.</summary>
     [Fact]
     public void TestAKillListsTheSpeciesIdAndTheDistinctOrgansOfAllItsHits()
@@ -353,6 +402,22 @@ public class HunterscoreTests : StateTestBase
             O("""{"event": 3, "individual": 82, "extended_species": 2}""")));
         var kills = state.PublicHunt(B, null)!["kills"]!.AsArray();
         Eq("""[[2, []], [1, [1, 2, 11]]]""", new JsonArray(kills.Select(k => (JsonNode?)T(k!["speciesId"], k["organs"])).ToArray()));
+    }
+
+    /// <summary>Species 0 is the Whitetail Deer (#2205): its kill has the id, a kill without a species has no id at all.</summary>
+    [Fact]
+    public void TestAKillOfSpeciesZeroHasItsIdAndAKillWithoutASpeciesHasNone()
+    {
+        state = Online();
+        state.CreateAccount(B, "second");
+        state.ConnectReply(B);
+        state.HeartbeatReply(B, Events(
+            O("""{"event": 7, "individual": 91, "species": 0, "gender": 1, "weight_grams": 1000, "texture": 0}"""),
+            O("""{"event": 3, "individual": 91, "extended_species": 0}"""),
+            O("""{"event": 7, "individual": 92, "gender": 1, "weight_grams": 1000, "texture": 0}"""),
+            O("""{"event": 3, "individual": 92}""")));
+        var ids = state.PublicHunt(B, null)!["kills"]!.AsArray().Select(k => k!.AsObject().TryGetPropertyValue("speciesId", out var id) ? id?.ToJsonString() ?? "null" : "absent").Order();
+        Assert.Equal(["0", "absent"], ids);
     }
 
     /// <summary>A kill names its animal's picture: the typical species' define (a non-typical rack shows the typical animal), the gender and the texture, "common" for texture 0, 1 and one the website does not know.</summary>

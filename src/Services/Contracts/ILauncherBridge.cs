@@ -40,6 +40,8 @@ public interface ILauncherBridge
     Task<GameExit?> WhenGameExitsAsync();
     /// <summary>Installs what Steam's first-time setup would, from the redistributables found in the game folder (<c>_CommonRedist</c> or the install's redist folder) or Steam's shared ones: Visual C++ 2010 and 2005 (x86) and DirectX June 2010, one after the other; Windows asks for the rights of each. A failure is a <see cref="Result"/> whose Error is a text key (<c>Launch.NoRuntimes</c> when there are none).</summary>
     Result RunGameRuntimes();
+    /// <summary>The installers <see cref="RunGameRuntimes"/> started have ended, installed or not: the install check is worth running again.</summary>
+    event Action? RuntimesInstalled { add { } remove { } }
     /// <summary>"Move them aside" (#1253): moves the extra <c>.dll</c> and the <c>.asi</c> files directly in the game folder (<see cref="ModFiles.Extra"/>, judged again now) to a new backup in the launcher's data folder, never a changed game DLL;
     /// refused with nothing moved when one is in use (<c>Mods.Locked</c>, its name). Error keys: <c>Mods.None</c>, <c>Mods.Locked</c>, <c>Mods.Exists</c>, <c>Mods.Failed</c>.</summary>
     FileMove MoveModFiles() => new(false, "Mods.Failed");
@@ -55,6 +57,9 @@ public interface ILauncherBridge
     void ModsAnswered(bool moved, bool dontAsk) { }
     /// <summary>The player closed the "Extra files" dialog (Escape, a click beside it, its help link) without an answer: nothing was started or moved. Logged and named in the problem report like an answer.</summary>
     void ModsClosed() { }
+
+    /// <summary>This PC's clock minus the server's when it is more than 5 minutes off (#1748; positive: ahead, negative: behind); null in step, when the server's time is not known, and on the website.</summary>
+    TimeSpan? ClockOff() => null;
     /// <summary>The names of the files the player chose "Don't ask again" for; null when none (Game settings offers <see cref="AskModsAgain"/>).</summary>
     IReadOnlyList<string>? IgnoredMods => null;
     /// <summary>Forgets <see cref="IgnoredMods"/>: the next Play with these files asks again.</summary>
@@ -63,6 +68,8 @@ public interface ILauncherBridge
     void ToggleDevTools();
     /// <summary>The launcher has updated itself: start the new one.</summary>
     void RestartLauncher();
+    /// <summary>The restart of an update the player asked for (#2041): false when it did not happen because a game runs now (the dialog says so). A bridge without a launcher always restarts.</summary>
+    bool RestartForUpdate() { RestartLauncher(); return true; }
     /// <summary>The last game start the launcher watched; null before any.</summary>
     GameRun? LastRun { get; }
     /// <summary>True while a start waits for Steam to sign in (at most 20 s); the UI shows "Starting Steam…" and a Start without Steam button.</summary>

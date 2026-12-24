@@ -118,7 +118,7 @@ public static class AccountApi
                 if (Account(ctx) is not { } account) return Refuse(401, "signed_out", "Sign in first.");
                 var form = Py.ParseQs(await new StreamReader(ctx.Request.Body, Encoding.UTF8).ReadToEndAsync());
                 string One(string key) => form.TryGetValue(key, out var v) ? v[0] : "";
-                var o = claims.Claim(account, One("name"), One("old_name") == "1", One("confirm") == "overwrite", announce: true);
+                var o = claims.Claim(account, One("name"), One("old_name") == "1", One("confirm") == "overwrite", announce: true, website: Lang(ctx));
                 if (o.Kind != "review") Console.WriteLine($"claim of account {account}: {o.Kind}");
                 return Outcome(new(o.Status, o.Kind, o.Message));
             })
@@ -250,7 +250,7 @@ public static class AccountApi
             .WithName("AccountReport").WithSummary("Send a problem report: the zip as the body, header `X-Report-Trigger`")
             .WithDescription("The launcher's problem report (a zip of at most 6 MiB) from the signed-in player (`hr_session` cookie, header `X-Requested-With`). `X-Report-Trigger` is `manual`, `short`, `exitcode`, `nowindow` or `patch`. "
                              + "`200` `{reference}` (`p<account>-<8 hex>`; the same zip twice is one report); `401` not signed in; `400` a trigger that is none of those or a body that is no zip; `413` over 6 MiB; "
-                             + "`429` a report of the account is being received, or it sent 10 in the last 24 h; `507` the data disk has less than `upload_min_free_bytes` free. Kept 30 days for the operator; removed by `POST /account/delete`.")
+                             + "`429` a report of the account is being received, or it sent 10 in the last 24 h (`manual` reports and automatic ones are counted apart); `507` the data disk has less than `upload_min_free_bytes` free. Kept 30 days for the operator; removed by `POST /account/delete`.")
             .Produces(200, contentType: "application/json");
 
         group.MapPost("/buy", async (HttpContext ctx) =>
@@ -273,6 +273,18 @@ public static class AccountApi
             .WithDescription("The item or bundle of `GET /catalog/store` at its price (the sale price while a `store_sales` sale applies): `wallet` `GOLD` (the default) pays the em$ price, `SILVER` the gm$ price (an item or a bundle: docs/server.md#the-store-catalogue). "
                              + "Answers `{status: bought, ems}` or `{status: bought, gms}` (the new balance of the wallet paid), 400 `invalid` for another wallet, "
                              + "or 409 `refused` for something not for sale, a balance too low or an own limit reached. The game gets the items with its next heartbeat or connect.")
+            .Produces(200, contentType: "application/json");
+
+        group.MapPost("/hunt/end", async (HttpContext ctx) =>
+            {
+                if (!OwnPost(ctx)) return Refuse(400, "invalid", "This request is not from a page of this server.");
+                if (Account(ctx) is not { } account) return Refuse(401, "signed_out", "Sign in first.");
+                var form = Py.ParseQs(await new StreamReader(ctx.Request.Body, Encoding.UTF8).ReadToEndAsync());
+                return Json(200, new JsonObject { ["status"] = form.TryGetValue("session", out var sessions) && state.EndHunt(account, sessions[0]) ? "ended" : "none" });
+            })
+            .WithName("AccountHuntEnd").WithSummary("End the account's open hunt now (the launcher saw the game exit)")
+            .WithDescription("Closes the signed-in account's own open hunt the way the stale-hunt timer does after its timeout (docs/server.md#the-hunt-ends-with-the-game), and leaves the multiplayer game as the timer does (a host's hunt closing leaves the others' hunts and the session as they are); other hunters' hunts are not touched. The form `session` is a token of the launch the game was started for, and counts only while that launch is the account's latest (a later start is never ended by an older game's call). "
+                             + "Answers `{status: ended}`, or `{status: none}` when no hunt was open or the launch is not the latest (nothing changes), 401 `signed_out`, or 400 `invalid`.")
             .Produces(200, contentType: "application/json");
 
         group.MapPost("/sell", async (HttpContext ctx) =>
@@ -462,7 +474,8 @@ public static class AccountApi
                 ? Json(200, state.AccountFeeders(account))
                 : Refuse(401, "signed_out", "Sign in first."))
             .WithName("AccountFeeders").WithSummary("The player's placed bait feeders, for Settings, Game Management")
-            .WithDescription("`{feeders: [{id, item_id, name, reserve, reserve_name, x, y, bait_amount, bait_max, status, empty_at, active_at, bait_owned, bait_name, bait_units, bait_price: {em, gm}}], packs, refill_price: {em, gm}}` by reserve then id: `status` `active`, `inactive` or `penalty`, `empty_at` unix seconds (null for a feeder never filled), `active_at` unix seconds an inactive feeder with bait turns active (else null), "
+            .WithDescription("`{feeders: [{id, item_id, name, reserve, reserve_name, x, y, bait_amount, bait_max, status, empty_at, active_at, penalty_until, bait_owned, bait_name, bait_units, bait_price: {em, gm}}], packs, refill_price: {em, gm}}` by reserve then id: `status` `active`, `inactive` or `penalty`, `empty_at` unix seconds (null for a feeder never filled), `active_at` unix seconds an inactive feeder with bait turns active (else null), "
+                             + "`penalty_until` unix seconds the penalty of a feeder in penalty ends (else null), "
                              + "`bait_owned` the units of its bait the player holds, `bait_units` and `bait_price` the stack and the price of a stack the store sells (0: not sold in that currency), `packs` the refill-pack uses held (docs/server.md#game-management).")
             .Produces(200, contentType: "application/json");
 
@@ -486,7 +499,7 @@ public static class AccountApi
                 : Refuse(401, "signed_out", "Sign in first."))
             .WithName("AccountEvents").WithSummary("The player's seasonal events setting and the event that runs now")
             .WithDescription("`{play, locked, event}`: `play` is the player's own choice whether he plays seasonal events (on by default; kept while the event is locked), `locked` is true while the configured event has `opt_out` false (every player plays it, `POST` is refused), `event` the event that runs now as `{name, define, reserves}` (the game's reserve numbers, "
-                             + "empty for every reserve), or null outside its window or with none set. The launcher shows the event's pictures only while `play` is true or `locked` is. `locked` holds as long as the settings hold the lock, inside the event's window or not.")
+                             + "empty for every reserve; `drawn_reserves`, when there are any, are the other reserves where one of its animals is drawn or the event's `animals` list names one), or null outside its window or with none set. The launcher shows the event's pictures only while `play` is true or `locked` is. `locked` holds as long as the settings hold the lock, inside the event's window or not.")
             .Produces(200, contentType: "application/json");
 
         group.MapGet("/donate", (HttpContext ctx) =>
@@ -516,7 +529,7 @@ public static class AccountApi
             .Produces(200, contentType: "application/json");
 
         group.MapGet("/competitions", (HttpContext ctx) => Account(ctx) is { } account
-                ? Json(200, state.CompetitionsList(account))
+                ? Json(200, state.CompetitionsList(account, Lang(ctx)))
                 : Refuse(401, "signed_out", "Sign in first."))
             .WithName("AccountCompetitions").WithSummary("The operator's competitions, with the player's own place")
             .WithDescription("`{competitions: [Competition]}`, the latest start first, without those before their `visible_from`. `Competition` is `{id, name, from, until, state, rule, prizes, own}`: `from` and `until` Unix seconds (`until` excluded), `state` `upcoming`, `running` or `ended`, "
@@ -528,7 +541,7 @@ public static class AccountApi
         group.MapGet("/competitions/{id:long}", (long id, HttpContext ctx) =>
             {
                 if (Account(ctx) is not { } account) return Refuse(401, "signed_out", "Sign in first.");
-                return state.CompetitionDetails(id, account, int.TryParse(ctx.Request.Query["page"], out var p) ? p : 1, site) is { } details
+                return state.CompetitionDetails(id, account, int.TryParse(ctx.Request.Query["page"], out var p) ? p : 1, site, Lang(ctx)) is { } details
                     ? Json(200, details) : Refuse(404, "no_competition", "No such competition.");
             })
             .WithName("AccountCompetition").WithSummary("One competition and a page of its board")
@@ -549,6 +562,26 @@ public static class AccountApi
             })
             .WithName("AccountEventsSet").WithSummary("Play seasonal events or not (form `play=1` or `play=0`)")
             .WithDescription("Stored for the account; the game's next connect carries no event for a player who turned it off (a running hunt keeps the event it started with). Answers like `GET /account/events`. 409 `locked`, nothing stored, while the event's `opt_out` is false.")
+            .Produces(200, contentType: "application/json");
+
+        group.MapGet("/trophy-feed", (HttpContext ctx) => Account(ctx) is { } account
+                ? Json(200, new JsonObject { ["post"] = state.Store.TrophyFeedOn(account) })
+                : Refuse(401, "signed_out", "Sign in first."))
+            .WithName("AccountTrophyFeed").WithSummary("Whether the player's notable trophy shots are posted to Discord")
+            .WithDescription("`{post}`: true until the player turned the trophy feed off (docs/server.md, Trophy feed).")
+            .Produces(200, contentType: "application/json");
+
+        group.MapPost("/trophy-feed", async (HttpContext ctx) =>
+            {
+                if (!OwnPost(ctx)) return Refuse(400, "invalid", "This request is not from a page of this server.");
+                if (Account(ctx) is not { } account) return Refuse(401, "signed_out", "Sign in first.");
+                var form = Py.ParseQs(await new StreamReader(ctx.Request.Body, Encoding.UTF8).ReadToEndAsync());
+                if (!form.TryGetValue("post", out var post) || post[0] is not ("1" or "0")) return Refuse(400, "invalid", "This needs post=1 or post=0.");
+                state.Store.SetTrophyFeed(account, post[0] == "1");
+                return Json(200, new JsonObject { ["post"] = state.Store.TrophyFeedOn(account) });
+            })
+            .WithName("AccountTrophyFeedSet").WithSummary("Post the player's notable trophy shots to Discord or not (form `post=1` or `post=0`)")
+            .WithDescription("Stored for the account; turning it off stops later posts and deletes none (a picture deleted from the gallery deletes its post). Answers like `GET /account/trophy-feed`.")
             .Produces(200, contentType: "application/json");
 
         group.MapPost("/settings", async (HttpContext ctx) =>
@@ -674,7 +707,7 @@ public static class AccountApi
                 catch (Exception e) when (e is System.Text.Json.JsonException or InvalidOperationException) { code = null; }
                 if (code is null) return Refuse(400, "invalid", "This needs a JSON body {\"code\": \"ABCD2345\"}.");
                 if (WriteLimited(state, account, State.Write.Reward) is { } limited) return limited;
-                var (status, recruiter, reward) = state.EnterReferralCode(account, code);
+                var (status, recruiter, reward) = state.EnterReferralCode(account, code, Lang(ctx));
                 return status == "ok"
                     ? Json(200, new JsonObject { ["status"] = "ok", ["recruiter"] = recruiter, ["reward"] = state.RewardJson(reward) })
                     : Json(409, new JsonObject { ["status"] = status });

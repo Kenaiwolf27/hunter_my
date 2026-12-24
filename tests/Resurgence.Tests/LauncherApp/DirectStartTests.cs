@@ -53,13 +53,16 @@ public class DirectStartTests
         int netlogs;
 
         /// <summary>A direct game that wrote its netlog (<see cref="Netlog"/>, then <paramref name="tail"/>) beside the exe and exited with <paramref name="code"/>.</summary>
-        public GameStart Session(int? status, int code = 0, string tail = "")
+        public GameStart Session(int? status, int code = 0, string tail = "") => Logged(Netlog(status) + tail, Exited(code));
+
+        /// <summary><paramref name="game"/>, which wrote <paramref name="netlog"/> beside the exe.</summary>
+        public GameStart Logged(string netlog, GameProcess game)
         {
             var path = Path.Combine(dir.Path, $"{++netlogs}_20261101_1200.netlog");
-            File.WriteAllText(path, Netlog(status) + tail);
+            File.WriteAllText(path, netlog);
             // written after the start, whatever this PC's clock says
             File.SetLastWriteTimeUtc(path, new DateTime(2100, 1, 1, 0, 0, netlogs, DateTimeKind.Utc));
-            return new(Exited(code));
+            return new(game);
         }
 
         public string Folder => dir.Path;
@@ -97,14 +100,17 @@ public class DirectStartTests
         public LauncherBridge Bridge(ProblemReporter? reports = null, TimeSpan? earlyWithin = null, InstallChecks? checks = null, ILogger? log = null, Func<GameProcess, TimeSpan, Task<bool>>? stopClient = null, TimeSpan? noWindowWithin = null, TimeSpan? routerWithin = null, Func<string?, TimeSpan, bool>? legacyDue = null, Func<bool, (bool, string?)>? display = null, Dxvk? dxvk = null) => new(() => new(dir.Path, Exe), Rest, _ => Listed().Count > 0,
             i => { Starts.Add("plain"); Args.Add(i.Arguments); return Listing(Exited(0)); }, LauncherFakes.Signed, null, poll: TimeSpan.FromMilliseconds(1), history: History, reports: reports, startWithSteam: () => Steam,
             direct: Mode(), earlyWithin: earlyWithin, checks: checks, processes: _ => Listed(), log: log, connectEvery: TimeSpan.FromMilliseconds(1), winHttp: () => { WinHttpCalls++; return WinHttp; }, stopClient: stopClient, noWindowWithin: noWindowWithin, routerWithin: routerWithin, legacyDue: legacyDue, display: display, dxvk: dxvk,
-            startDirect: (i, host, _, _) => { Starts.Add("direct:" + host); Args.Add(i.Arguments); DxvkLogs.Add(i.Environment.TryGetValue("DXVK_LOG_PATH", out var logPath) ? logPath : null); var s = Direct(); return s.Game is { } game ? s with { Game = Listing(game) } : s; });
+            startDirect: (i, host, _, _) => { Starts.Add("direct:" + host); Args.Add(i.Arguments); DxvkLogs.Add(i.Environment.TryGetValue("DXVK_LOG_PATH", out var logPath) ? logPath : null); var s = Direct(); return s.Game is { } game ? s with { Game = Listing(game) } : s; })
+        { CleanFiles = CleanFiles };
 
-        /// <summary>A problem reporter that sends by itself (consent auto) into this PC's folder.</summary>
-        public ProblemReporter Reports()
+        public IReadOnlyDictionary<string, (long Size, string Sha256)> CleanFiles { get; set; } = CleanDlls.Files;
+
+        /// <summary>A problem reporter that sends by itself (consent auto) into this PC's folder, to <paramref name="server"/>; without one every send fails.</summary>
+        public ProblemReporter Reports(HttpMessageHandler? server = null)
         {
             Prefs.ReportConsent = "auto";
             var diagnostics = new Diagnostics(() => new(dir.Path, Exe), [], "1.0.0", History.Load, ReportsFolder, () => [], () => [], () => [], _ => [], dumps: _ => [], popups: _ => []);
-            return new(diagnostics, Prefs, () => { });
+            return new(diagnostics, Prefs, () => { }, server is null ? null : new HttpClient(server) { BaseAddress = new("https://server.example.test") }, new ServerCookie { Value = "session" });
         }
 
         public string ReportsFolder => Path.Combine(dir.Path, "reports");
@@ -194,6 +200,94 @@ public class DirectStartTests
         Assert.Contains("\"trigger\": \"patch\"", await pc.SentReport());
     }
 
+    // #1930: the game ended by itself while hr_core ran: a code that names a cause gets that cause's dialog, the refusal stays one text, and the run keeps the code and the time
+    [Theory]
+    [InlineData(3236495362, null, "blocked", null)]         // Windows app control
+    [InlineData(3221225781, null, "runtime", null)]         // a DLL not found
+    [InlineData(3221225595, null, "runtime", null)]         // a DLL of the wrong bitness
+    [InlineData(3221225506, null, "denied", null)]          // access denied, every start file opens (#1466)
+    [InlineData(3221225781, "steam_api.dll", "dll", "steam_api.dll")] // with a changed game DLL: that file
+    [InlineData(3221225785, null, "dll", null)]
+    [InlineData(3221225785, "steam_api.dll", "dll", "steam_api.dll")]
+    [InlineData(3221225781, "-steam_api.dll", "dll", "steam_api.dll")] // #2192: an absent game DLL: named, never "install the components"
+    [InlineData(3221225775, "steam_api.dll", "dll", "steam_api.dll")] // #2192: not a valid image, as the wrong bitness
+    [InlineData(3221225775, null, "runtime", null)]
+    [InlineData(3236495362, "steam_api.dll", "blocked", "steam_api.dll")] // app control with a changed game DLL: its verify comes first
+    [InlineData(3221225477, null, null, null)]              // any other code: the refusal's own text
+    public async Task ARefusalWhoseGameEndedNamesItsCause(long code, string? changed, string? cause, string? file)
+    {
+        const string why = "the game ended while hr_core ran";
+        var (exit, ran) = (unchecked((int)code), TimeSpan.FromSeconds(2));
+        using var pc = new Pc { Direct = () => new(null, why, ExitCode: exit, Ran: ran) };
+        InstallChecksTests.Exe(new(pc.Folder, pc.Exe), CleanDlls.ExeStamp);
+        // the folder's clean set is one DLL: present, replaced, or (a leading "-") removed
+        var dll = Path.Combine(pc.Folder, "steam_api.dll");
+        File.WriteAllText(dll, "clean");
+        pc.CleanFiles = new Dictionary<string, (long, string)> { ["steam_api.dll"] = (5, Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(dll)))) };
+        if (changed?.StartsWith('-') == true) File.Delete(dll);
+        else if (changed is not null) File.WriteAllText(dll, "not the game's");
+
+        var result = pc.Bridge(pc.Reports()).StartGame("srv://x");
+
+        Assert.Equal("Launch.Unsupported", result.Error);
+        Assert.Equal(cause is null ? null : new GameExit(exit, 2, "nosteam", true, cause, File: file, Refused: true, FileKind: changed?.StartsWith('-') == true ? RefusedFileKind.Missing : default), result.Exit);
+        var run = Assert.Single(pc.History.Load());
+        Assert.Equal((exit, ran, "refused: " + why), (run.ExitCode, run.Ran, run.HostPatch));
+        Assert.Contains("\"trigger\": \"patch\"", await pc.SentReport());
+    }
+
+    // #1466: the file Windows refuses to read and run is named in the dialog, a file of the game folder by its name there
+    [Fact]
+    public void ARefusalForAccessDeniedNamesTheRefusedFileAndWhereItLies()
+    {
+        using var pc = new Pc { Direct = () => new(null, "the game ended while hr_core ran", ExitCode: LauncherBridge.AccessDenied) };
+        var dll = Path.Combine(pc.Folder, "own.dll");
+        StartFilesTests.Pe(pc.Exe, "own.dll");
+        StartFilesTests.Pe(dll);
+        StartFilesTests.Deny(dll);
+
+        Assert.Equal(("denied", dll, RefusedFileKind.Game), pc.Bridge().StartGame("srv://x").Exit is { } exit ? (exit.Cause, exit.File, exit.FileKind) : default);
+
+        // the build's clean install has no own.dll: a mod's file, which Steam cannot restore
+        var exe = File.ReadAllBytes(pc.Exe);
+        BitConverter.GetBytes(CleanDlls.ExeStamp).CopyTo(exe, 0x48);
+        File.WriteAllBytes(pc.Exe, exe);
+        Assert.Equal(RefusedFileKind.Mod, pc.Bridge().StartGame("srv://x").Exit!.FileKind);
+    }
+
+    // #2078: the same refusal again sends no report, another one does; a report that was not sent does not count
+    [Fact]
+    public async Task TenIdenticalRefusalsSendOneReport()
+    {
+        var why = "the game ended while hr_core ran";
+        using var pc = new Pc { Direct = () => new(null, why) };
+        var log = new LogLines();
+        var b = pc.Bridge(pc.Reports(new Stub(HttpStatusCode.OK, """{"reference":"R-1"}""")), log: log);
+        int Lines(string part) => log.Seen.ToArray().Count(l => l.Contains(part, StringComparison.Ordinal));
+        async Task Until(string part, int count) { for (var i = 0; Lines(part) < count && i < 1000; i++) await Task.Delay(10); Assert.Equal(count, Lines(part)); }
+
+        for (var i = 0; i < 10; i++) b.StartGame("srv://x");
+
+        Assert.Equal(9, Lines("not sent again"));
+        await Until("sent by itself: R-1", 1);
+        why = "hr_core did not answer";
+        b.StartGame("srv://x");
+        await Until("sent by itself: R-1", 2);
+        // the same text with another exit code is another cause
+        foreach (var code in new[] { LauncherBridge.Blocked, LauncherBridge.DllNotFound })
+        {
+            pc.Direct = () => new(null, why, ExitCode: code);
+            b.StartGame("srv://x");
+        }
+        await Until("sent by itself: R-1", 4);
+
+        var offline = pc.Bridge(pc.Reports(), log: log);
+        offline.StartGame("srv://x");
+        await Until("sent by itself: Report.ErrNetwork", 1);
+        offline.StartGame("srv://x");
+        await Until("sent by itself: Report.ErrNetwork", 2);
+    }
+
     // a game ended because the content's species cannot be had (GameLaunch.SpeciesReport said no) fails with its own text: no problem report, no Steam retry
     [Fact]
     public void AGameEndedForItsSpeciesFixesFailsWithItsOwnTextAndSendsNoReport()
@@ -269,6 +363,22 @@ public class DirectStartTests
         var exit = (await b.WhenGameExitsAsync().WaitAsync(TimeSpan.FromSeconds(10)))!;
         Assert.Equal(("nowindow", null), (exit.Cause, exit.Direct));
         Assert.Equal(["direct:" + Host], pc.Starts); // no second start
+    }
+
+    // #1970: the end of the hunt on the server and the UI's dialogs watch the same game: a second caller of the same start gets the same answer, and a new start has a new watch
+    [Fact]
+    public async Task EveryCallerOfAStartsWatchGetsTheSameExitAndANewStartWatchesItsOwnGame()
+    {
+        var ended = false;
+        using var pc = new Pc { Direct = () => new(new GameProcess(() => false, () => ended ? 1 : null)) };
+        var b = pc.Bridge(stopClient: (_, _) => { ended = true; return Task.FromResult(false); }, noWindowWithin: TimeSpan.FromMilliseconds(30));
+        Assert.True(b.StartGame("srv://x").Ok);
+        var (first, second) = (b.WhenGameExitsAsync(), b.WhenGameExitsAsync());
+        Assert.Same(first, second);
+        Assert.NotNull(await first.WaitAsync(TimeSpan.FromSeconds(10)));
+        ended = false;
+        Assert.True(b.StartGame("srv://x").Ok);
+        Assert.NotSame(first, b.WhenGameExitsAsync());
     }
 
     // #1217 with #1215: a game the watch ended for showing no window exits 1 too, in the netlog's network start-up: it is told as nowindow, never as a router close
@@ -667,6 +777,66 @@ public class DirectStartTests
         Assert.StartsWith("reply cut", run.ConnectEvidence);
     }
 
+    /// <summary>A connect that got no reply: the request, the game's WAITING line every 15 s for <paramref name="waits"/> of them, then <paramref name="end"/>.</summary>
+    static string NoReply(int waits, string end) =>
+        "12:00:00.100\tLog initialized at local time: TZ(Romance Standard Time) 13:00:00.100 + Bias(-60)min = UTC\n12:00:01.200\tCGameStateInit::OnEnter()\n" +
+        $"12:00:01.201\tV1 -> POST {ConnectUrl}\n12:00:01.201\tV1 -> body: {{\"client_version\":1}}\n" + string.Concat(CutWaits.Split('\n').Take(waits).Select(l => l + "\n")) + end;
+
+    static string Failed(string at, int status = 0) => $"{at}\tV1 <- {status}: {ConnectUrl} | body: \n{at}\tApplyLoadCompletion - success: false\n";
+
+    // #1118: the advice by the connect's own result, 12002 (or, unread, the netlog's times), not by its "60000 ms elapsed" line. reach: whether the server answers the launcher
+    public static TheoryData<string, string, int, uint?, int, bool, string?> ConnectEnds => new()
+    {
+        { "timed out before 60 s", NoReply(3, Failed("12:00:48.000")), 0, 12002u, DirectMode.CouldNotConnect, true, "timeout" },
+        { "timed out at 60 s without the elapsed line", NoReply(3, Failed("12:01:01.210")), 0, 12002u, DirectMode.CouldNotConnect, true, "timeout" },
+        { "the reply cut on its way", CutNetlog(0), 0, 12002u, 0, true, "cut" },
+        { "the game closed before the connect ended", NoReply(2, "12:00:40.000\tWM_CLOSE\n"), 0, null, 0, true, null },
+        { "a crash before the connect ended", NoReply(1, ""), 0, null, unchecked((int)3221225477u), true, null },
+        { "a refused sign-in", NoReply(0, Failed("12:00:01.450", 401)), 401, 0u, 0, true, null },
+        { "timed out, the launcher's check failing too", NoReply(1, Failed("12:00:22.000")), 0, 12002u, DirectMode.CouldNotConnect, false, "timeout" },
+        { "timed out at 60 s, no result read", NoReply(3, Failed("12:01:01.210")), 0, null, DirectMode.CouldNotConnect, false, "timeout" },
+        { "no reply before 60 s, no result read", NoReply(3, Failed("12:00:48.000")), 0, null, DirectMode.CouldNotConnect, true, "online" },
+        { "a server that is down: refused", NoReply(1, Failed("12:00:22.000")), 0, 12029u, DirectMode.CouldNotConnect, false, "offline" },
+        { "a server that is down: 502", NoReply(3, Failed("12:00:51.000", 502)), 502, 0u, DirectMode.CouldNotConnect, false, null },
+        { "a server that refuses the connection", NoReply(1, Failed("12:00:22.000")), 0, 12029u, DirectMode.CouldNotConnect, true, "online" },
+    };
+
+    [Theory]
+    [MemberData(nameof(ConnectEnds))]
+    public async Task OnlyAConnectThatTimedOutGetsTheTimeOutAdvice(string name, string netlog, int status, uint? error, int code, bool reach, string? direct)
+    {
+        var answers = true;
+        using var pc = new Pc { Read = () => Task.FromResult(answers) };
+        pc.Direct = () => pc.Logged(netlog, new GameConnectTests.Fake(error is null ? null : status, error ?? 0).Game(code: code));
+        var b = pc.Bridge();
+        Assert.True(b.StartGame("srv://x").Ok, name);
+        answers = reach;
+        Assert.Equal((name, direct), (name, (await b.WhenGameExitsAsync())?.Direct));
+    }
+
+    [Fact]
+    public void ATimeOutIsTheConnectsOwnResultAloneWhateverTheNetlogHolds()
+    {
+        var ran = TimeSpan.FromSeconds(48);
+        var timedOut = new ConnectResult(0, 12002);
+        foreach (var netlog in new (bool, int?)?[] { null, (false, null), (true, null), (true, 0) })
+        {
+            var verdict = DirectMode.Verdict(netlog, 0, ran, timedOut);
+            Assert.Equal((false, false, true), (verdict.Connected, verdict.Cut, verdict.TimedOut));
+        }
+        // an answer in the netlog wins over the read; without a result (closed or crashed while it waited) there is no time-out
+        Assert.False(DirectMode.Verdict((true, 200), 0, ran, timedOut).TimedOut);
+        Assert.False(DirectMode.Verdict((true, 503), 0, ran, timedOut).TimedOut);
+        Assert.False(DirectMode.Verdict((true, 403), 0, ran, timedOut).TimedOut);
+        Assert.False(DirectMode.Verdict((true, null), 0, ran).TimedOut);
+        Assert.False(DirectMode.Verdict((true, null), DirectMode.CouldNotConnect, ran).TimedOut);
+        // the netlog's times count only for a result that was not read
+        Assert.True(DirectMode.Verdict((true, 0), 0, ran, netlogTimedOut: true).TimedOut);
+        Assert.False(DirectMode.Verdict((true, 0), 0, ran, new ConnectResult(0, 12029), netlogTimedOut: true).TimedOut);
+        Assert.True(GameLog.ConnectTimedOut($"23:59:30.000\tV1 -> POST {ConnectUrl}\n00:00:30.009\tV1 <- 0: {ConnectUrl} | body: \n")); // over midnight
+        Assert.False(GameLog.ConnectTimedOut(NoReply(3, Failed("12:00:31.000", 503) + Failed("12:01:01.210"))));
+    }
+
     [Fact]
     public async Task ASlowButCompleteConnectStaysConnected()
     {
@@ -901,6 +1071,8 @@ public class DirectStartTests
     [Theory]
     [InlineData(LauncherBridge.Blocked, "blocked")]
     [InlineData(LauncherBridge.DllNotFound, "runtime")]
+    [InlineData(LauncherBridge.AccessDenied, "denied")]
+    [InlineData(LauncherBridge.BadImage, "runtime")]
     [InlineData(LauncherBridge.EntryPointNotFound, "dll")]
     [InlineData(unchecked((int)3221226505u), "crash")]
     [InlineData(0, "closed")]

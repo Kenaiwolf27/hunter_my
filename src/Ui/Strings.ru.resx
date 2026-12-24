@@ -110,12 +110,11 @@
   <data name="Events.Until" xml:space="preserve"><value>до {0}</value></data>
   <data name="Events.halloween.Rule" xml:space="preserve"><value>Охотьтесь на Halloween Feral Hogs в любых угодьях, в одиночку или с друзьями. Каждая свинья идёт в зачёт всему сообществу. Добудьте {0} свиней, чтобы претендовать на призы сообщества, которые вручаются по окончании события.</value></data>
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Цель сообщества</value></data>
-  <data name="Events.halloween.CommunityLine" xml:space="preserve"><value>Сообщество: {0} свиней - ещё {1} до следующего уровня</value></data>
+  <data name="Events.halloween.CommunityLine" xml:space="preserve"><value>Сообщество: {0} свиней · ещё {1} до следующего уровня</value></data>
   <data name="Events.AllReached" xml:space="preserve"><value>Все призы достигнуты! Их вручат по окончании события.</value></data>
-  <data name="Events.halloween.TierTip" xml:space="preserve"><value>Награда уровня {0}: {1} свиней, +{2} em$, фонарь</value></data>
+  <data name="Events.halloween.TierTip" xml:space="preserve"><value>Награда уровня {0}: {1} свиней, {2} em$, фонарь</value></data>
   <data name="Events.TierReached" xml:space="preserve"><value>достигнут</value></data>
-  <data name="Events.halloween.Bring" xml:space="preserve"><value>Добудьте как можно больше свиней!</value></data>
-  <data name="Events.halloween.OwnScore" xml:space="preserve"><value>Ваш счёт: {0} свиней - ещё {1} до квалификации</value></data>
+  <data name="Events.halloween.OwnScore" xml:space="preserve"><value>Ваш счёт: {0} свиней · ещё {1} до квалификации</value></data>
   <data name="Events.Qualified" xml:space="preserve"><value>Вы прошли квалификацию на призы сообщества!</value></data>
   <data name="Events.Board" xml:space="preserve"><value>Таблица лидеров</value></data>
   <data name="Events.YourRank" xml:space="preserve"><value>Ваше место: {0}</value></data>
@@ -127,19 +126,17 @@
   <data name="Events.Missions" xml:space="preserve"><value>Миссии</value></data>
   <data name="Events.halloween.Count" xml:space="preserve"><value>{0} свиней</value></data>
   <data name="Events.Rule" xml:space="preserve"><value>Охотьтесь на животных события в любых его угодьях, в одиночку или с друзьями. Каждый зверь идёт в зачёт всему сообществу. Добудьте {0} зверей, чтобы претендовать на призы сообщества, которые вручаются по окончании события.</value></data>
-  <data name="Events.CommunityLine" xml:space="preserve"><value>Сообщество: {0} зверей - ещё {1} до следующего уровня</value></data>
-  <data name="Events.Bring" xml:space="preserve"><value>Добудьте как можно больше зверей события!</value></data>
-  <data name="Events.OwnScore" xml:space="preserve"><value>Ваш счёт: {0} зверей - ещё {1} до квалификации</value></data>
-  <data name="Events.TierTip" xml:space="preserve"><value>Награда уровня {0}: {1} зверей, +{2} em$, трофей</value></data>
+  <data name="Events.CommunityLine" xml:space="preserve"><value>Сообщество: {0} зверей · ещё {1} до следующего уровня</value></data>
+  <data name="Events.OwnScore" xml:space="preserve"><value>Ваш счёт: {0} зверей · ещё {1} до квалификации</value></data>
+  <data name="Events.TierTip" xml:space="preserve"><value>Награда уровня {0}: {1} зверей, {2} em$, трофей</value></data>
   <data name="Events.TierReplaced" xml:space="preserve"><value>награда не выдаётся: достигнут более высокий уровень</value></data>
   <data name="Events.Count" xml:space="preserve"><value>{0} зверей</value></data>
-  <data name="Events.Ammo" xml:space="preserve"><value>Каждая добыча оценивается по патронам, разрешённым для самого вида.</value></data>
   <data name="Events.PresentsTitle" xml:space="preserve"><value>Найдите подарки!</value></data>
   <data name="Events.PresentsRule" xml:space="preserve"><value>На каждой карте лежат подарки. Подберите один, и он сразу заплатит, в зависимости от цвета.</value></data>
-  <data name="Events.PresentsLine" xml:space="preserve"><value>Сообщество: найдено подарков - {0}, до следующего подарка осталось {1}</value></data>
+  <data name="Events.PresentsLine" xml:space="preserve"><value>Сообщество: найдено подарков · {0}, до следующего подарка осталось {1}</value></data>
   <data name="Events.PresentsAll" xml:space="preserve"><value>Все подарки открыты!</value></data>
-  <data name="Events.PresentsOwn" xml:space="preserve"><value>Ваши подарки: {0} из {1} - ещё {2}, чтобы получить долю в подарках</value></data>
-  <data name="Events.PresentsQualified" xml:space="preserve"><value>Ваши подарки: {0} - вы получаете каждый подарок, который открывает сообщество!</value></data>
+  <data name="Events.PresentsOwn" xml:space="preserve"><value>Ваши подарки: {0} из {1} · ещё {2}, чтобы получить долю в подарках</value></data>
+  <data name="Events.PresentsQualified" xml:space="preserve"><value>Ваши подарки: {0} · вы получаете каждый подарок, который открывает сообщество!</value></data>
   <data name="Events.PresentsDelivery" xml:space="preserve"><value>Открытые подарки добавляются в ваш инвентарь во время охоты; игра покажет сообщение, когда подарок придёт.</value></data>
   <data name="Events.GiftLocked" xml:space="preserve"><value>Закрыто</value></data>
   <data name="Events.GiftNext" xml:space="preserve"><value>Следующий</value></data>
@@ -152,19 +149,19 @@
   <data name="Events.AnimalsTitle" xml:space="preserve"><value>Рождественские животные</value></data>
   <data name="Events.Animal.reindeer" xml:space="preserve"><value>Рождественский олень</value></data>
   <data name="Events.Animal.clarice" xml:space="preserve"><value>Clarice</value></data>
-  <data name="Events.Animal.fox-hearth" xml:space="preserve"><value>Рождественская лиса: Hearth</value></data>
-  <data name="Events.Animal.fox-evergreen" xml:space="preserve"><value>Рождественская лиса: Evergreen</value></data>
-  <data name="Events.Animal.fox-solstice" xml:space="preserve"><value>Рождественская лиса: Solstice</value></data>
-  <data name="Events.Animal.yule-cat" xml:space="preserve"><value>Yule Cat</value></data>
+  <data name="Events.Animal.fox-hearth" xml:space="preserve"><value>Рождественская лиса: Очаг</value></data>
+  <data name="Events.Animal.fox-evergreen" xml:space="preserve"><value>Рождественская лиса: Вечнозелёный</value></data>
+  <data name="Events.Animal.fox-solstice" xml:space="preserve"><value>Рождественская лиса: Солнцестояние</value></data>
+  <data name="Events.Animal.yule-cat" xml:space="preserve"><value>Йольский кот</value></data>
   <data name="Events.Animal.moose" xml:space="preserve"><value>Рождественский лось</value></data>
-  <data name="Events.Animal.moose-rime" xml:space="preserve"><value>Рождественский лось: Rime</value></data>
+  <data name="Events.Animal.moose-rime" xml:space="preserve"><value>Рождественский лось: Иней</value></data>
   <data name="Events.Animal.roe" xml:space="preserve"><value>Рождественская косуля</value></data>
-  <data name="Events.Animal.roe-snowy-spruce" xml:space="preserve"><value>Рождественская косуля: Snowy Spruce</value></data>
-  <data name="Events.Rarity.female_reindeer" xml:space="preserve"><value>Примерно 1 из {0} самок северного оленя</value></data>
-  <data name="Events.Rarity.red_fox" xml:space="preserve"><value>Примерно 1 из {0} рыжих лис</value></data>
-  <data name="Events.Rarity.lynx" xml:space="preserve"><value>Примерно 1 из {0} рысей</value></data>
-  <data name="Events.Rarity.moose" xml:space="preserve"><value>Примерно 1 из {0} лосей</value></data>
-  <data name="Events.Rarity.roe_buck" xml:space="preserve"><value>Примерно 1 из {0} самцов косули</value></data>
+  <data name="Events.Animal.roe-snowy-spruce" xml:space="preserve"><value>Рождественская косуля: Заснеженная ель</value></data>
+  <data name="Events.Rarity.female_reindeer" xml:space="preserve"><value>Примерно {0} % самок северного оленя</value></data>
+  <data name="Events.Rarity.red_fox" xml:space="preserve"><value>Примерно {0} % рыжих лис</value></data>
+  <data name="Events.Rarity.lynx" xml:space="preserve"><value>Примерно {0} % рысей</value></data>
+  <data name="Events.Rarity.moose" xml:space="preserve"><value>Примерно {0} % лосей</value></data>
+  <data name="Events.Rarity.roe_buck" xml:space="preserve"><value>Примерно {0} % самцов косули</value></data>
   <data name="Events.When" xml:space="preserve"><value>Охота может начаться между {0} и {1}.</value></data>
   <data name="Events.WhenAt" xml:space="preserve"><value>Охота начинается в {0}.</value></data>
   <data name="Events.christmas.Dailies" xml:space="preserve"><value>Каждый день — новая ежедневная миссия. Пока идёт Рождество, каждая ежедневная миссия — рождественская, на угодьях Hemmeldal, Whiterime Ridge, Hirschfelden, Val-des-Bois, Bushrangers Run. Выполните ежедневную миссию в любые 10 дней события, чтобы получить трофей «Christmas 2026 Daily».</value></data>
@@ -175,13 +172,11 @@
   <data name="Events.Colour.Purple" xml:space="preserve"><value>Фиолетовый</value></data>
   <data name="Events.Colour.Golden" xml:space="preserve"><value>Золотой</value></data>
   <data name="Events.christmas.Rule" xml:space="preserve"><value>Охотьтесь на Christmas Reindeer на угодьях Hemmeldal, в одиночку или с друзьями. Каждый олень идёт в зачёт всему сообществу. Добудьте {0} оленей, чтобы претендовать на призы сообщества, которые вручаются по окончании события.</value></data>
-  <data name="Events.christmas.CommunityLine" xml:space="preserve"><value>Сообщество: {0} оленей - ещё {1} до следующего уровня</value></data>
-  <data name="Events.christmas.Bring" xml:space="preserve"><value>Добудьте как можно больше рождественских оленей!</value></data>
-  <data name="Events.christmas.OwnScore" xml:space="preserve"><value>Ваш счёт: {0} оленей - ещё {1} до квалификации</value></data>
-  <data name="Events.christmas.TierTip" xml:space="preserve"><value>Награда уровня {0}: {1} оленей, +{2} em$, трофей</value></data>
+  <data name="Events.christmas.CommunityLine" xml:space="preserve"><value>Сообщество: {0} оленей · ещё {1} до следующего уровня</value></data>
+  <data name="Events.christmas.OwnScore" xml:space="preserve"><value>Ваш счёт: {0} оленей · ещё {1} до квалификации</value></data>
+  <data name="Events.christmas.TierTip" xml:space="preserve"><value>Награда уровня {0}: {1} оленей, {2} em$, трофей</value></data>
   <data name="Events.christmas.Count" xml:space="preserve"><value>{0} оленей</value></data>
   <data name="Events.Items" xml:space="preserve"><value>Товары события в магазине</value></data>
-  <data name="Events.halloween.Ammo" xml:space="preserve"><value>В угодьях события животные одержимы: они бросаются на вас, а обычные боеприпасы их лишь царапают. Используйте серебряные боеприпасы события. Там одно попадание другими боеприпасами делает добычу неэтичной (дисквалифицированной), даже если её добивает серебро, и это касается всех одержимых животных, включая мелкую дичь. Койот и чернохвостый олень в окраске события тоже считаются одержимыми: они не крепче обычных, но на них разрешено только серебро.</value></data>
   <data name="Events.AmmoOff" xml:space="preserve"><value>Отключите «Участвовать в сезонных событиях», чтобы со следующей охоты охотиться на обычных животных. В мультиплеере действует настройка хозяина.</value></data>
   <data name="Event.Line" xml:space="preserve"><value>Идёт событие: {0}. Угодья: {1}.</value></data>
   <data name="Event.AllReserves" xml:space="preserve"><value>все</value></data>
@@ -399,7 +394,6 @@
   <data name="GameSettings.Borderless" xml:space="preserve"><value>Без рамки</value></data>
   <data name="GameSettings.Exclusive" xml:space="preserve"><value>Полный экран (эксклюзивный)</value></data>
   <data name="GameSettings.Windowed" xml:space="preserve"><value>В окне</value></data>
-  <data name="GameSettings.BorderlessHelp" xml:space="preserve"><value>Занимает весь экран в его собственном разрешении. Alt+Tab переключает сразу.</value></data>
   <data name="GameSettings.Vsync" xml:space="preserve"><value>V-Sync</value></data>
   <data name="GameSettings.Resolution" xml:space="preserve"><value>Разрешение экрана</value></data>
   <data name="GameSettings.ResolutionFormat" xml:space="preserve"><value>{0} x {1} ({2} Гц)</value></data>
@@ -413,7 +407,6 @@
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Анизотропная фильтрация</value></data>
   <data name="GameSettings.ContextHelp" xml:space="preserve"><value>Контекстные подсказки</value></data>
   <data name="GameSettings.AudioMemory" xml:space="preserve"><value>Расширенная аудиопамять</value></data>
-  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Использует примерно на 30 МБ больше памяти для звука. Вступит в силу при следующем запуске.</value></data>
   <data name="GameSettings.Low" xml:space="preserve"><value>Низкое</value></data>
   <data name="GameSettings.Medium" xml:space="preserve"><value>Среднее</value></data>
   <data name="GameSettings.High" xml:space="preserve"><value>Высокое</value></data>
@@ -698,6 +691,7 @@
   <data name="Mis.Description" xml:space="preserve"><value>Описание</value></data>
   <data name="Mis.Objectives" xml:space="preserve"><value>Задачи</value></data>
   <data name="Mis.WeaponsCount" xml:space="preserve"><value>Подходящее оружие:</value></data>
+  <data name="Mis.Placed" xml:space="preserve"><value>Животное для этой миссии находится в охотугодье {0}. Оно появляется, когда охота начинается там при активной миссии.</value></data>
   <data name="Mis.LockedBy" xml:space="preserve"><value>Чтобы разблокировать миссию {0}, нужно выполнить следующие миссии:</value></data>
   <data name="Mis.Reserves" xml:space="preserve"><value>Охотугодья</value></data>
   <data name="Mis.Rewards" xml:space="preserve"><value>Награды</value></data>
@@ -708,7 +702,7 @@
   <data name="Mis.ResumeOwned" xml:space="preserve"><value>У вас: {0}</value></data>
   <data name="Mis.ResumeNothing" xml:space="preserve"><value>Нечего возобновлять</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>АКТИВИРОВАТЬ</value></data>
-  <data name="Mis.Broken" xml:space="preserve"><value>Ваша серия прервана. Нажмите АКТИВИРОВАТЬ, чтобы начать новую, или КУПИТЕ/ИСПОЛЬЗУЙТЕ «Возобновить серию», чтобы продолжить прежнюю.</value></data>
+  <data name="Mis.Broken" xml:space="preserve"><value>Ваша серия прервана. Нажмите АКТИВИРОВАТЬ, чтобы начать новую, или КУПИТЬ/ИСПОЛЬЗОВАТЬ («Возобновить серию»), чтобы продолжить прежнюю.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* Ежедневные миссии останутся неактивными, пока вы не решите активировать их или возобновить серию.</value></data>
   <data name="Mis.ActivationDone" xml:space="preserve"><value>Активация завершена!</value></data>
   <data name="Mis.Enjoy" xml:space="preserve"><value>Удачной охоты!</value></data>
@@ -960,7 +954,7 @@
   <data name="Bank.Q2" xml:space="preserve"><value>Как купить em$ в подарок другу?</value></data>
   <data name="Bank.A2" xml:space="preserve"><value>На вкладке «Купить em$» этого окна отметьте флажок «Купить в подарок», затем нажмите кнопку «КУПИТЬ» рядом с нужной суммой. Вы перейдёте к сводке покупки на сайте Steam. Нажмите кнопку подтверждения оплаты («Authorize»). Вы попадёте на страницу подтверждения (спасибо за покупку). Нажмите на свой баланс em$ в верхней части экрана (где написано «em$ XXXX») и откройте {0}историю покупок{1}. Последняя запись в истории покупок должна выглядеть так: «Куплено в подарок. Подарочный код:» и далее сам код. Скопируйте код и отправьте его другу, которому хотите сделать подарок. Затем другу нужно будет использовать код, чтобы em$ были зачислены на его баланс.</value></data>
   <data name="Bank.Q3" xml:space="preserve"><value>Как использовать подарочный код?</value></data>
-  <data name="Bank.A3" xml:space="preserve"><value>Нажмите кнопку «Использовать код скидки» в правом верхнем углу этого окна, вставьте туда подарочный код и нажмите кнопку «ОК». Появится сообщение с запросом подтверждения: нажмите кнопку «Нажмите здесь, чтобы получить этот подарок». Появится сообщение о том, что подарок зачислен на ваш аккаунт. Нажмите «ОК» и наслаждайтесь подарком!</value></data>
+  <data name="Bank.A3" xml:space="preserve"><value>Нажмите кнопку «Использовать код скидки» в правом верхнем углу этого окна, вставьте туда подарочный код и нажмите кнопку «ОК». Появится сообщение с запросом подтверждения: нажмите кнопку «Нажмите здесь, чтобы получить подарок». Появится сообщение о том, что подарок зачислен на ваш аккаунт. Нажмите «ОК» и наслаждайтесь подарком!</value></data>
   <data name="Bank.Q4" xml:space="preserve"><value>Я не успел воспользоваться скидкой. Можно ли всё равно её получить?</value></data>
   <data name="Bank.A4" xml:space="preserve"><value>Когда скидка или распродажа закончилась, мы не можем предложить цену со скидкой.</value></data>
   <data name="Bank.Q5" xml:space="preserve"><value>Возврат средств</value></data>
@@ -1140,9 +1134,11 @@
   <data name="Stat.Max" xml:space="preserve"><value>Макс.</value></data>
   <data name="Stat.Distance" xml:space="preserve"><value>Пройденное расстояние</value></data>
   <data name="Stat.Duration" xml:space="preserve"><value>Длительность охоты</value></data>
+  <data name="Stat.HarvestGm" xml:space="preserve"><value>gm$, полученные за добычу</value></data>
   <data name="Stat.NoShots" xml:space="preserve"><value>Выстрелов не было</value></data>
   <data name="Stat.NoShotsExp" xml:space="preserve"><value>За эту охоту не сделано ни одного выстрела.</value></data>
   <data name="Stat.NoAnimalsExp" xml:space="preserve"><value>За эту охоту не было контактов с животными.</value></data>
+  <data name="Stat.Carcass" xml:space="preserve"><value>Туша, оставленная волками: не засчитывается как добыча.</value></data>
   <data name="Stat.NoKillsExp" xml:space="preserve"><value>За эту охоту нет подтверждённых трофеев.</value></data>
   <data name="Stat.NoExpeditions" xml:space="preserve"><value>Этот охотник ещё не ходил на охоту.</value></data>
   <data name="Stat.Start" xml:space="preserve"><value>Старт</value></data>
@@ -1468,7 +1464,7 @@
   <data name="Help.Support.Intro" xml:space="preserve"><value>Сервером сообщества занимаются добровольцы. Официальной поддержки и системы тикетов нет: игроки и те, кто ведёт сервер, отвечают, когда могут.</value></data>
   <data name="Help.Support.Where.Title" xml:space="preserve"><value>Где получить помощь</value></data>
   <data name="Help.Support.Discord" xml:space="preserve"><value>{0}: спросите в #🆘-help или сообщите об ошибке записью на форуме #bug-reports.</value></data>
-  <data name="Help.Support.Report" xml:space="preserve"><value>В лаунчере откройте {0}, затем {1}. Будет создан zip с журналами и настройками игры и несколькими сведениями о вашем ПК. Из журналов удаляются пароли и токены; дамп сбоя, если Windows его создала, добавляется как есть. Сначала вы видите список, затем сохраняете zip в «Загрузки» или отправляете его серверу сообщества, который даёт вам номер, чтобы на него сослаться.</value></data>
+  <data name="Help.Support.Report" xml:space="preserve"><value>В лаунчере откройте {0}, затем {1}. Будет создан zip с журналами и настройками игры и несколькими сведениями о вашем ПК. Из журналов удаляются пароли и токены; дамп сбоя, если Windows его создала, добавляется как есть. Zip сразу отправляется серверу сообщества, который даёт вам номер, чтобы на него сослаться; копию можно также сохранить в «Загрузки».</value></data>
   <data name="Help.Support.Github" xml:space="preserve"><value>{0}: об ошибке или идее можно сообщить и в трекере задач проекта. Это не служба поддержки.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Вопросы о резервной копии или аккаунте? Спросите в Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Вики</value></data>
@@ -1570,8 +1566,8 @@
   <data name="Settings.Restore" xml:space="preserve"><value>Восстановить резервную копию</value></data>
   <data name="Footer.YourData" xml:space="preserve"><value>Ваши данные</value></data>
   <data name="Restore.Title" xml:space="preserve"><value>Восстановить резервную копию</value></data>
-  <data name="Restore.Intro" xml:space="preserve"><value>Загрузите zip-архив, созданный инструментом резервного копирования. Оператор проверит его вручную и, если всё в порядке, восстановит на этом сервере ваш инвентарь, кошелёк, навыки, статистику, достижения и трофеи.</value></data>
-  <data name="Restore.Hint" xml:space="preserve"><value>Загрузка резервной копии заменяет ваш профиль на этом сервере: предметы, кошелёк, навыки, статистику, достижения, трофеи и залы трофеев. Охоты, сыгранные здесь, остаются, как и предметы, купленные здесь в магазине.</value></data>
+  <data name="Restore.Intro" xml:space="preserve"><value>Загрузите zip-архив, созданный инструментом резервного копирования. Оператор проверит его вручную и, если всё в порядке, восстановит на этом сервере ваш инвентарь, кошелёк, навыки, статистику, достижения, трофеи, сохранённые комплекты снаряжения и миссии.</value></data>
+  <data name="Restore.Hint" xml:space="preserve"><value>Загрузка резервной копии заменяет ваш профиль на этом сервере: предметы, кошелёк, навыки, статистику, достижения, трофеи, залы трофеев, сохранённые комплекты снаряжения и миссии. Охоты, сыгранные здесь, остаются, как и предметы, купленные здесь в магазине.</value></data>
   <data name="Restore.Rule1" xml:space="preserve"><value>Используйте резервную копию, созданную в режиме «Мой аккаунт». Оператор видит, создана ли она для аккаунта Steam, с которым вы вошли; это подсказка, а не доказательство.</value></data>
   <data name="Restore.Rule2" xml:space="preserve"><value>Резервную копию можно восстановить один раз. Если вы ещё не играли на этом сервере, ваш аккаунт получит ID пользователя и имя из резервной копии.</value></data>
   <data name="Restore.Rule3" xml:space="preserve"><value>Каждый zip-архив сохраняется, чтобы оператор проверил его вручную. Ничего не восстанавливается автоматически, поэтому это может занять некоторое время.</value></data>
@@ -1676,7 +1672,7 @@
   <data name="Claim.Yes" xml:space="preserve"><value>да</value></data>
   <data name="Claim.No" xml:space="preserve"><value>нет</value></data>
   <data name="Claim.UseName" xml:space="preserve"><value>Использовать моё старое имя</value></data>
-  <data name="Claim.Warning" xml:space="preserve"><value>Это заменит ваши предметы, навыки, достижения, трофеи и залы трофеев на этом сервере старым профилем. Предметы, купленные здесь в магазине, остаются. Если вы уже восстановили собственную резервную копию, ничего из неё не заменяется: заявка лишь добавляет то, чего в копии нет. Охоты, добытые животные и фото, сделанные здесь, останутся. Вернуть можно только один профиль.</value></data>
+  <data name="Claim.Warning" xml:space="preserve"><value>Это заменит ваши предметы, навыки, достижения, трофеи, залы трофеев и сохранённые комплекты снаряжения на этом сервере старым профилем. Миссии, выполненные здесь, остаются. В старом профиле нет сохранённых комплектов снаряжения и миссий: старые берутся только из zip с вашей собственной резервной копией. Предметы, купленные здесь в магазине, а также выигранные здесь предметы и трофеи остаются. Если вы уже восстановили собственную резервную копию, ничего из неё не заменяется: заявка лишь добавляет то, чего в копии нет. Охоты, добытые животные и фото, сделанные здесь, останутся. Вернуть можно только один профиль.</value></data>
   <data name="Claim.Button" xml:space="preserve"><value>Вернуть этот профиль</value></data>
   <data name="Claim.State.waiting" xml:space="preserve"><value>Ваша заявка на {0} (подана {1}) ждёт оператора.</value></data>
   <data name="Claim.State.restored" xml:space="preserve"><value>Ваш старый профиль {0} восстановлен ({1}).</value></data>
@@ -1716,6 +1712,7 @@
   <data name="Signin.Steam" xml:space="preserve"><value>Войти через Steam</value></data>
   <data name="Signin.LinkExpired" xml:space="preserve"><value>Вход не был подтверждён вовремя. Попробуйте ещё раз.</value></data>
   <data name="Signin.LinkFailed" xml:space="preserve"><value>Не удалось связаться с сервером. Попробуйте ещё раз.</value></data>
+  <data name="Session.Unreachable" xml:space="preserve"><value>Сервер недоступен, повторяем попытку…</value></data>
   <data name="Alert.NotNow" xml:space="preserve"><value>Не сейчас</value></data>
   <data name="Check.Ok" xml:space="preserve"><value>Проверка игры: всё в порядке</value></data>
   <data name="Check.Game.NotFound" xml:space="preserve"><value>Игра не найдена.</value></data>
@@ -1739,7 +1736,10 @@
   <data name="Check.FixDisplay" xml:space="preserve"><value>Использовать режим моего экрана</value></data>
   <data name="Check.Dlls.Extra" xml:space="preserve"><value>В папке игры лежат файлы, которые не относятся к игре: {0}. Графические утилиты и моды, помещённые туда, могут помешать запуску игры. Уберите их из папки и запустите игру снова.</value></data>
   <data name="Check.Dlls.Changed" xml:space="preserve"><value>Файлы игры были изменены: {0}. Это может помешать запуску игры. В Steam откройте Свойства, Установленные файлы, Проверить целостность файлов игры.</value></data>
+  <data name="Check.Dlls.Missing" xml:space="preserve"><value>Не хватает файлов игры: {0}. Это может помешать запуску игры. В Steam откройте Свойства, Установленные файлы, Проверить целостность файлов игры.</value></data>
   <data name="Check.Running" xml:space="preserve"><value>Игра уже запущена: закройте её, затем запустите отсюда.</value></data>
+  <data name="Check.Runtime.Missing" xml:space="preserve"><value>Игре нужен компонент, которого нет на этом компьютере: {0} (отсутствует {1}).</value></data>
+  <data name="Check.Content.UserName" xml:space="preserve"><value>Не удалось загрузить контент события: в имени пользователя Windows есть буквы, которые игра не может прочитать.</value></data>
   <data name="Check.OpenSteam" xml:space="preserve"><value>Открыть Steam</value></data>
   <data name="Check.SeeAll" xml:space="preserve"><value>Показать все</value></data>
   <data name="Check.Title" xml:space="preserve"><value>Проверка игры</value></data>
@@ -1752,8 +1752,10 @@
   <data name="Check.Name.disk" xml:space="preserve"><value>Место на диске</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Игра не запущена</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>Файлы в папке игры</value></data>
+  <data name="Check.Name.runtime" xml:space="preserve"><value>Компоненты игры</value></data>
   <data name="Check.Name.exe" xml:space="preserve"><value>Программный файл игры</value></data>
   <data name="Check.Name.display" xml:space="preserve"><value>Экран</value></data>
+  <data name="Check.Name.content" xml:space="preserve"><value>Контент события</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Предупреждение</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Мешает запуску</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Найдена прежняя настройка</value></data>
@@ -1812,7 +1814,6 @@
   <data name="Report.Holds" xml:space="preserve"><value>В отчёте эти файлы:</value></data>
   <data name="Report.Missing" xml:space="preserve"><value>Эти файлы не удалось прочитать, они не включены:</value></data>
   <data name="Report.Save" xml:space="preserve"><value>Сохранить</value></data>
-  <data name="Report.Send" xml:space="preserve"><value>Отправить</value></data>
   <data name="Report.Sending" xml:space="preserve"><value>Отправка…</value></data>
   <data name="Report.Saved" xml:space="preserve"><value>Сохранено как {0}</value></data>
   <data name="Report.Sent" xml:space="preserve"><value>Отправлено.</value></data>
@@ -1831,7 +1832,7 @@
   <data name="Report.ErrSignIn" xml:space="preserve"><value>Вы не вошли в систему. Войдите снова и повторите попытку.</value></data>
   <data name="Report.ErrFormat" xml:space="preserve"><value>Сервер сообщества не принял отчёт.</value></data>
   <data name="Report.ErrSize" xml:space="preserve"><value>Отчёт слишком велик для отправки. Сохраните его вместо этого.</value></data>
-  <data name="Report.ErrLimit" xml:space="preserve"><value>Один отчёт уже отправляется, или за последние 24 часа вы отправили десять. Повторите попытку позже.</value></data>
+  <data name="Report.ErrLimit" xml:space="preserve"><value>Один отчёт уже отправляется, или за последние 24 часа вы отправили 10. Повторите попытку позже.</value></data>
   <data name="Report.ErrDisk" xml:space="preserve"><value>На сервере сообщества сейчас нет места для отчётов. Сохраните отчёт вместо этого.</value></data>
   <data name="Report.ErrSave" xml:space="preserve"><value>Не удалось сохранить отчёт в «Загрузки». Отправьте его вместо этого.</value></data>
   <data name="Report.ErrNetwork" xml:space="preserve"><value>Не удалось связаться с сервером сообщества. Повторите попытку или сохраните отчёт вместо этого.</value></data>
@@ -1855,14 +1856,30 @@
   <data name="Exit.Title" xml:space="preserve"><value>Игра сразу закрылась</value></data>
   <data name="Exit.Steam" xml:space="preserve"><value>Игру не удалось запустить ни через Steam, ни без него.</value></data>
   <data name="Exit.Blocked" xml:space="preserve"><value>Windows заблокировала игру.</value></data>
-  <data name="Exit.BlockedHow" xml:space="preserve"><value>Разрешите её в Безопасности Windows (Smart App Control или ваша программа защиты).</value></data>
-  <data name="Exit.Runtime" xml:space="preserve"><value>Не хватает компонента Windows, который нужен игре.</value></data>
+  <data name="Exit.BlockedHow" xml:space="preserve"><value>Smart App Control или другое правило управления приложениями Windows не дало запуститься одному из файлов игры. Windows проверяет такие файлы в интернете и может позже разрешить тот же файл, поэтому попробуйте ещё раз через некоторое время. Безопасность Windows, «Управление приложениями и браузером», показывает, включён ли Smart App Control. Исключения для одной программы в нём нет: блокировка снимается только его отключением для всего компьютера, а это снижает защиту компьютера.</value></data>
+  <data name="Exit.BlockedChanged" xml:space="preserve"><value>Сначала проверьте файлы игры в Steam: эти были изменены, и, возможно, Windows блокирует один из них: {0}</value></data>
+  <data name="Exit.Denied" xml:space="preserve"><value>Windows или программа защиты не пустила саму игру (отказано в доступе).</value></data>
+  <data name="Exit.DeniedSteps" xml:space="preserve"><value>1. Один раз запустите игру от имени администратора: если так она запустится, дело в правах доступа.
+2. Безопасность Windows, «Управление приложениями и браузером», Smart App Control: посмотрите, включён ли он.
+3. Просмотр событий, Microsoft, Windows, CodeIntegrity, Operational: посмотрите записи за время этого запуска.
+4. Иначе файл покажет Process Monitor (фильтр: программный файл игры, результат ACCESS DENIED).</value></data>
+  <data name="Exit.DeniedFile" xml:space="preserve"><value>Windows отказала игре в доступе к нужному ей файлу: {0}</value></data>
+  <data name="Exit.DeniedGame" xml:space="preserve"><value>Удалите только этот файл в папке игры, ни в коем случае не одноимённый файл в папке Windows. Затем проверьте файлы игры в Steam: новая копия получит обычные права папки.</value></data>
+  <data name="Exit.DeniedMod" xml:space="preserve"><value>Это не файл самой игры, поэтому проверка в Steam его не вернёт. Удалите мод, к которому он относится, или восстановите этот файл из мода. Речь только о копии в папке игры, а не об одноимённом файле в папке Windows.</value></data>
+  <data name="Exit.DeniedSystem" xml:space="preserve"><value>Не удаляйте его. Сбросьте его права доступа или снова установите компоненты игры.</value></data>
+  <data name="Exit.Runtime" xml:space="preserve"><value>Не хватает компонента, который нужен игре, или он не того типа.</value></data>
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Установить компоненты игры</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Игра закрылась сама до начала охоты.</value></data>
   <data name="Exit.DxvkOff" xml:space="preserve"><value>Игра закрылась при запуске с производительным отрисовщиком, поэтому он отключён на этом ПК. Включить его снова можно в Настройках игры.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Отправьте отчёт о проблеме, чтобы мы могли разобраться.</value></data>
   <data name="Exit.ClockAhead" xml:space="preserve"><value>Часы вашего ПК спешат на {0}: включите автоматическое обновление времени.</value></data>
   <data name="Exit.ClockBehind" xml:space="preserve"><value>Часы вашего ПК отстают на {0}: включите автоматическое обновление времени.</value></data>
+  <data name="Clock.Behind" xml:space="preserve"><value>Часы вашего ПК отстают на {0}. Примерно через 15 минут охоты ничего больше не сохраняется.
+
+Как исправить: откройте «Параметры Windows &gt; Время и язык &gt; Дата и время», включите «Установить время автоматически» и «Установить часовой пояс автоматически», затем нажмите «Синхронизировать». Затем запустите снова.</value></data>
+  <data name="Clock.Ahead" xml:space="preserve"><value>Часы вашего ПК спешат на {0}. Тогда игра может закрыться сразу после запуска или ничего не сохранить.
+
+Как исправить: откройте «Параметры Windows &gt; Время и язык &gt; Дата и время», включите «Установить время автоматически» и «Установить часовой пояс автоматически», затем нажмите «Синхронизировать». Затем запустите снова.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Файл игры был заменён (часто steam_api.dll или DLL мода). Проверьте целостность файлов игры в Steam.</value></data>
   <data name="Exit.Verify" xml:space="preserve"><value>Проверить файлы игры в Steam</value></data>
   <data name="Exit.Crash" xml:space="preserve"><value>Игра остановилась.</value></data>
@@ -1877,6 +1894,7 @@
   <data name="Exit.NoWindow" xml:space="preserve"><value>Игра не открыла окно, поэтому лаунчер её закрыл. Обновите драйвер видеокарты, закройте другие копии игры и запустите её снова. Если это повторится, отправьте отчёт о проблеме.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Игра была закрыта во время начала охоты. Это может занять до 30 секунд, пока игра ищет ваш роутер, и её окно может не отвечать. Запустите игру снова и подождите.</value></data>
   <data name="Exit.DirectCut" xml:space="preserve"><value>Сервер ответил, но его ответ так и не дошёл до игры. Похоже, ваша сеть обрывает большие загрузки с хоста нашего сервера (Cloudflare). Поможет VPN в режиме полного туннеля (TUN) или Cloudflare WARP; приложение VPN в режиме прокси охватывает только лаунчер, но не игру.</value></data>
+  <data name="Exit.DirectTimeout" xml:space="preserve"><value>Время ожидания соединения игры с сервером истекло. Возможно, ваша сеть блокирует или обрывает трафик к хосту нашего сервера (Cloudflare). Может помочь VPN в режиме полного туннеля (TUN) или Cloudflare WARP; приложение VPN в режиме прокси охватывает только лаунчер, но не игру.</value></data>
   <data name="Exit.Mods" xml:space="preserve"><value>Игра вылетела из-за файлов модов в её папке: {0}.</value></data>
   <data name="Exit.MoveMods" xml:space="preserve"><value>Убрать их</value></data>
   <data name="Exit.RestoreMods" xml:space="preserve"><value>Вернуть их</value></data>
@@ -1900,18 +1918,18 @@
   <data name="Mods.AskAgain" xml:space="preserve"><value>Спрашивать снова</value></data>
   <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Игра показывает «Error!» на своих страницах или закрывается при запуске</value></data>
   <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Моды и графические утилиты кладут файлы рядом с игрой (например, d3d9.dll, winmm.dll или плагины .asi). На некоторых ПК они мешают запуску игры или через несколько секунд приводят к ошибке «Error!» в инвентаре, на карте и в меню Esc. Если в папке игры есть такие файлы, при запуске игры они перечисляются и предлагается «{2}»: файлы уходят в отдельную папку резервной копии, ничего не удаляется, и игра запускается. «{3}» запускает игру с ними. Чтобы вернуть их: {0}, «{1}».</value></data>
-  <data name="Launch.NoRuntimes" xml:space="preserve"><value>В папке игры нет компонентов для установки: проверьте файлы игры в Steam.</value></data>
+  <data name="Launch.NoRuntimes" xml:space="preserve"><value>В папке игры нет компонентов для установки: проверьте файлы игры в Steam или установите сами Microsoft Visual C++ 2010 Redistributable (x86) и DirectX End-User Runtime (June 2010).</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Готово</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Запускать игру через Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Сворачивать лаунчер, пока идёт игра</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Производительный отрисовщик (бета)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Примерно на 20 % больше FPS и меньше вылетов из-за нехватки памяти. Использует примерно на 1 ГБ больше видеопамяти. Отключите, если картинка выглядит неправильно или видеопамяти мало.</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Рисует игру через Vulkan. На нашем тестовом компьютере это дало примерно на 20 % больше FPS, и игре реже не хватает памяти.
+Занимает больше видеопамяти, чем обычный рендерер. Выключите, если картинка выглядит неправильно или игра начинает подтормаживать.</value></data>
   <data name="GameSettings.DxvkNo" xml:space="preserve"><value>Этот ПК не может его запустить, поэтому игра запустится без него. Результат проверки: {0}</value></data>
   <data name="GameSettings.DxvkOldDriver" xml:space="preserve"><value>Драйвер видеокарты слишком старый для этого отрисовщика (нужен Vulkan 1.4): обновите его. До тех пор игра запускается без него. Результат проверки: {0}</value></data>
   <data name="GameSettings.MsaaDxvk" xml:space="preserve"><value>Производительный рендерер допускает не более 4x: при 8x прицеливание над листвой снижает FPS.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Изменить…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Язык игры</value></data>
-  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Язык меню и страниц игры. Вступит в силу при следующем запуске.</value></data>
   <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Язык при следующем запуске: {0}. Некоторые тексты игры есть только на английском.</value></data>
   <data name="GameSettings.Units" xml:space="preserve"><value>Единицы измерения</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Метрические (м, кг)</value></data>
@@ -1920,6 +1938,43 @@
   <data name="GameSettings.TimeZoneAuto" xml:space="preserve"><value>Автоматически (браузер)</value></data>
   <data name="GameSettings.DateFormat" xml:space="preserve"><value>Формат даты</value></data>
   <data name="GameSettings.TimeFormat" xml:space="preserve"><value>Формат времени</value></data>
+  <data name="GameSettings.Quality" xml:space="preserve"><value>Качество графики</value></data>
+  <data name="GameSettings.Advanced" xml:space="preserve"><value>Дополнительные настройки</value></data>
+  <data name="GameSettings.GroupDisplay" xml:space="preserve"><value>Экран и графика</value></data>
+  <data name="GameSettings.GroupLanguage" xml:space="preserve"><value>Язык и единицы измерения</value></data>
+  <data name="GameSettings.GroupDetails" xml:space="preserve"><value>Параметры графики</value></data>
+  <data name="GameSettings.GroupStart" xml:space="preserve"><value>Запуск игры</value></data>
+  <data name="GameSettings.GroupInGame" xml:space="preserve"><value>В игре</value></data>
+  <data name="GameSettings.GroupDates" xml:space="preserve"><value>Дата и время</value></data>
+  <data name="GameSettings.GroupFiles" xml:space="preserve"><value>Файлы и восстановление</value></data>
+  <data name="GameSettings.SaveFirst" xml:space="preserve"><value>Сначала сохраните изменения или отмените их.</value></data>
+  <data name="GameSettings.Custom" xml:space="preserve"><value>Своё</value></data>
+  <data name="GameSettings.AboutHint" xml:space="preserve"><value>Наведите указатель на настройку, чтобы узнать, что она делает.</value></data>
+  <data name="GameSettings.AboutDisplay" xml:space="preserve"><value>Без рамки: занимает весь экран в его собственном разрешении. Alt+Tab переключает сразу.
+Полный экран: экран занят только игрой. Переключение из неё занимает больше времени.
+В окне: игра идёт в обычном окне.</value></data>
+  <data name="GameSettings.AboutResolution" xml:space="preserve"><value>Сколько пикселей рисует игра и сколько раз в секунду обновляется экран. С низким разрешением игра идёт быстрее, но картинка менее чёткая.</value></data>
+  <data name="GameSettings.AboutQuality" xml:space="preserve"><value>Задаёт вместе сложность ландшафта, качество текстур и качество теней. Ниже: игра идёт быстрее, выше: выглядит лучше.
+Своё: все три заданы по отдельности в дополнительных настройках.</value></data>
+  <data name="GameSettings.AboutUnits" xml:space="preserve"><value>Расстояния и вес в игре, лаунчере и на сайте: метры и килограммы или ярды и фунты.</value></data>
+  <data name="GameSettings.AboutTexture" xml:space="preserve"><value>Насколько чётко вблизи выглядят земля, растения и животные. Действует со следующего запуска.</value></data>
+  <data name="GameSettings.AboutShadow" xml:space="preserve"><value>Насколько чёткие тени. Каждая ступень удваивает их детальность и сильнее нагружает видеокарту.</value></data>
+  <data name="GameSettings.AboutMsaa" xml:space="preserve"><value>Сглаживает зубчатые края. Чем выше значение, тем чище картинка, но тем ниже частота кадров.</value></data>
+  <data name="GameSettings.AboutAniso" xml:space="preserve"><value>Сохраняет чёткость земли, когда вы смотрите на неё под острым углом, например на тропу далеко впереди.</value></data>
+  <data name="GameSettings.AboutVsync" xml:space="preserve"><value>Не даёт изображению разрываться при поворотах. Частота кадров тогда не превышает частоту обновления экрана.</value></data>
+  <data name="GameSettings.AboutFolder" xml:space="preserve"><value>Папка, из которой лаунчер запускает игру. Измените её, если лаунчер нашёл не ту или у вас несколько копий.</value></data>
+  <data name="GameSettings.AboutSteam" xml:space="preserve"><value>Включено: игра запускается через Steam.
+Выключено: лаунчер запускает её напрямую.</value></data>
+  <data name="GameSettings.AboutMinimize" xml:space="preserve"><value>Во время охоты лаунчер сворачивается на панель задач и возвращается, когда игра закрывается. Выключите, чтобы он оставался открытым, например на втором экране.</value></data>
+  <data name="GameSettings.AboutHints" xml:space="preserve"><value>Показывает в игре подсказки о том, что вы сейчас делаете. Полезно новичкам.</value></data>
+  <data name="GameSettings.AboutAudio" xml:space="preserve"><value>Даёт игре примерно на 30 МБ больше памяти для звука. Не включайте, если игре не хватает памяти. Действует со следующего запуска.</value></data>
+  <data name="GameSettings.AboutTimeZone" xml:space="preserve"><value>Часовой пояс времени в лаунчере и на сайте. Автоматически: пояс этого компьютера.</value></data>
+  <data name="GameSettings.AboutDates" xml:space="preserve"><value>Как пишутся даты в лаунчере и на сайте.</value></data>
+  <data name="GameSettings.AboutTimes" xml:space="preserve"><value>Как пишется время в лаунчере и на сайте.</value></data>
+  <data name="GameSettings.AboutSteamOption" xml:space="preserve"><value>Кнопка «Играть» в Steam будет открывать этот лаунчер.</value></data>
+  <data name="GameSettings.AboutLogfiles" xml:space="preserve"><value>Открывает папку, куда игра пишет свои журналы. Полезно, когда вы сообщаете о проблеме.</value></data>
+  <data name="GameSettings.AboutLauncherCache" xml:space="preserve"><value>Удаляет страницы и картинки, которые лаунчер хранит на этом компьютере. Попробуйте, если лаунчер выглядит неправильно. Вы останетесь в аккаунте.</value></data>
+  <data name="GameSettings.AboutGameCache" xml:space="preserve"><value>Удаляет страницы, которые игра хранит на этом компьютере. Попробуйте, если меню в игре выглядят неправильно или пусты. Сначала закройте игру.</value></data>
   <data name="Servers.WhyHostNetwork" xml:space="preserve"><value>Сеть хозяина</value></data>
   <data name="Servers.WhyPunch" xml:space="preserve"><value>Пока недоступна</value></data>
   <data name="Join.HostNetwork" xml:space="preserve"><value>Вы не можете присоединиться к этой игре: подключение хозяина не поддерживается (игра не может подключаться по IPv6). Попросите хозяина обновить лаунчер и запустить игру заново.</value></data>
@@ -1972,7 +2027,7 @@
   <data name="Help.Faq.Steam.Link" xml:space="preserve"><value>Открыть ваши лицензии Steam</value></data>
   <data name="Help.Faq.Install.Title" xml:space="preserve"><value>Windows пишет «Система Windows защитила ваш компьютер» при установке лаунчера</value></data>
   <data name="Help.Faq.Old.Title" xml:space="preserve"><value>Я играл раньше: как вернуть старый профиль?</value></data>
-  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Войдите через аккаунт Steam, с которого вы играете. При первом входе выберите «{0}»; позже откройте {2}, затем {1} и выберите «{3}». Введите своё старое имя охотника и найдите его. Заявка возвращает предметы, навыки, достижения, трофеи, домики, комплекты, миссии и статистику, но не кошелёк. Одна заявка на аккаунт.</value></data>
+  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Войдите через аккаунт Steam, с которого вы играете. При первом входе выберите «{0}»; позже откройте {2}, затем {1} и выберите «{3}». Введите своё старое имя охотника и найдите его. Заявка возвращает предметы, навыки, достижения, трофеи, домики и статистику, но не кошелёк. Старые сохранённые комплекты снаряжения и миссии берутся только из zip с вашей собственной резервной копией; миссии, выполненные здесь, остаются. Одна заявка на аккаунт.</value></data>
   <data name="Help.Faq.Old.Low" xml:space="preserve"><value>Игроков с HunterScore больше 500 находят чаще всего. Профиля ниже 500, вероятно, нет в архиве, и тогда вы начинаете как новый охотник. Если у вас остался zip резервной копии, сделанный инструментом резервного копирования, загрузите его там же: оператор проверит его вручную.</value></data>
   <data name="Help.Faq.Net.Title" xml:space="preserve"><value>Картинки остаются пустыми или игра не подключается</value></data>
   <data name="Help.Faq.Net.Text" xml:space="preserve"><value>У некоторых интернет-провайдеров большие ответы сервера не доходят: лаунчер показывает пустые подписанные рамки вместо картинок или игра зависает на чёрном экране. Сначала перезапустите лаунчер. Если не помогло, игрокам помогал VPN, например Cloudflare WARP. Потом напишите нам в Discord, из какой вы страны и у какого провайдера, чтобы мы разобрались.</value></data>
@@ -1984,6 +2039,7 @@
   <data name="Referral.CopyLink" xml:space="preserve"><value>Копировать ссылку-приглашение</value></data>
   <data name="Referral.Copied" xml:space="preserve"><value>Скопировано</value></data>
   <data name="Referral.Share" xml:space="preserve"><value>Отправьте ссылку другу. Когда он зарегистрируется и введёт ваш код, его прогресс появится на странице приглашений.</value></data>
+  <data name="Referral.FriendsOnly" xml:space="preserve"><value>Делитесь своим кодом с друзьями, а не в играх других игроков.</value></data>
   <data name="Referral.Progress" xml:space="preserve"><value>Посмотреть прогресс приглашённых</value></data>
   <data name="Referral.Summary" xml:space="preserve"><value>Приглашённых, выполнивших условия: {0} · следующий уровень награды: {1}</value></data>
   <data name="Referral.SummaryAll" xml:space="preserve"><value>Приглашённых, выполнивших условия: {0} · все уровни наград достигнуты</value></data>
@@ -2055,6 +2111,7 @@
   <data name="GM.Full" xml:space="preserve"><value>Ваша кормушка полна</value></data>
   <data name="GM.AtLimit" xml:space="preserve"><value>Уже содержит {0}; увеличьте "{1}".</value></data>
   <data name="GM.ActiveFrom" xml:space="preserve"><value>Активна с {0}</value></data>
+  <data name="GM.PenaltyUntil" xml:space="preserve"><value>Штраф до {0}</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Приманка</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Статус</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>ПОЖЕРТВОВАНИЯ</value></data>
@@ -2354,6 +2411,16 @@
   <data name="Legacy.Refused" xml:space="preserve"><value>Не удалено (окно Windows было отклонено): {0}. Это больше ни на что не влияет: игра не использует эти имена, а центр сертификации ничего не может подписать (его ключ уничтожен при создании) и действует только для старых имён серверов игры. Удалить это можно позже в «Настройках».</value></data>
   <data name="Launch.NoDirect" xml:space="preserve"><value>Сервер сообщества ещё не готов к этому лаунчеру, поэтому игра не может запуститься. Попробуйте позже.</value></data>
   <data name="Launch.TooOld" xml:space="preserve"><value>Ваш лаунчер слишком старый: скачайте новый.</value></data>
+  <data name="Update.Checking" xml:space="preserve"><value>Поиск более нового лаунчера…</value></data>
+  <data name="Update.Progress" xml:space="preserve"><value>Обновление лаунчера… {0}%</value></data>
+  <data name="Update.Ready" xml:space="preserve"><value>Новый лаунчер скачан.</value></data>
+  <data name="Update.RestartNow" xml:space="preserve"><value>Перезапустить сейчас</value></data>
+  <data name="Update.Blocked" xml:space="preserve"><value>Запущена копия игры ({0}), поэтому лаунчер не может обновиться. Закройте её и попробуйте снова.</value></data>
+  <data name="Update.Failed" xml:space="preserve"><value>Лаунчеру не удалось проверить наличие обновления: {0}</value></data>
+  <data name="Update.None" xml:space="preserve"><value>Более новый лаунчер пока не найден.</value></data>
+  <data name="Update.BlockedUnnamed" xml:space="preserve"><value>Запущена копия игры, поэтому лаунчер не может обновиться. Закройте её и попробуйте снова.</value></data>
+  <data name="Update.DownloadFailed" xml:space="preserve"><value>Не удалось скачать обновление лаунчера: {0}</value></data>
+  <data name="Update.RestartBlocked" xml:space="preserve"><value>Запущена копия игры, поэтому лаунчер сейчас не может перезапуститься. Закройте её и снова нажмите «Перезапустить сейчас».</value></data>
   <data name="Launch.UnknownGame" xml:space="preserve"><value>Эта копия игры не поддерживается: её исполняемый файл не тот, который знает лаунчер. Проверьте файлы игры в Steam и запустите её снова.</value></data>
   <data name="Exit.NoConnect" xml:space="preserve"><value>Игре не удалось подключиться к серверу сообщества, хотя сервер отвечает лаунчеру.</value></data>
   <data name="Menu.Rewards" xml:space="preserve"><value>НАГРАДЫ</value></data>
@@ -2385,6 +2452,7 @@
   <data name="Card.Accent" xml:space="preserve"><value>Цвет акцента</value></data>
   <data name="Card.Opacity" xml:space="preserve"><value>Непрозрачность фона</value></data>
   <data name="Card.Mark" xml:space="preserve"><value>Показывать знак сервера</value></data>
+  <data name="Card.TrophyFeed" xml:space="preserve"><value>Публиковать мои трофейные снимки в Discord</value></data>
   <data name="Card.Reset" xml:space="preserve"><value>Сбросить по умолчанию</value></data>
   <data name="Card.Group.Position" xml:space="preserve"><value>Положение и компоновка</value></data>
   <data name="Card.Group.Text" xml:space="preserve"><value>Текст</value></data>
@@ -2402,4 +2470,51 @@
   <data name="Card.Shadow" xml:space="preserve"><value>Тень текста</value></data>
   <data name="Card.Drag" xml:space="preserve"><value>Перетащите карточку по изображению или переместите её клавишами со стрелками.</value></data>
   <data name="Card.Failed" xml:space="preserve"><value>Не удалось сохранить или скачать карточку. Попробуйте ещё раз.</value></data>
+  <data name="Events.AllChances" xml:space="preserve"><value>Все шансы</value></data>
+  <data name="Events.AllComps" xml:space="preserve"><value>Все конкурсы ({0})</value></data>
+  <data name="Events.AllMaps" xml:space="preserve"><value>Все карты</value></data>
+  <data name="Events.AllObjectives" xml:space="preserve"><value>Все цели ({0})</value></data>
+  <data name="Events.AnimalsLede" xml:space="preserve"><value>На картах события живут особые животные. Шанс относится к животным этого вида.</value></data>
+  <data name="Events.CompWhole" xml:space="preserve"><value>Всё событие</value></data>
+  <data name="Events.GiftAt" xml:space="preserve"><value>Также подарок сообщества при {0} подарках</value></data>
+  <data name="Events.GiftsTitle" xml:space="preserve"><value>Подарки сообщества</value></data>
+  <data name="Events.HideDone" xml:space="preserve"><value>Выполнено целей: {0} · скрыть</value></data>
+  <data name="Events.ShowDone" xml:space="preserve"><value>Выполнено целей: {0} · показать</value></data>
+  <data name="Events.HighestOnly" xml:space="preserve"><value>Выплачивается только высший достигнутый уровень, а не сумма уровней.</value></data>
+  <data name="Events.LiveComps" xml:space="preserve"><value>Идущие конкурсы</value></data>
+  <data name="Events.MissionNo" xml:space="preserve"><value>Миссия {0}</value></data>
+  <data name="Events.MyCampaign" xml:space="preserve"><value>Кампания</value></data>
+  <data name="Events.MyEvent" xml:space="preserve"><value>Моё событие</value></data>
+  <data name="Events.MyNone" xml:space="preserve"><value>пока нет</value></data>
+  <data name="Events.christmas.MyCount" xml:space="preserve"><value>Олени</value></data>
+  <data name="Events.halloween.MyCount" xml:space="preserve"><value>Свиньи</value></data>
+  <data name="Events.MyCount" xml:space="preserve"><value>Звери</value></data>
+  <data name="Events.DailyDays" xml:space="preserve"><value>{0} из {1} дней</value></data>
+  <data name="Events.MyQualified" xml:space="preserve"><value>квалифицирован</value></data>
+  <data name="Events.CompEndsIn" xml:space="preserve"><value>Заканчивается через {0}</value></data>
+  <data name="Events.CoatChance" xml:space="preserve"><value>Самый редкий – {0}: {1} %</value></data>
+  <data name="Events.TopThree" xml:space="preserve"><value>Тройка лидеров</value></data>
+  <data name="Events.MyPresents" xml:space="preserve"><value>Подарки</value></data>
+  <data name="Events.MyReward" xml:space="preserve"><value>Награда сейчас</value></data>
+  <data name="Events.Of" xml:space="preserve"><value>{0} из {1}</value></data>
+  <data name="Events.OpenStore" xml:space="preserve"><value>Открыть в магазине</value></data>
+  <data name="Events.RewardItems" xml:space="preserve"><value>предметы</value></data>
+  <data name="Events.RewardNow" xml:space="preserve"><value>Награда сейчас: {0} em$ · только высший уровень</value></data>
+  <data name="Events.RewardNowShort" xml:space="preserve"><value>Награда сейчас: {0} em$</value></data>
+  <data name="Events.Setting" xml:space="preserve"><value>Настройка</value></data>
+  <data name="Events.StoreLede" xml:space="preserve"><value>Предметы события, пока оно идёт.</value></data>
+  <data name="Events.TabAnimals" xml:space="preserve"><value>Животные</value></data>
+  <data name="Events.TabCampaign" xml:space="preserve"><value>Кампания и подарки</value></data>
+  <data name="Events.TabOverview" xml:space="preserve"><value>Обзор</value></data>
+  <data name="Events.TabStore" xml:space="preserve"><value>Магазин</value></data>
+  <data name="Events.ToNext" xml:space="preserve"><value>{0} до следующего уровня</value></data>
+  <data name="Events.WhereTitle" xml:space="preserve"><value>Где охотиться</value></data>
+  <data name="Events.Coat.midnight" xml:space="preserve"><value>Полночь</value></data>
+  <data name="Events.Coat.nordic" xml:space="preserve"><value>Северный</value></data>
+  <data name="Events.Coat.frost" xml:space="preserve"><value>Иней</value></data>
+  <data name="Events.Coat.royal" xml:space="preserve"><value>Королевский</value></data>
+  <data name="Events.Coat.common" xml:space="preserve"><value>Обычный</value></data>
+  <data name="Events.Coat.clarice" xml:space="preserve"><value>Окрас Кларис</value></data>
+  <data name="Events.Replaces.moose" xml:space="preserve"><value>Заменяет всех лосей на своих картах</value></data>
+  <data name="Events.Replaces.roe" xml:space="preserve"><value>Заменяет всех косуль на своих картах</value></data>
 </root>

@@ -27,6 +27,9 @@ public sealed class ModalService(RunningGame? game = null, ILegacyCleanupService
     /// <summary>Raised when a run starts or ends (<see cref="RunningGame.Changed"/>, any thread): a page built again in the middle of a start redraws its start panel.</summary>
     public event Action GameChanged { add => game.Changed += value; remove => game.Changed -= value; }
 
+    /// <summary>Raised when the running game showed a mission message (<see cref="RunningGame.MissionsChanged"/>, any thread).</summary>
+    public event Action MissionsChanged { add => game.MissionsChanged += value; remove => game.MissionsChanged -= value; }
+
     // a click on the backdrop closes these (as in the old app); the language and alert dialogs do not (D-SHELL-5), nor the game settings.
     // The join map has a full-window layer of its own inside the dialog.
     static readonly Type[] CloseOnBackdrop = [typeof(BankModal), typeof(BuyModal), typeof(VideoModal), typeof(GameStartedModal), typeof(EventModal), typeof(ModsAtPlayDialog)];
@@ -89,6 +92,11 @@ public sealed class ModalService(RunningGame? game = null, ILegacyCleanupService
     public async Task<bool> LowDiskFirst(ILauncherBridge bridge, Microsoft.Extensions.Localization.IStringLocalizer l) =>
         await Task.Run(bridge.LowSystemDisk) is not { } low || await Confirm(l.Text(low), yes: l["Maintenance.StartAnyway"].Value, no: l["Dialog.Cancel"].Value);
 
+    /// <summary>Before a game start with the PC's clock more than a few minutes off the server's (#1748): what goes wrong and how to set the clock, in a Yes/No dialog: Start anyway starts, Cancel does not. False when the start must not go on; true at once with the clock in step or not measured.</summary>
+    public async Task<bool> ClockFirst(ILauncherBridge bridge, Microsoft.Extensions.Localization.IStringLocalizer l) =>
+        bridge.ClockOff() is not { } off || await Confirm(l[off < TimeSpan.Zero ? "Clock.Behind" : "Clock.Ahead", l.HoursMinutes((int)Math.Round(off.Duration().TotalMinutes))].Value,
+            yes: l["Maintenance.StartAnyway"].Value, no: l["Dialog.Cancel"].Value);
+
     /// <summary>Before a hunt starts (docs/server.md#planned-downtime): in the last <see cref="PlannedMaintenance.Soon"/> before an announced downtime the player is asked to start anyway or wait. False when the start must not go on; true at once
     /// when no downtime is that near or the server does not answer.</summary>
     public async Task<bool> MaintenanceFirst(IMaintenanceService service, Microsoft.Extensions.Localization.IStringLocalizer l)
@@ -144,9 +152,13 @@ public sealed class ModalService(RunningGame? game = null, ILegacyCleanupService
 
     public void Alert(string text) => Show<AlertDialog>(new Dictionary<string, object?> { ["Text"] = text }, "alert");
 
-    /// <summary>A refused game start: the text of its error key and, when the install check that refused it has a fix, that fix's button (<see cref="StartFailedDialog"/>).</summary>
-    public void StartFailed(Result r) =>
-        Show<StartFailedDialog>(new Dictionary<string, object?> { [nameof(StartFailedDialog.Error)] = r.Error ?? "Launch.Failed", [nameof(StartFailedDialog.Link)] = r.Link }, "alert");
+    /// <summary>A refused game start: the text of its error key and, when the install check that refused it has a fix, that fix's button (<see cref="StartFailedDialog"/>); one whose game ended with a code that names its cause
+    /// (<see cref="Result.Exit"/>, #1930) opens that cause's <see cref="GameExitDialog"/>.</summary>
+    public void StartFailed(Result r)
+    {
+        if (r.Exit is { } exit) Show<GameExitDialog>(new Dictionary<string, object?> { [nameof(GameExitDialog.Exit)] = exit }, "alert");
+        else Show<StartFailedDialog>(new Dictionary<string, object?> { [nameof(StartFailedDialog.Error)] = r.Error ?? "Launch.Failed", [nameof(StartFailedDialog.Link)] = r.Link }, "alert");
+    }
 
     bool closingGame;
     volatile bool gameClosedByPlayer; // the close button ends the watched game: its exit is no news, the next start's is
@@ -156,7 +168,7 @@ public sealed class ModalService(RunningGame? game = null, ILegacyCleanupService
     int watch; // the start whose exit is the news: an older start's watcher, finishing late, says nothing
 
     /// <summary>The button of an install check (<see cref="InstallCheck.Fix"/>): the "Game folder" window, Steam, closing the running game
-    /// (<paramref name="closed"/> runs once it is closed: a refused start's dialog tells so; the player starts again from the page), or the display's current mode written into the graphics file (a failure is shown like a refused start).</summary>
+    /// (<paramref name="closed"/> runs once it is closed: a refused start's dialog tells so; the player starts again from the page), the game's components installed, or the display's current mode written into the graphics file (a failure is shown like a refused start).</summary>
     public async Task FixAsync(string fix, ILauncherBridge bridge, Action? closed = null)
     {
         switch (fix)
@@ -166,6 +178,7 @@ public sealed class ModalService(RunningGame? game = null, ILegacyCleanupService
             case "open-steam": bridge.OpenExternal("steam://open/main"); break;
             // the launcher puts its steam_app_id (settings.json) in place of the placeholder
             case "verify-files": bridge.OpenExternal("steam://nav/games/details/{steam_app_id}"); break;
+            case "install-runtimes": if (bridge.RunGameRuntimes() is { Ok: false } none) StartFailed(none); break;
             case "fix-display": if (bridge.FixDisplay() is { Ok: false } failed) StartFailed(failed); break;
             case "close-game" when !closingGame: // a second click while it closes would stop it twice
                 closingGame = gameClosedByPlayer = true;
@@ -294,7 +307,8 @@ public sealed class ModalService(RunningGame? game = null, ILegacyCleanupService
     /// <summary>Yes/No dialog; true for Yes. With <paramref name="wait"/> seconds, Yes stays disabled with the seconds left on it until they have passed (the focus is on No); <paramref name="yes"/> and <paramref name="no"/> replace the buttons' texts.</summary>
     public Task<bool> Confirm(string text, int wait = 0, string? yes = null, string? no = null)
     {
-        var answer = new TaskCompletionSource<bool>();
+        // never inline: the dialog closes itself after SetResult, which would close the next question the waiting code opens (#1748)
+        var answer = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         Show<AlertDialog>(new Dictionary<string, object?> { ["Text"] = text, ["Answer"] = answer, [nameof(AlertDialog.Wait)] = wait, [nameof(AlertDialog.YesLabel)] = yes, [nameof(AlertDialog.NoLabel)] = no }, "alert");
         return answer.Task;
     }

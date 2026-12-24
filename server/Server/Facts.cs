@@ -84,6 +84,9 @@ public sealed class Facts
             foreach (var coat in coats)
                 ContentCoats[(species, Py.L(coat))] = ((string)d["base_texture"]!, (string?)d["base_texture_female"]);
         }
+        foreach (var (sp, list) in Obj("rare_coats"))
+            RareCoats[long.TryParse(sp, NumberStyles.None, CultureInfo.InvariantCulture, out var rareSpecies) ? rareSpecies : throw new InvalidDataException($"facts: rare_coats.{sp}: a species id")] =
+                list is JsonArray coatIds && coatIds.All(WholeId) ? [.. coatIds.Select(Py.L)] : throw new InvalidDataException($"facts: rare_coats.{sp}: [coat id, ...]");
         foreach (var (id, def) in Obj("client_species"))
         {
             var at = $"facts: client_species.{id}";
@@ -120,6 +123,11 @@ public sealed class Facts
     /// (the game reports the moose's and the roe deer's kill under the base species and only their shots under the variant: <see cref="State.ShotSpecies"/>).</summary>
     public void FoldEvents(JsonArray events)
     {
+        foreach (var e in events.OfType<JsonObject>())  // a carcass (<see cref="CarcassSpecies"/>) arrives under no number of its own
+            if (IsCarcass(e))
+                e["extended_species"] = CarcassSpecies;
+            else if (IsCarcassSighting(e))
+                e["species"] = CarcassSpecies;
         if (ClientSpecies.Count == 0) return;
         foreach (var e in events.OfType<JsonObject>())
         {
@@ -138,6 +146,24 @@ public sealed class Facts
 
     /// <summary>The key of a harvest event (3) or a shot event (1) that holds the species the game sent when it was a client-side species (<see cref="FoldEvents"/>), whole as sent (a non-typical rack's hundreds kept).</summary>
     public const string RawSpeciesKey = "client_species";
+
+    // The elk carcass wolves have left on the reserve (#2175): the game places it dead and a hunter can pick it up. The game gives it no species number (0, 101 and 1852142194 have arrived), so it is told by what it does send:
+    // the pick-up (event 3) by the carcass's own skin; the sighting (event 7), which names no texture, by all of coat 6, female, population 0 and an elk's weight. Population 0 is also the first reserve's deer's,
+    // so the weight is what keeps their coat 6 does out: no whitetail or mule deer doe weighs 150 kg.
+    // It is a Rocky Mountain elk on the hunt page and counts for nothing: no statistics, hunterscore, achievements, missions, challenges, competitions, bests, community goal or gm$.
+
+    public const long CarcassSpecies = 38, CarcassCoat = 6;
+    public const string CarcassTexture = "rocky_mountains_elk_tset6_dif.dds";
+
+    /// <summary>The SQL condition that the harvest page or harvest event in the JSON column <paramref name="body"/> is no carcass pick-up.</summary>
+    internal static string NotCarcass(string body) => $"json_extract({body}, '$.base_texture') IS NOT '{CarcassTexture}'";
+
+    /// <summary>Is the harvest event (or its page) <paramref name="e"/> the pick-up of a carcass? Only a harvest has a `base_texture`.</summary>
+    public static bool IsCarcass(JsonObject e) => e["base_texture"] is JsonValue t && t.TryGetValue<string>(out var name) && name == CarcassTexture;
+
+    /// <summary>Is the event <paramref name="e"/> the sighting (event 7) of a carcass?</summary>
+    public static bool IsCarcassSighting(JsonObject e) =>
+        State.Is(e["event"], 7) && State.Is(e["texture"], CarcassCoat) && State.Is(e["gender"], 1) && State.Is(e["population"], 0) && Py.IsNum(e["weight_grams"]) && Py.D(e["weight_grams"]) >= 150_000;
 
     /// <summary>The species field <paramref name="key"/> of <paramref name="node"/> as its base species, in place: a client-side species (<see cref="Folded"/>), or a species a mount model stands for with the coat in <paramref name="coatKey"/>
     /// (`coat_mounts`, reversed: the model a lodge reply names for that coat is the species it was made from). The field is read as the wire reads it (<see cref="State.WireId"/>), and keeps its kind: text stays text.</summary>
@@ -161,6 +187,11 @@ public sealed class Facts
     /// <summary>`content_coats`: the coats a game has only with the event's content, per species: `{species id: {"event": the event's name, "base_texture": the plain coat's texture name, "base_texture_female": the female's, when it differs, "coats": [coat id, ...]}}`.</summary>
     readonly Dictionary<(long Species, long Coat), (string Plain, string? Female)> ContentCoats = [];
 
+    /// <summary>`rare_coats`: the coats of each species the trophy feed posts for (#2053): albino, melanistic, piebald, leucistic and dilute coats, the species' event coats (the Yule Cat's 14 too) and the coats of `content_coats` but the commonest ones (the reindeer's Midnight 83 and Nordic 84).</summary>
+    readonly Dictionary<long, HashSet<long>> RareCoats = [];
+
+    public bool IsRareCoat(long species, long coat) => RareCoats.TryGetValue(species, out var coats) && coats.Contains(coat);
+
     /// <summary>The events that have content a game must have installed (`content_coats` or `client_species` name them).</summary>
     readonly HashSet<string> ContentEvents = [];
 
@@ -172,13 +203,14 @@ public sealed class Facts
     /// mount model of its coat (`coat_mounts`: the species id of the model, a <see cref="ClientSpecies"/> id included); any other viewer gets a coat that needs the content as the plain one (coat 0, the species' own texture, no
     /// hat texture) and no model of its own, since its game has neither: it would draw the missing-texture colour or find no model. <paramref name="mount"/> false leaves the species as it is (the placing list: the editor previews the animal as its own species). Only the reply changes: the stored kill and row keep the real coat.
     /// <paramref name="kin"/> is the client-side species a harvest's `content` record names (its typical id): a viewer with the content gets the coat's own mount model when the coat has one (`coat_mounts`: the fox's 1014, the reindeer Clarice's 1062, a model of the same animal with its accessory), else the record's species whatever the coat; without a record (an older harvest) the coat's mount model decides.</summary>
-    public void ForViewer(JsonObject details, bool content, bool mount = true, long? kin = null)
+    /// A skull (<paramref name="skull"/>) never gets an accessory model (an id of 1000 and up: the fox's hats 1014, the Clarice collar 1062, the Yule lynx 1049): the game finds a skull's features under the model id + 1000, which no type has, and does not check for none (a crash); it gets the model's own species (id − 1000) instead.
+    public void ForViewer(JsonObject details, bool content, bool mount = true, long? kin = null, bool skull = false)
     {
         if (State.WireId(details["species"], "species") is not { } species || State.WireId(details["texture_id"], "texture_id") is not { } coat) return;  // the ids as the wire reads them (text and signs included); a row the reply does not override stays as it is
         var key = (species, coat);
         if (content)
         {
-            if (mount && (CoatMounts.TryGetValue(key, out var model) ? model : kin is { } k && ClientSpecies.ContainsKey(k) ? k : (long?)null) is { } shown) details["species"] = shown;
+            if (mount && (CoatMounts.TryGetValue(key, out var model) ? model : kin is { } k && ClientSpecies.ContainsKey(k) ? k : (long?)null) is { } shown) details["species"] = skull && shown >= 1000 ? shown - 1000 : shown;
         }
         else if (ContentCoats.TryGetValue(key, out var plain))
         {
@@ -203,6 +235,9 @@ public sealed class Facts
                 throw new InvalidDataException($"{at}.{where}: {unknown} is no species of `animals`");
             return [.. a.Select(Py.L)];
         }
+        // written into the trophy row when the mission completes, for good: a name the picture route does not answer is refused here
+        if (ev["mission_trophy_image"] is { } image && !(Py.IsStr(image) && Competition.TrophyName.IsMatch(Py.Str(image))))
+            throw new InvalidDataException($"{at}.mission_trophy_image: a picture name of lower-case letters, digits and _");
         if (ev["campaign"]?["coats"] is { } own && Ids(own, "campaign.coats", false).Length == 0)
             throw new InvalidDataException($"{at}.campaign.coats: empty");
         if (ev["presents"] is { } presents)
@@ -216,8 +251,14 @@ public sealed class Facts
             if (list.Select(a => Py.Str(a!["key"])).Distinct().Count() != list.Count)
                 throw new InvalidDataException($"{at}.animals: a `key` twice");
             foreach (var a in list)
+            {
                 if (a!["reserves"] is { } r)
                     Ids(r, "animals.reserves", false);
+                // `coats`: the animal's coats and the share of the animal's kind each has, in percent (the card's chance bars); the shares add up to 100 at most
+                if (a["coats"] is { } shares && (shares is not JsonArray cl || cl.Count == 0 || cl.Any(c => c is not JsonObject co || !Py.IsStr(co["key"]) || !Py.IsNum(co["percent"]) || Py.D(co["percent"]) is <= 0 or > 100)
+                        || cl.Select(c => Py.Str(c!["key"])).Distinct().Count() != cl.Count || cl.Sum(c => Py.D(c!["percent"])) > 100.001))
+                    throw new InvalidDataException($"{at}.animals: `coats` is a list of objects with a `key` (each once) and a `percent` above 0 and at most 100, adding up to 100 at most");
+            }
         }
         if (ev["ethical"] is null && ev["creatures"] is null && ev["coats"] is null)
             return;

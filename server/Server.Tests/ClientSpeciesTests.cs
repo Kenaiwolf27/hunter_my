@@ -42,7 +42,7 @@ public class ClientSpeciesTests : StateTestBase, IAsyncLifetime
     {
         state = Build(EventFacts(), Db);
         bearer = state.Store.CreateToken(ACC, launch: L1);
-        Scoring.Load(O("""{"game_web_host": "static.test"}"""), null);
+        Scoring.Load(O("""{"game_web_host": "static.test"}"""));
         server = await Loopback.StartAsync(new Game(Cfg, state, tmp), tmp);
     }
 
@@ -171,6 +171,23 @@ public class ClientSpeciesTests : StateTestBase, IAsyncLifetime
 
     static long[] Shown(byte[] lodges) => [.. Reply(lodges)[0]!["animal_slots"]!.AsArray().Select(s => (long)s!["trophy_details"]!["species"]!)];
 
+    // the rare coats keep the killed look on the mount: a nosed bull on the reindeer clone's mount, a hatted rare fox on the hatted fox, a Yule lynx on its own alias
+    [Fact]
+    public void ARareChristmasCoatIsMountedWithItsOwnLook()
+    {
+        Kill(ACC, 1, 18, 96);
+        Kill(ACC, 2, 14, 101);
+        Kill(ACC, 3, 49, 110);
+        Kill(ACC, 4, 49, 4);
+        using var con = state.Store.Open(ACC);
+        var slots = string.Join(",", Enumerable.Range(1, 4).Select(k => $$"""{"slot_id": {{k}}, "trophy_id": {{k}}, "pose_id": 1}"""));
+        PlayerRows.AddLodge(con, "/game/user/lodges", "7", O($$"""{"id": 7, "name": "seven", "animal_slots": [{{slots}}], "weapon_slots": []}"""));
+        Assert.Equal([62L, 1014, 1049, 49], Shown(state.LodgesReply(ACC, content: true)));
+        Assert.Equal([18L, 14, 49, 49], Shown(state.LodgesReply(ACC)));
+        // a viewer without the content gets the Yule lynx as the plain coat 0
+        Assert.Equal(["0", "0", "4"], Reply(state.LodgesReply(ACC))[0]!["animal_slots"]!.AsArray().Skip(1).Select(x => (string)x!["trophy_details"]!["texture_id"]!.ToString()).ToArray());
+    }
+
     [Fact]
     public void ACoatOfTheBaseSpeciesIsMountedAsTheClientSideSpeciesOnlyForAGameThatHasIt()
     {
@@ -283,6 +300,8 @@ public class ClientSpeciesTests : StateTestBase, IAsyncLifetime
 
     static string Animals(JsonNode reply) => string.Join(" ", reply["populations"]!.AsArray().Select(p => (string?)p!["animal"]));
 
+    void Disconnect(long account) => state.Disconnect(account, "{}"u8.ToArray());  // the game's own disconnect: the player leaves his session
+
     [Fact]
     public void EachClientSpeciesIsDrawnOnItsOwnReservesAndOnlyForAGameThatHasTheContent()
     {
@@ -330,11 +349,11 @@ public class ClientSpeciesTests : StateTestBase, IAsyncLifetime
         Assert.Equal("content_missing", Join(Host(Whiterime, reported: true), Whiterime));
         Assert.Equal("content_missing", Join(hostNetwork, Whiterime, "&species_content=0"));
         Assert.Null(Join(hostNetwork, Whiterime, "&species_content=1"));
-        state.LeaveGame(ACC);
-        state.LeaveGame(MATE);
+        Disconnect(ACC);
+        Disconnect(MATE);
         Assert.Equal("content_missing", Join(Host(Hirschfelden, reported: true), Hirschfelden));
-        state.LeaveGame(ACC);
-        state.LeaveGame(MATE);
+        Disconnect(ACC);
+        Disconnect(MATE);
         Assert.Null(Join(Host(Redfeather, reported: true), Redfeather));  // no client species there
     }
 
@@ -383,8 +402,8 @@ public class ClientSpeciesTests : StateTestBase, IAsyncLifetime
     public void AHostWhoStartedAgainWithoutTheFixesIsNoHostWithTheSpeciesAndTheLaunchesNeverShareAReport()
     {
         Assert.Equal("content_missing", Join(Host(Camp, reported: true), Camp));
-        state.LeaveGame(ACC);
-        state.LeaveGame(MATE);
+        Disconnect(ACC);
+        Disconnect(MATE);
         Assert.Null(Join(Host(Camp, reported: false, launch: L2), Camp));  // the report was of the launch before
         MountLodge();
         var session = Session(L1);  // the viewer's game, too, is the launch it was reported for, whatever he starts after
@@ -400,11 +419,11 @@ public class ClientSpeciesTests : StateTestBase, IAsyncLifetime
     public void AnyJoinerMayJoinAHostWhoseGameHasNoSpeciesOrAHuntThatSendsNone()
     {
         Assert.Null(Join(Host(Camp, reported: false), Camp));  // the host's game was not reported
-        state.LeaveGame(ACC);
-        state.LeaveGame(MATE);
+        Disconnect(ACC);
+        Disconnect(MATE);
         Assert.Null(Join(Host(Together, reported: true), Together));  // a reserve the event does not cover
-        state.LeaveGame(ACC);
-        state.LeaveGame(MATE);
+        Disconnect(ACC);
+        Disconnect(MATE);
         at = Event.End.ToUnixTimeSeconds() + 60;  // the event is over
         Assert.Null(Join(Host(Camp, reported: true), Camp));
     }
@@ -477,7 +496,227 @@ public class ClientSpeciesTests : StateTestBase, IAsyncLifetime
         var failed = Session(L2);
         state.SetSpeciesContent(ACC, failed, false);
         Assert.Equal("reindeer mule_deer moose roe_deer", Animals(Connect(failed)));
-        Assert.NotNull(Connect(session)["ingame_event"]);  // the event itself is still sent
+        Assert.NotNull(Connect(session)["ingame_event"]);  // the event itself goes to the game that has the content
+    }
+
+    [Fact]
+    public void AHuntWithoutTheContentOnTheEventsReserveGetsNoEventAtAll()
+    {
+        var silent = Session(L1);
+        Assert.Null(Connect(silent)["ingame_event"]);  // no report: the game keeps its own built-in Christmas settings off
+        Assert.Equal("59 59 59 59", Lists(Reconnect(silent)));
+        state.SetSpeciesContent(ACC, silent, true);  // the report comes late: the hunt stays as it was decided
+        Assert.Null(Reconnect(silent)["ingame_event"]);
+        var failed = Session(L2);
+        state.SetSpeciesContent(ACC, failed, false);
+        Assert.Null(Connect(failed)["ingame_event"]);
+        Assert.Null(Connect(null)["ingame_event"]);  // a connect with no session has no report either
+
+        var content = Session(Store.NewLaunch());
+        state.SetSpeciesContent(ACC, content, true);
+        Assert.Equal("christmas", (string?)Connect(content)["ingame_event"]!["name"]);  // a game that has it: the event and its content
+        Assert.Equal("65 65 65 62", Lists(Reconnect(content)));
+
+        Assert.NotNull(Connect(Session(Store.NewLaunch()), Elsewhere)["ingame_event"]);  // a reserve the event's content is not for: the event (presents) still runs
+    }
+
+    [Fact]
+    public void AGameWithoutTheContentKeepsTheEventOnTheReservesWhereOnlyAClientSpeciesIsDrawn()
+    {
+        foreach (var start in new[] { Hirschfelden, ValDesBois, Whiterime })  // 64 on 4 and 7, 63 on 9: the event does not run there, so no red nose either
+            Assert.Equal("christmas", (string?)Connect(Session(Store.NewLaunch()), start)["ingame_event"]!["name"]);
+    }
+
+    /// <summary>The server started again on the same database: a new <see cref="State"/> (its start's purge included) behind a new listener.</summary>
+    async Task Restart()
+    {
+        await server.DisposeAsync();
+        state = Build(EventFacts(), Db, fresh: false);
+        server = await Loopback.StartAsync(new Game(Cfg, state, tmp), tmp);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(null)]
+    public async Task AServerRestartKeepsWhatALaunchReported(bool? ok)
+    {
+        MountLodge();
+        if (ok is { } said) state.SetSpeciesContent(ACC, Session(L1), said);
+        await Restart();
+        long[] plain = [18, 18, 18, 14], content = [62, 62, 62, 1014];
+        Assert.Equal(ok == true ? content : plain, Shown(Encoding.UTF8.GetBytes(Lodges(bearer).ToJsonString())));
+        Assert.Equal(ok == true, state.AccountHasSpeciesContent(ACC));  // the daily mission's pick and a host's event
+        Assert.Equal(plain, Shown(Encoding.UTF8.GetBytes(Lodges(Session(L2)).ToJsonString())));  // another launch of the account inherits nothing
+        if (ok is { } first)  // the first answer still stands
+            Assert.Equal(State.SpeciesReport.Exists, state.SetSpeciesContent(ACC, Session(L1), !first));
+        Assert.Equal(ok == true, Connect(Session(L1))["ingame_event"] is not null);
+    }
+
+    [Fact]
+    public void AReportMovesWithItsAccountAndGoesWithIt()
+    {
+        state.SetSpeciesContent(ACC, Session(L1), true);
+        using (var con = state.Store.Open(ACC))
+        {
+            con.Begin();
+            Restorer.Adopt(con, ACC, 99);  // a restore gives the account another user id
+            con.Commit();
+        }
+        Assert.True(state.HasSpeciesContent(99, L1));
+        state.Store.DeleteAccount(99);
+        Assert.False(state.HasSpeciesContent(99, L1));
+    }
+
+    [Fact]
+    public async Task AnOlderLaunchsReportNeverSpeaksForALaterStartWithoutTheContent()
+    {
+        state.SetSpeciesContent(ACC, Session(L1), true);
+        var later = Session(L2);  // the next start reports nothing: the content was withdrawn, or it is a second PC without it
+        await Restart();
+        Assert.True(state.HasSpeciesContent(ACC, L1));  // the older game, if it still runs, keeps its own
+        Assert.False(state.AccountHasSpeciesContent(ACC));
+        state.HostGame(ACC, later, Encoding.UTF8.GetBytes($"{Camp}&name=Camp&max_players=3"));  // hosted from the later start, whose game has not connected yet
+        state.HeartbeatReply(ACC, Events(O("""{"event": 29, "port": 32303, "guid": "9007199254740993", "color": "c73378"}""")));
+        var list = Reply(state.NetworkListReply(MATE, website: true))[0]!;
+        Assert.Null(list["event"]);  // as the host's own connect will decide
+        Assert.False((bool)list["event_differs"]!);
+    }
+
+    [Fact]
+    public void ALaunchWithNoLiveTokenSpeaksForTheAccountNoMore()
+    {
+        state.SetSpeciesContent(ACC, Session(L2), true);  // begun after L1, which reported nothing
+        Assert.True(state.AccountHasSpeciesContent(ACC));
+        using (var con = state.Store.Open())
+            con.Exec("UPDATE tokens SET expires_ts = 1 WHERE launch = ?", L2);  // ended, not yet purged
+        Assert.False(state.AccountHasSpeciesContent(ACC));
+    }
+
+    [Fact]
+    public void ALaunchMadeBeforeTheReportsWereKeptKeepsItsEventUnlessItReportedNone()
+    {
+        var (old, failed) = (Session(L2), Session(L1));
+        state.SetSpeciesContent(ACC, failed, false);
+        using (var con = state.Store.Open())
+            con.Exec("UPDATE tokens SET created_ts = created_ts - 86400");  // launches from before the database kept reports
+        Assert.Equal("christmas", (string?)Connect(old)["ingame_event"]!["name"]);
+        Assert.Null(Connect(failed)["ingame_event"]);  // its report says no: never guessed from the launch's age
+        Assert.Null(Connect(Session(Store.NewLaunch()))["ingame_event"]);  // a later launch without a report is plain
+    }
+
+    [Fact]
+    public async Task AReportGoesWithItsLaunchAndAnOlderDatabaseGetsTheTable()
+    {
+        using (var con = state.Store.Open())
+        {
+            con.Script("DROP TABLE species_reports");  // a database of an older server
+            con.Exec("DELETE FROM schema_marks WHERE version = 2138");
+        }
+        await Restart();
+        state.SetSpeciesContent(ACC, Session(L1), true);
+        var ended = Session(L2);
+        state.SetSpeciesContent(ACC, ended, true);
+        using (var con = state.Store.Open())
+        {
+            con.Exec("UPDATE schema_marks SET ts = 1 WHERE version = 2138");
+            con.Exec("UPDATE tokens SET expires_ts = 0 WHERE launch = ?", L2);
+        }
+        await Restart();
+        Assert.True(state.HasSpeciesContent(ACC, L1));
+        Assert.False(state.HasSpeciesContent(ACC, L2));  // its last token ended, so did its report
+        using var after = state.Store.Open();
+        Assert.Equal(1L, after.Scalar("SELECT ts FROM schema_marks WHERE version = 2138"));  // written once
+    }
+
+    [Fact]
+    public void TheGamesListNamesTheHostsEventAndWhetherTheCallersOwnWouldDiffer()
+    {
+        var game = Host(Camp, reported: false);
+        Assert.Null(Reply(state.NetworkListReply(MATE, website: true))[0]!["event"]);
+        Assert.False((bool)Reply(state.NetworkListReply(MATE, website: true))[0]!["event_differs"]!);  // the caller has no content either: plain for him too
+        state.SetSpeciesContent(MATE, Session(L2, MATE), true);
+        Assert.True((bool)Reply(state.NetworkListReply(MATE, website: true))[0]!["event_differs"]!);
+        Disconnect(ACC);
+        Host(Camp, reported: true);
+        var list = Reply(state.NetworkListReply(MATE, website: true))[0]!;
+        Assert.Equal("christmas", (string?)list["event"]);
+        Assert.False((bool)list["event_differs"]!);
+    }
+
+    // #2019: a reserve where only a client species is drawn is an event reserve for the games list, for a game with the content; one that is neither covered nor drawn is not
+    [Theory]
+    [InlineData(Whiterime, true, "christmas")]  // the moose is drawn there
+    [InlineData(Whiterime, false, null)]        // the host's game lacks the content: nothing is drawn, a plain game
+    [InlineData(Redfeather, true, null)]        // neither covered nor drawn (a moose reserve, but not one of the event's)
+    public void TheGamesListNamesTheEventWhereAClientSpeciesIsDrawn(string start, bool reported, string? expected)
+    {
+        state.SetSpeciesContent(MATE, Session(L2, MATE), true);
+        Host(start, reported);
+        (string?, bool) Listed()
+        {
+            var list = Reply(state.NetworkListReply(MATE, website: true))[0]!;
+            return ((string?)list["event"], (bool)list["event_differs"]!);
+        }
+        Assert.Equal((expected, expected is null && !reported), Listed());  // a caller who plays and has the content: his own hunt on Whiterime would have the moose
+        state.Store.SetPlaysEvents(MATE, false);
+        Assert.Equal((expected, expected is not null), Listed());  // opted out, with the content: told the game differs
+    }
+
+    // #2019: every reserve the event window names for an animal is an event reserve (covered or drawn), and the animal really is there: its species (a client species' base) lives on the reserve, and a client species is drawn there
+    [Fact]
+    public void EveryReserveTheEventWindowNamesForAnAnimalIsMarkedAndHoldsThatAnimal()
+    {
+        var root = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "facts", "facts.json")))!;
+        state = Build(Facts.Load(Path.Combine(AppContext.BaseDirectory, "facts", "facts.json")), Path.Combine(tmp, "shipped.db"));
+        var status = state.EventStatus(ACC)["event"]!;
+        long[] covered = [.. status["reserves"]!.AsArray().Select(Py.L)], drawn = [.. status["drawn_reserves"]!.AsArray().Select(Py.L)];
+        Assert.Equal([4L, 7, 8, 9], drawn);  // 8, Bushrangers Run: the Christmas foxes, a normal species with the event's coats
+        foreach (var card in root["events"]!["christmas"]!["animals"]!.AsArray())
+        {
+            var variant = root["client_species"]![Py.L(card!["species"]).ToString()];
+            var species = Py.L(variant?["base"] ?? card["species"]);
+            foreach (var reserve in card["reserves"]!.AsArray().Select(Py.L))
+            {
+                Assert.Contains(reserve, covered.Concat(drawn));
+                Assert.Contains(species, root["reserves"]!.AsArray().Single(r => Py.L(r!["id"]) == reserve + 1)!["species"]!.AsArray().Select(Py.L));
+                if (variant is not null)
+                    Assert.Contains(reserve, variant["reserves"] is JsonArray own ? own.Select(Py.L) : covered);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task TheGamesListAndTheEventStatusOverHttpNameTheDrawnReserves()
+    {
+        Host(Whiterime, reported: true);
+        state.SetSpeciesContent(MATE, Session(L2, MATE), true);
+        state.Store.SetPlaysEvents(MATE, false);
+        async Task<JsonNode> Get(string path) => JsonNode.Parse((await server.SendAsync("GET", "web.test", path, [("Cookie", "hr_session=" + state.Store.CreateWebSession(MATE, TimeSpan.FromHours(1)))])).Body)!;
+        var list = (await Get("/catalog/games"))[0]!;
+        Assert.Equal(("christmas", true), ((string?)list["event"], (bool)list["event_differs"]!));
+        var running = (await Get("/account/events"))["event"]!;
+        Assert.Equal("[5]", running["reserves"]!.ToJsonString());  // the event's own: the start hours stay on these
+        Assert.Equal("[4,7,9]", running["drawn_reserves"]!.ToJsonString());
+    }
+
+    [Fact]
+    public void AGameHostedWithoutTheContentIsOnePlainGameForAJoinerWhoHasIt()
+    {
+        var game = Host(Camp, reported: false);
+        Assert.Null(Reconnect(hostSession)["ingame_event"]);
+        var joined = JoinedTo(game, true);  // declared and reported content, joining a plain host
+        Assert.False(state.RefuseUnreportedJoin(MATE, joined));
+        var reply = Reconnect(joined, MATE);
+        Assert.Null(reply["ingame_event"]);  // the host's decision: the joiner is in the host's game, not in an event of his own
+        Assert.Equal("59 59 59 59", Lists(reply));
+
+        Disconnect(ACC);
+        Disconnect(MATE);
+        game = Host(Camp, reported: true);  // the other way: the host's game has it
+        var withContent = Reconnect(JoinedTo(game, true), MATE);
+        Assert.Equal("christmas", (string?)withContent["ingame_event"]!["name"]);
+        Assert.Equal("content_missing", Join(game, Camp));  // a joiner who declares none is refused, as before
     }
 
     [Fact]
@@ -487,8 +726,8 @@ public class ClientSpeciesTests : StateTestBase, IAsyncLifetime
         var game = Host(Camp, reported: true);
         Assert.Equal("content_missing", Join(game, Camp));
         Assert.Null(Join(game, Camp, "&species_content=1"));
-        state.LeaveGame(ACC);
-        state.LeaveGame(MATE);
+        Disconnect(ACC);
+        Disconnect(MATE);
         Assert.Null(Join(Host(Camp, reported: false, launch: L2), Camp));  // the host's game has none
     }
 
@@ -517,12 +756,12 @@ public class ClientSpeciesTests : StateTestBase, IAsyncLifetime
     {
         var reported = Joined(true);
         Assert.False(state.RefuseUnreportedJoin(MATE, reported));  // declared and reported: its connect goes on
-        state.LeaveGame(ACC);
-        state.LeaveGame(MATE);
+        Disconnect(ACC);
+        Disconnect(MATE);
         var failed = Joined(false);
         Assert.True(state.RefuseUnreportedJoin(MATE, failed));  // its fixes failed
         Assert.Null(state.Store.ResolveToken(failed));  // the session token ended, and the player left the game
-        state.LeaveGame(ACC);
+        Disconnect(ACC);
         var silent = Joined(null);
         Assert.True(state.RefuseUnreportedJoin(MATE, silent));  // no report at all (an older launcher that declares and never reports)
     }
@@ -589,7 +828,7 @@ public class ClientSpeciesTests : StateTestBase, IAsyncLifetime
     {
         var refused = PageJoinReply("");
         Assert.Equal((400, "content_missing"), (refused.Status, (string)JsonNode.Parse(refused.Body)!["error"]!));  // a current launcher without the content: not "too old"
-        state.LeaveGame(ACC);
+        Disconnect(ACC);
         var plain = PageJoinReply("", hostReported: false);
         Assert.Equal((200, ""), (plain.Status, plain.Status == 200 ? "" : Encoding.UTF8.GetString(plain.Body)));
         Assert.Equal(false, (bool)JsonNode.Parse(plain.Body)!["host_content"]!);  // the host's game has none: the launcher need not stop its game for a failed report
@@ -602,11 +841,22 @@ public class ClientSpeciesTests : StateTestBase, IAsyncLifetime
         state.KeepGames(file);
         var game = Host(Camp, reported: true);
         var declared = JoinedTo(game, null);  // declared at join, no report yet
-        state = Build(EventFacts(), Db, fresh: false);  // the server starts again on the same database: the reports are gone, the session comes back from the file
+        state = Build(EventFacts(), Db, fresh: false);  // the server starts again on the same database: the session comes back from the file
         state.KeepGames(file);
         Assert.True(state.RefuseUnreportedJoin(MATE, declared));  // the guest that declared before the restart still needs its report at the connect
         Assert.Equal("content_missing", Join(game, Camp));  // a running content host is no host for an unpatched game after the restart either
         Assert.Null(Join(game, Camp, "&species_content=1"));
+    }
+
+    [Fact]
+    public void AGuestThatReportedIsNotDroppedByAConnectAfterARestart()
+    {
+        var file = Path.Combine(tmp, "games.json");
+        state.KeepGames(file);
+        var joined = JoinedTo(Host(Camp, reported: true), true);
+        state = Build(EventFacts(), Db, fresh: false);
+        state.KeepGames(file);
+        Assert.False(state.RefuseUnreportedJoin(MATE, joined));
     }
 
     [Fact]
@@ -758,8 +1008,8 @@ public class ClientSpeciesTests : StateTestBase, IAsyncLifetime
         Assert.False(state.RefuseUnreportedJoin(MATE, pending.Session!));
         Assert.DoesNotContain("community_62", string.Join(" ", Reconnect(pending.Session!, MATE)["populations"]!.AsArray().Select(p => (string?)p!["animal"])));  // the connected guest meets the same game
 
-        state.LeaveGame(ACC);
-        state.LeaveGame(MATE);
+        Disconnect(ACC);
+        Disconnect(MATE);
         game = Host(Camp, reported: true);  // the other way: content at its first connect
         host = hostSession;
         var declared = JoinedTo(game, true);

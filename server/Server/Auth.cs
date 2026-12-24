@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.Data.Sqlite;
 
 namespace Resurgence.Server;
@@ -94,14 +95,16 @@ public sealed class GameTokens(Store store, string webHost)
     /// <summary>The launch URL the launcher hands to the game: a fresh session, access and refresh JWT. The scheme
     /// carries the game's name (the client's environment check looks for it anywhere in the URL); the host must not
     /// contain dev or beta. `lang` is the game's language code (<see cref="GameLanguages"/>); none or an unknown one is en_US.</summary>
-    public string LaunchUrl(long account, string? session = null, string? lang = null) => LaunchUrl(account, session, lang, null)!;
+    public string LaunchUrl(long account, string? session = null, string? lang = null) => LaunchUrl(account, session, lang, null, out _)!;
 
-    /// <summary><see cref="LaunchUrl(long,string?,string?)"/> with every token issued under <paramref name="under"/> (the player's cookie session, <see cref="Store.AddTokenUnder"/>): null when it ended meanwhile (Sign out everywhere), nothing of the URL kept.</summary>
-    public string? LaunchUrl(long account, string? session, string? lang, Store.Credential? under)
+    /// <summary><see cref="LaunchUrl(long,string?,string?)"/> with every token issued under <paramref name="under"/> (the player's cookie session, <see cref="Store.AddTokenUnder"/>): null when it ended meanwhile (Sign out everywhere), nothing of the URL kept.
+    /// <paramref name="launch"/> is the launch id the tokens carry.</summary>
+    public string? LaunchUrl(long account, string? session, string? lang, Store.Credential? under, out string launch)
     {
-        var launch = LaunchFor(session, under);
+        launch = LaunchFor(session, under);
+        var code = Ours(lang ?? "");
         return SessionOf(account, session, launch, under) is { } s && Sign(account, "access", GameScope, Lifetimes.AccessJwt, launch, under) is { } access && Sign(account, "refresh", GameScope, Lifetimes.Refresh, launch, under) is { } refresh
-            ? $"{ProtocolLiterals.LaunchScheme}://{webHost}/{s}/lang/{(lang is not null && GameLanguages.Contains(lang) ? lang : "en_US")}/access_token/{access}/refresh_token/{refresh}"
+            ? $"{ProtocolLiterals.LaunchScheme}://{webHost}/{s}/lang/{Spelled(GameLanguages.Contains(code) ? code : "en_US")}/access_token/{access}/refresh_token/{refresh}"
             : null;
     }
 
@@ -122,10 +125,19 @@ public sealed class GameTokens(Store store, string webHost)
     /// <summary>The languages the in-game page has text files for (the mirror's `locale/<code>.js`: the launcher's 19), a subset of <see cref="GameLanguages"/>: Estonian, Croatian and Georgian have none. `Me/me` and the connect only name one of these as the player's language (#1320).</summary>
     public static readonly string[] PageLanguages = [.. GameLanguages.Where(c => c is not ("et_EE" or "hr_HR" or "ka_KA"))];
 
+    /// <summary>The three languages the game's own language list spells differently: ours, then the game's. The server keeps ours everywhere; only what the game reads (the launch URL, the connect's language list) is spelled its way, and what it sends back is read as ours (#2173).</summary>
+    public static readonly (string Ours, string Game)[] GameSpellings = [("sv_SE", "se_SV"), ("nb_NO", "no_NO"), ("sl_SI", "si_SI")];
+
+    /// <summary>The game's spelling of one of our codes.</summary>
+    public static string Spelled(string code) => GameSpellings.FirstOrDefault(s => s.Ours == code).Game ?? code;
+
+    /// <summary>Our code for the game's spelling (any case, `_` or `-`); any other tag as it is.</summary>
+    public static string Ours(string tag) => GameSpellings.FirstOrDefault(s => s.Game.Equals(tag.Replace('-', '_'), StringComparison.OrdinalIgnoreCase)).Ours ?? tag;
+
     /// <summary>The game's language of a language tag ("fr", "pt-BR", "de_AT"): its own code, else the first code of its language ("pt" is Brazilian, "no" and "nn" Norwegian bokmål); null when the game lacks it. As the launcher's `GameLanguages.Match`.</summary>
     public static string? GameLanguageOf(string? tag)
     {
-        var code = (tag ?? "").Trim().Replace('-', '_');
+        var code = Ours((tag ?? "").Trim()).Replace('-', '_');
         var language = code.Split('_')[0].ToLowerInvariant() is "no" or "nn" ? "nb" : code.Split('_')[0].ToLowerInvariant();
         return GameLanguages.FirstOrDefault(c => c.Equals(code, StringComparison.OrdinalIgnoreCase)) ?? GameLanguages.FirstOrDefault(c => c.StartsWith(language + "_", StringComparison.OrdinalIgnoreCase));
     }
@@ -292,6 +304,12 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
     static string Origin(Req r) => "https://" + (r.DirectHost ?? r.Host);
 
     static string ReturnTo(Req r, string login) => Origin(r) + "/auth/steam/return?login=" + login;
+
+    /// <summary>The language the website shows the request's page in, chosen as the website chooses it (src/Web/Program.cs): `?lang=`, else its language cookie, else the browser's `Accept-Language`.</summary>
+    static string PageLanguage(Req r) =>
+        (MissionTexts.RequestLanguage(r) is { } asked && GameTokens.GameLanguageOf(asked) is not null ? asked : null)
+        ?? (CookieOf(r, CookieRequestCultureProvider.DefaultCookieName) is { } cookie ? CookieRequestCultureProvider.ParseCookieValue(Uri.UnescapeDataString(cookie))?.UICultures[0].Value : null)
+        ?? GameTokens.FromAcceptLanguage(r.Header("Accept-Language"));
 
     public static string? CookieOf(Req r, string name) => CookieOf(r.Header("Cookie"), name);
 
@@ -594,13 +612,14 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
         string? claimed = null;
         if (player is not null)  // restored or kept for review: the player's inbox says which
         {
-            var o = claims!.Claim(account, old, useOldName: takesOld, confirmOverwrite: true);
+            var website = PageLanguage(r);  // a new account has launched nothing yet: the sign-up page's language
+            var o = claims!.Claim(account, old, useOldName: takesOld, confirmOverwrite: true, website: website);
             claimed = $"{Alerts.Handle(player.Handle)}, hunterscore {player.Hunterscore}";
             outcome = o.Kind == "restored" ? "claim restored" : o.Kind == "review" ? "claim waiting for review" : $"claim refused ({o.Kind})";
             if (o.Kind == "refused")  // any refused claim (the cooldown after a delete, an empty archive, an unreadable profile): the player's inbox says why
             {
                 using var con = Store.Open(account);
-                Uploads.Notify(con, o.Message);
+                Uploads.Notify(con, o.Inbox ?? (_ => o.Message), website);
             }
         }
         signupAlert?.Invoke(Alerts.Text("\U0001F195", "New account", null, ("handle", Alerts.Handle(Store.HandleOf(account)!)), ("account", account), ("steam", Alerts.Steam(steamId)),
@@ -760,14 +779,33 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
     /// and `network_id` (no `reserve`, no `time`) it joins one (<see cref="State.JoinGame"/>, `password`), refused with 400 `{"error": "password" | "full" | "not_allowed" | "own_game" | "banned" | "host_not_ready" | "host_network" | "bad_start" | "gone" | "content_missing"}` (`bad_start`: `host_tent` 1 with a `tent` that is not a tent of the game's host on its reserve; `content_missing`: `species_content` is not 1 and the host's game got the content of an event, see <see cref="State.JoinGame"/>), and answers `{url, host_content}` (`host_content`: the host's game got that content); with `host_tent` 1 the `tent` is one of the host's;
     /// a form with `tutorial` opens that tutorial's session instead; 400 for anything else, and for a tent that is not the player's or not in that reserve. Any of them may carry `lang`, one of
     /// <see cref="GameTokens.GameLanguages"/>, the language the game starts in (the launch URL's `lang` segment; en_US when missing or unknown).</summary>
-    public Reply Launch(Req r, GameTokens tokens)
+    public async Task<Reply> LaunchAsync(Req r, GameTokens tokens)
     {
-        var reply = LaunchReply(r, tokens);
-        if (reply.Status == 200 && claims is not null && Account(r) is { } account) claims.Watch(account, "start game", r.Ip);  // a start that passed its checks, not a refused one (docs/server.md#operator-holds)
+        var launched = new Launched();
+        var reply = LaunchReply(r, tokens, launched);
+        if (reply.Status != 200 || Account(r) is not { } account)
+            return reply;
+        claims?.Watch(account, "start game", r.Ip);  // a start that passed its checks, not a refused one (docs/server.md#operator-holds)
+        // the anti-cheat service hears of the launch once its reply is built, outside the join's lock, and may add fields to it
+        if (state.Seam is { } seam && launched.Body is { } body
+            && await seam.StartAsync(account, launched.Id, launched.Kind, StatsApi.LauncherOf(r.Header("User-Agent"))) is { } extra)
+        {
+            foreach (var (name, value) in extra)
+                body[name] = value?.DeepClone();
+            reply = Json(200, body);
+        }
         return reply;
     }
 
-    Reply LaunchReply(Req r, GameTokens tokens)
+    /// <summary>What a launch reply was built from.</summary>
+    sealed class Launched
+    {
+        public JsonObject? Body;
+        public string? Id;
+        public string Kind = "hunt";
+    }
+
+    Reply LaunchReply(Req r, GameTokens tokens, Launched launched)
     {
         if (!OwnPost(r)) return Json(400, new JsonObject { ["error"] = "not from a page of this server" });
         if (state.Ips.Banned(r.Ip)) return Json(403, new JsonObject { ["error"] = "banned" });  // before the session is looked up: the website's middleware signed the player out already
@@ -783,25 +821,32 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
         // the launch URL of the session (null: a new one); `then` registers the game it starts, only once every token is issued
         Reply Url(string? session = null, Action<string>? then = null, bool? hostContent = null, bool evening = false)
         {
-            state.NoteLanguage(account, F("lang"));  // the toasts of this launch speak it
-            if (tokens.LaunchUrl(account, session, F("lang"), under) is not { } url)
+            if (tokens.LaunchUrl(account, session, F("lang"), under, out var launch) is not { } url)
             {
                 if (session is not null) Store.DeleteToken(session);
                 return signedOut;
             }
+            // the launch's one note of its language: after the tokens (a refused launch stores nothing) and before `then`, whose toasts speak it
+            state.NoteLanguage(account, F("lang"));
             then?.Invoke(session!);
             var reply = hostContent is { } content ? new JsonObject { ["url"] = url, ["host_content"] = content } : new JsonObject { ["url"] = url };
             if (evening) reply["day_end"] = false;  // the launcher has the game's end of day moved past midnight
+            (launched.Body, launched.Id) = (reply, launch);
             return Json(200, reply);
         }
         if (F("tutorial") is { Length: > 0 } tutorial)
         {
+            launched.Kind = "tutorial";
             var id = Py.IsDigit(tutorial) && long.TryParse(tutorial, out var n) ? (n == 0 ? 1 : n) : 0;  // 0 is the first tutorial, as at start_tutorial
             if (state.Tutorial(id) is null) return Json(400, new JsonObject { ["error"] = "unknown tutorial" });
             return Store.CreateTokenUnder(under, account, Lifetimes.Session) is { } session ? Url(session, s => state.NoteTutorial(account, s, id)) : signedOut;
         }
         var (mp, reserve, lodge, tent, time, loadout) = (F("mp"), F("reserve"), F("lodge"), F("tent"), F("time"), F("loadout"));
-        if (mp + reserve + lodge + tent + time + loadout == "") return Url();  // the start page sends none: the launch URL alone
+        if (mp + reserve + lodge + tent + time + loadout == "")  // the start page sends none: the launch URL alone
+        {
+            launched.Kind = "none";
+            return Url();
+        }
         static bool Whole(string s, bool optional = false) => s == "" ? optional : long.TryParse(s, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out _);  // digits that fit a long
         var join = mp == "join";  // a joiner's reserve is the session's
         if (mp is not ("" or "host" or "join") || !Whole(reserve, join) || !Whole(lodge, tent != "") || !Whole(tent, lodge != "") || (lodge != "" && tent != "") || !Whole(time, true) || !Whole(loadout, true))
@@ -817,20 +862,19 @@ public sealed class SignIn(State state, SteamOpenId steam, Func<DateTimeOffset>?
         if (mp == "")
         {
             fields.Add(("reserve", reserve));
-            state.NoteLaunch(account, Encoding.UTF8.GetBytes(string.Join("&", fields.Select(f => $"{f.Item1}={Uri.EscapeDataString(f.Item2)}"))), r);
-            return Url(evening: evening);
+            return Url(then: _ => state.NoteLaunch(account, Encoding.UTF8.GetBytes(string.Join("&", fields.Select(f => $"{f.Item1}={Uri.EscapeDataString(f.Item2)}"))), r), evening: evening);
         }
         foreach (var key in join ? new[] { "network_id", "password", "host_tent", "species_content" } : ["reserve", "name", "description", "language", "public_game", "free_players", "hs_min", "hs_max", "password", "max_players"])
             fields.Add((key, F(key)));
         var body = Encoding.UTF8.GetBytes(string.Join("&", fields.Select(f => $"{f.Item1}={Uri.EscapeDataString(f.Item2)}")));
         if (!join)
             return Store.CreateTokenUnder(under, account, Lifetimes.Session) is { } session ? Url(session, s => state.HostGame(account, s, body, r), evening: evening) : signedOut;
-        var (error, joined) = state.JoinGame(account, body, r, under);
+        Reply? reply = null;
+        // `host_content`: the host's game has the event's content, the joiner's launcher stops a game whose report failed
+        var (error, _) = state.JoinGame(account, body, r, under, joined => (reply = Url(joined, hostContent: state.GameHasContent(joined))).Status == 200);
         if (error == State.SignedOut) return signedOut;
         if (error is not null) return Json(400, new JsonObject { ["error"] = error });
-        var reply = Url(joined, hostContent: state.GameHasContent(joined!));  // `host_content`: the host's game has the event's content, the joiner's launcher stops a game whose report failed
-        if (reply.Status != 200) state.LeaveGame(account);  // the launch lost to a Sign out everywhere: the player leaves the host's list too
-        return reply;
+        return reply!;
     }
 
     /// <summary>POST /auth/lodge_join: the launcher of a joiner says whether the game it started for a join has every lodge patch applied (<see cref="State.SetLodgeJoin"/>): a form with `session` (the join's session token of the launch URL) and `ok` (1 or 0). `{lodge_join}`: true when the report was taken (the cookie's account is a joiner of a game and `session` is its current join's), false otherwise; 400 from outside this server's pages, 401 signed out.</summary>

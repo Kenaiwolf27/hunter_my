@@ -12,11 +12,15 @@ public sealed partial class State
     internal const string LodgeList = "/game/user/lodges", LodgeOne = "/game/user/lodge";
     const int MaxText = 100, MaxSlots = 200;  // generous (the largest lodge has 163 animal slots): other players download the whole lodge
 
-    /// <summary>Deliver the items (<see cref="Deliver"/>), and a lodge for each unit of a lodge item of the facts file (inside the caller's transaction); the new rows' guids.</summary>
+    /// <summary>Deliver the items (<see cref="Deliver"/>), with <see cref="UnlimitedAmmo"/> a full box of every ammunition their weapons need and the account has no row of (<see cref="MissingAmmo"/>; in the same
+    /// update 10, its slot-0 row is the lodge's stack), and a lodge for each unit of a lodge item of the facts file (inside the caller's transaction); the guids of the rows of <paramref name="itemIds"/>.</summary>
     long[] Give(Db con, IEnumerable<long> itemIds)
     {
         long[] ids = [.. itemIds];
-        var guids = Deliver(con, ids, ItemInfo);
+        List<long> ammo = [];
+        if (UnlimitedAmmo && ids.Any(IsWeapon))  // a weapon bought mid-hunt is usable at once, not only after the next launch
+            ammo = MissingAmmo(ids, [.. ids, .. con.Rows("SELECT DISTINCT item_id FROM items WHERE account_id = $a").Select(r => Convert.ToInt64(r[0]))]);
+        var guids = Deliver(con, [.. ids, .. ammo], ItemInfo)[..ids.Length];
         foreach (var id in ids)
             if (facts.LodgeOfItem(id) is { } type)
                 GrantLodge(con, id, type);
@@ -195,8 +199,9 @@ public sealed partial class State
 
     /// <summary>A lodge with this many mounted trophies or more gets its owner the inbox message of <see cref="NoticeBigLodge"/> (#974).</summary>
     internal const int BigLodge = 75;
-    /// <summary>The message's opening words are the once-only marker (<see cref="NoticeBigLodge"/> looks for them in the notice sender's messages): never reword them, or every qualifying owner gets the message again. Words after them may change.</summary>
-    const string BigLodgeNoticeStart = "Your trophy lodge ";
+    /// <summary>The notice in every language as a LIKE pattern, the once-only marker (<see cref="NoticeBigLodge"/> looks for one in the notice sender's messages): an account that has it, in whatever language it was
+    /// sent, gets no second. Rewording a text of `big_lodge` in `inbox-texts.json` sends every qualifying owner of that language the message again.</summary>
+    static readonly string[] BigLodgePatterns = [.. InboxTexts.Table.Values.Select(t => t["big_lodge"].Replace("{0}", "%").Replace("{1}", "%"))];
     const int NoticeNameChars = 60;
 
     /// <summary>
@@ -209,7 +214,7 @@ public sealed partial class State
         // a notice is a courtesy: whatever its reading of restored rows throws, it is logged and the caller's work (a lodge save, the start's lodge pass) goes on
         try
         {
-            if (con.Scalar("SELECT 1 FROM messages WHERE account_id = $a AND sender = ? AND content LIKE ?", SYSTEM_SENDER, BigLodgeNoticeStart + "%") is not null) return;
+            if (con.Scalar($"SELECT 1 FROM messages WHERE account_id = $a AND sender = ? AND ({string.Join(" OR ", BigLodgePatterns.Select(_ => "content LIKE ?"))})", [SYSTEM_SENDER, .. BigLodgePatterns]) is not null) return;
             var mounted = new Dictionary<long, HashSet<string>>();  // lodge id (as the allocator reads it) -> the trophy ids its slots hold
             var names = new Dictionary<long, string>();
             foreach (var r in con.Rows("SELECT CAST(id AS INTEGER), node FROM lodges WHERE account_id = $a AND source IN (?, ?) ORDER BY source = ? DESC, n", LodgeOne, LodgeList, LodgeOne))
@@ -225,8 +230,7 @@ public sealed partial class State
             if (count < BigLodge) return;
             var name = names.GetValueOrDefault(largest) is { Length: > 0 } n ? n : $"#{largest}";
             if (name.Length > NoticeNameChars) name = name[..(char.IsHighSurrogate(name[NoticeNameChars - 1]) ? NoticeNameChars - 1 : NoticeNameChars)] + "…";
-            Uploads.Notify(con, $"{BigLodgeNoticeStart}{name} holds {count} trophies. The game keeps a lodge's trophies in memory after you leave it, and with about 100 or more it can close during the next hunt. "
-                + "To avoid it: keep a lodge under about 60 trophies (move some to another lodge), or restart the game after visiting it before you hunt.");
+            Uploads.Notify(con, lang => InboxTexts.Say(lang, "big_lodge", name, count));
         }
         catch (Exception e)
         {
@@ -640,18 +644,27 @@ public sealed partial class State
         }
         if (rows.Find(r => r.Source == LodgeOne).Node is not { } contents) return null;
         if (WithTrophies(account, [contents], id, content).FirstOrDefault() is not { } node) return null;
-        if (node is JsonObject lodge && RackOwned(account, lodge["lodge_engine_id"]) is { } unlocked) lodge["weapon_slots_unlocked"] = unlocked;
+        if (node is JsonObject lodge)
+        {
+            using var con = Con(account);
+            if (RackOwned(con, Layout(rows.Select(r => (r.Source, (r.Node as JsonObject)?["lodge_engine_id"])))) is { } unlocked) lodge["weapon_slots_unlocked"] = unlocked;
+        }
         return Py.DumpBytes(node);
     }
 
     public byte[]? LodgeReply(long account, long id) => LodgeReply(account, id, false, out _);
 
-    /// <summary>Whether the account owns the gun rack item of the layout; null when the layout or its rack item is not known.</summary>
-    bool? RackOwned(long account, JsonNode? engine)
+    /// <summary>The layout number of a lodge for its gun rack, from the `lodge_engine_id` of its two stored rows: each read as the reply sends it (<see cref="Readable"/>: text holding a whole number counts),
+    /// the single lodge's row first, and a row without a readable value is skipped. Null when neither row has one.</summary>
+    static long? Layout(IEnumerable<(string Source, JsonNode? Engine)> rows) => rows.OrderBy(r => r.Source != LodgeOne)
+        .Select(r => r.Engine is { } v && Readable(v, Read.Signed, "lodge_engine_id") is { } read ? Py.L(read) : (long?)null)
+        .FirstOrDefault(n => n is not null);
+
+    /// <summary>Whether the account owns the gun rack item of the layout (<see cref="Layout"/>); null when the layout or its rack item is not known.</summary>
+    bool? RackOwned(Db con, long? layout)
     {
-        if (!TryKey(engine, out var layout) || facts.LodgeCatalogue($"lodge/{layout}")?["weapon_slots_item_define"] is not JsonValue define || !Py.IsStr(define)) return null;
+        if (layout is null || facts.LodgeCatalogue($"lodge/{layout}")?["weapon_slots_item_define"] is not JsonValue define || !Py.IsStr(define)) return null;
         if (items.Values.FirstOrDefault(i => Py.IsStr(i["define"]) && (string)i["define"]! == (string)define!) is not { } rack) return null;
-        using var con = Con(account);
         return con.Scalar("SELECT 1 FROM items WHERE account_id = $a AND item_id = ? LIMIT 1", Py.L(rack["id"])) is not null;
     }
 
@@ -680,7 +693,7 @@ public sealed partial class State
             }
             // the reply only (the stored row keeps its species, so scores, pages and boards are unchanged), for details the slot came with as for those filled in: the game builds a mount from this reply alone
             if (slot["trophy_details"] is JsonObject d)
-                facts.ForViewer(d, content, kin: kin);
+                facts.ForViewer(d, content, kin: kin, skull: Py.Truthy(slot["is_skull"]) || Py.Truthy(d["is_skull"]));
         }
         for (var i = 0; i < lodges.Count; i++)
             if (lodges[i] is JsonObject lodge) Sendable(account, lodge, i, requested);
@@ -697,14 +710,39 @@ public sealed partial class State
         })]),
     };
 
-    /// <summary>`PUT lodges/<id>`: the slots (and name) of the account's lodge. 200; 400 for a body that is not as sent; 404 for a lodge the account has not.</summary>
+    /// <summary>What a lodge's slots hold: each trophy (by id) or weapon (by item type) with its `slot_id`, both read as the reply sends them (<see cref="WireId"/>); 0 and what is no id are an empty slot.</summary>
+    static IEnumerable<(string Key, long? Slot, long Id)> Held(Func<string, JsonNode?> lodge) =>
+        from kind in new[] { (Slots: "animal_slots", Item: "trophy_id"), (Slots: "weapon_slots", Item: "weapon_id") }
+        from slot in (lodge(kind.Slots) as JsonArray)?.OfType<JsonObject>() ?? []
+        let id = WireId(slot[kind.Item], kind.Item)
+        where id > 0
+        select (kind.Item, WireId(slot["slot_id"], "slot_id"), id.Value);
+
+    /// <summary>The account's other lodges whose contents the sent slots hold, empty when none: a sent slot has a trophy or weapon that such a lodge stores in that slot and lodge <paramref name="id"/> does not.
+    /// What lodge <paramref name="id"/> stores in the same slot, or no lodge does, never counts, and nothing else in the save clears it.</summary>
+    static long[] OtherLodgesOf(Db con, long id, List<(string Key, JsonNode? Value)> edits)
+    {
+        var sent = Held(key => edits.Find(e => e.Key == key).Value).ToHashSet();
+        if (sent.Count == 0) return [];
+        var elsewhere = new List<(long Lodge, (string, long?, long) Held)>();
+        foreach (var r in con.Rows("SELECT CAST(id AS INTEGER), node FROM lodges WHERE account_id = $a AND source IN (?, ?)", LodgeList, LodgeOne))
+            if (JsonNode.Parse((string)r[1]) is JsonObject node)
+            {
+                if ((long)r[0] == id) sent.ExceptWith(Held(key => node[key]));
+                else elsewhere.AddRange(Held(key => node[key]).Select(held => ((long)r[0], held)));
+            }
+        return [.. elsewhere.Where(e => sent.Contains(e.Held)).Select(e => e.Lodge).Distinct().Order()];
+    }
+
+    /// <summary>`PUT lodges/<id>`: the slots (and name) of the account's lodge; the `weapon_slots` of a lodge whose gun rack is not owned (<see cref="RackOwned"/>) stay as stored. 200; 400 for a body that is not as sent; 404 for a lodge the account has not.</summary>
     public int SaveLodge(long account, long id, byte[] body) => EditLodge(account, id, body, SlotFields);
 
     /// <summary>`POST lodges/<id>` of the game, on leaving a lodge or opening the editor. The game sends JSON `{name, style_id, animal_slots?, weapon_slots?}` of the lodge as it has it (an array only when it holds
     /// something), and the game web host's rewrite (<see cref="NewBuild.Rewrite"/>) hands it over as a form: each key a field, an array its JSON text. Only the slots are stored, as <see cref="SaveLodge"/> stores them: they carry
     /// the pose and rotation the player set in the lodge, which only the game knows (the editor sends the pose it loaded, and 0 for a trophy it places). `name` and `style_id` are what the game read when it loaded the lodge,
     /// so taking them would undo a rename or a style saved since (#604). A body with no slots changes nothing. The game sends only the items it managed to build (none for a trophy it has no details or model for),
-    /// and inside a lodge it can neither remove nor move one: the slots it sends update the stored slots of the same `slot_id` (<see cref="Merge"/>) and the others stay; removing and moving are the editor's `PUT`. Statuses as <see cref="SaveLodge"/>.</summary>
+    /// and inside a lodge it can neither remove nor move one: the slots it sends update the stored slots of the same `slot_id` (<see cref="Merge"/>) and the others stay; removing and moving are the editor's `PUT`.
+    /// A save that is another lodge's contents (<see cref="OtherLodgesOf"/>) is answered 200 and stores nothing. A gun rack not owned keeps the stored `weapon_slots`, as in <see cref="SaveLodge"/>. Statuses as <see cref="SaveLodge"/>.</summary>
     public int SaveLodgeOfGame(long account, long id, byte[] body)
     {
         var text = Encoding.UTF8.GetString(body).TrimStart('\uFEFF', ' ', '\t', '\r', '\n');
@@ -745,10 +783,17 @@ public sealed partial class State
         using var con = Con(account);
         con.Begin();
         StoreMounted(con, account);  // before the slots are rewritten
-        var rows = con.Rows("SELECT n, node FROM lodges WHERE account_id = $a AND source IN (?, ?) AND id = ?", LodgeList, LodgeOne, id.ToString());
-        var engine = rows.Select(r => (JsonNode.Parse((string)r[1]) as JsonObject)?["lodge_engine_id"]).FirstOrDefault(Py.IsNum);  // either row names the layout
-        foreach (var r in rows)
-            if (JsonNode.Parse((string)r[1]) is JsonObject node)
+        var rows = con.Rows("SELECT n, source, node FROM lodges WHERE account_id = $a AND source IN (?, ?) AND CAST(id AS INTEGER) = ? ORDER BY source = ? DESC, n", LodgeList, LodgeOne, id, LodgeOne)
+            .Select(r => (N: r[0], Source: (string)r[1], Node: JsonNode.Parse((string)r[2]) as JsonObject)).ToList();  // the single's row first, the id matched as a number: as the reply reads them
+        if (keep && rows.Count > 0 && OtherLodgesOf(con, id, edits) is { Length: > 0 } others)  // seen: a lodge chosen from inside another, and that one's slots saved under the chosen id (#1913)
+        {
+            Console.WriteLine($"lodges: account {account} lodge {id} game save ignored ({edits.Sum(e => (e.Value as JsonArray)?.Count ?? 0)} slot(s)): it holds what lodge {string.Join(", ", others)} stores");
+            return 200;  // the game does not read the answer; the transaction is dropped, nothing is stored
+        }
+        var engine = rows.Select(r => r.Node?["lodge_engine_id"]).FirstOrDefault(Py.IsNum);  // either row names the layout for the stored slot fields
+        if (RackOwned(con, Layout(rows.Select(r => (r.Source, r.Node?["lodge_engine_id"])))) == false) edits.RemoveAll(e => e.Key == "weapon_slots");  // the game was told to hide them, so its list says nothing about them: the stored ones stay (#2189)
+        foreach (var (n, _, node) in rows)
+            if (node is not null)
             {
                 foreach (var (key, value) in edits)
                 {
@@ -761,7 +806,7 @@ public sealed partial class State
                     node[key] = fresh;
                 }
                 Fit(node, engine);
-                con.Exec("UPDATE lodges SET node = ? WHERE account_id = $a AND n = ?", Py.Dumps(node), r[0]);
+                con.Exec("UPDATE lodges SET node = ? WHERE account_id = $a AND n = ?", Py.Dumps(node), n);
             }
         NoticeBigLodge(con);
         con.Commit();

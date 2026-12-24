@@ -110,12 +110,11 @@
   <data name="Events.Until" xml:space="preserve"><value>tot {0}</value></data>
   <data name="Events.halloween.Rule" xml:space="preserve"><value>Schiet Halloween Feral Hogs op elk reservaat, alleen of met vrienden. Elk varken telt mee voor de hele community. Haal {0} varkens om je te kwalificeren voor de communityprijzen, die aan het einde van het evenement worden uitgereikt.</value></data>
   <data name="Events.CommunityTitle" xml:space="preserve"><value>Communitydoel</value></data>
-  <data name="Events.halloween.CommunityLine" xml:space="preserve"><value>Community: {0} varkens - nog {1} tot het volgende niveau</value></data>
+  <data name="Events.halloween.CommunityLine" xml:space="preserve"><value>Community: {0} varkens · nog {1} tot het volgende niveau</value></data>
   <data name="Events.AllReached" xml:space="preserve"><value>Alle prijzen behaald! Ze worden aan het einde van het evenement uitgereikt.</value></data>
-  <data name="Events.halloween.TierTip" xml:space="preserve"><value>Beloning niveau {0}: {1} varkens, +{2} em$, lantaarn</value></data>
+  <data name="Events.halloween.TierTip" xml:space="preserve"><value>Beloning niveau {0}: {1} varkens, {2} em$, lantaarn</value></data>
   <data name="Events.TierReached" xml:space="preserve"><value>behaald</value></data>
-  <data name="Events.halloween.Bring" xml:space="preserve"><value>Schiet zoveel mogelijk varkens!</value></data>
-  <data name="Events.halloween.OwnScore" xml:space="preserve"><value>Jouw score: {0} varkens - nog {1} om je te kwalificeren</value></data>
+  <data name="Events.halloween.OwnScore" xml:space="preserve"><value>Jouw score: {0} varkens · nog {1} om je te kwalificeren</value></data>
   <data name="Events.Qualified" xml:space="preserve"><value>Gekwalificeerd voor de communityprijzen!</value></data>
   <data name="Events.Board" xml:space="preserve"><value>Ranglijst</value></data>
   <data name="Events.YourRank" xml:space="preserve"><value>Jouw positie: {0}</value></data>
@@ -127,19 +126,17 @@
   <data name="Events.Missions" xml:space="preserve"><value>Missies</value></data>
   <data name="Events.halloween.Count" xml:space="preserve"><value>{0} varkens</value></data>
   <data name="Events.Rule" xml:space="preserve"><value>Schiet de dieren van het evenement op elk van zijn reservaten, alleen of met vrienden. Elk afschot telt mee voor de hele community. Haal {0} afschoten om je te kwalificeren voor de communityprijzen, die worden uitgereikt als het evenement eindigt.</value></data>
-  <data name="Events.CommunityLine" xml:space="preserve"><value>Community: {0} afschoten - nog {1} tot het volgende niveau</value></data>
-  <data name="Events.Bring" xml:space="preserve"><value>Schiet zoveel dieren van het evenement als je kunt!</value></data>
-  <data name="Events.OwnScore" xml:space="preserve"><value>Je score: {0} afschoten - nog {1} om je te kwalificeren</value></data>
-  <data name="Events.TierTip" xml:space="preserve"><value>Beloning niveau {0}: {1} afschoten, +{2} em$, trofee</value></data>
+  <data name="Events.CommunityLine" xml:space="preserve"><value>Community: {0} afschoten · nog {1} tot het volgende niveau</value></data>
+  <data name="Events.OwnScore" xml:space="preserve"><value>Je score: {0} afschoten · nog {1} om je te kwalificeren</value></data>
+  <data name="Events.TierTip" xml:space="preserve"><value>Beloning niveau {0}: {1} afschoten, {2} em$, trofee</value></data>
   <data name="Events.TierReplaced" xml:space="preserve"><value>beloning wordt niet gegeven: een hoger niveau is bereikt</value></data>
   <data name="Events.Count" xml:space="preserve"><value>{0} afschoten</value></data>
-  <data name="Events.Ammo" xml:space="preserve"><value>Elk afschot wordt beoordeeld op de munitie die voor de soort zelf is toegestaan.</value></data>
   <data name="Events.PresentsTitle" xml:space="preserve"><value>Vind de cadeaus!</value></data>
   <data name="Events.PresentsRule" xml:space="preserve"><value>Op elke kaart liggen cadeaus. Raap er een op en hij betaalt meteen, naar kleur.</value></data>
-  <data name="Events.PresentsLine" xml:space="preserve"><value>Community: {0} cadeaus gevonden - nog {1} tot het volgende cadeau</value></data>
+  <data name="Events.PresentsLine" xml:space="preserve"><value>Community: {0} cadeaus gevonden · nog {1} tot het volgende cadeau</value></data>
   <data name="Events.PresentsAll" xml:space="preserve"><value>Alle cadeaus zijn ontgrendeld!</value></data>
-  <data name="Events.PresentsOwn" xml:space="preserve"><value>Jouw cadeaus: {0} van {1} - nog {2} om mee te delen in de cadeaus</value></data>
-  <data name="Events.PresentsQualified" xml:space="preserve"><value>Jouw cadeaus: {0} - je deelt mee in elk cadeau dat de community ontgrendelt!</value></data>
+  <data name="Events.PresentsOwn" xml:space="preserve"><value>Jouw cadeaus: {0} van {1} · nog {2} om mee te delen in de cadeaus</value></data>
+  <data name="Events.PresentsQualified" xml:space="preserve"><value>Jouw cadeaus: {0} · je deelt mee in elk cadeau dat de community ontgrendelt!</value></data>
   <data name="Events.PresentsDelivery" xml:space="preserve"><value>Ontgrendelde cadeaus komen in je inventaris terwijl je jaagt; het spel toont een bericht wanneer er een aankomt.</value></data>
   <data name="Events.GiftLocked" xml:space="preserve"><value>Vergrendeld</value></data>
   <data name="Events.GiftNext" xml:space="preserve"><value>Volgende</value></data>
@@ -152,19 +149,19 @@
   <data name="Events.AnimalsTitle" xml:space="preserve"><value>Kerstdieren</value></data>
   <data name="Events.Animal.reindeer" xml:space="preserve"><value>Kerstrendier</value></data>
   <data name="Events.Animal.clarice" xml:space="preserve"><value>Clarice</value></data>
-  <data name="Events.Animal.fox-hearth" xml:space="preserve"><value>Kerstvos: Hearth</value></data>
-  <data name="Events.Animal.fox-evergreen" xml:space="preserve"><value>Kerstvos: Evergreen</value></data>
-  <data name="Events.Animal.fox-solstice" xml:space="preserve"><value>Kerstvos: Solstice</value></data>
-  <data name="Events.Animal.yule-cat" xml:space="preserve"><value>Yule Cat</value></data>
+  <data name="Events.Animal.fox-hearth" xml:space="preserve"><value>Kerstvos: Haard</value></data>
+  <data name="Events.Animal.fox-evergreen" xml:space="preserve"><value>Kerstvos: Altijdgroen</value></data>
+  <data name="Events.Animal.fox-solstice" xml:space="preserve"><value>Kerstvos: Zonnewende</value></data>
+  <data name="Events.Animal.yule-cat" xml:space="preserve"><value>Kerstkat</value></data>
   <data name="Events.Animal.moose" xml:space="preserve"><value>Kersteland</value></data>
-  <data name="Events.Animal.moose-rime" xml:space="preserve"><value>Kersteland: Rime</value></data>
+  <data name="Events.Animal.moose-rime" xml:space="preserve"><value>Kersteland: Rijm</value></data>
   <data name="Events.Animal.roe" xml:space="preserve"><value>Kerstree</value></data>
-  <data name="Events.Animal.roe-snowy-spruce" xml:space="preserve"><value>Kerstree: Snowy Spruce</value></data>
-  <data name="Events.Rarity.female_reindeer" xml:space="preserve"><value>Ongeveer 1 op {0} vrouwelijke rendieren</value></data>
-  <data name="Events.Rarity.red_fox" xml:space="preserve"><value>Ongeveer 1 op {0} rode vossen</value></data>
-  <data name="Events.Rarity.lynx" xml:space="preserve"><value>Ongeveer 1 op {0} lynxen</value></data>
-  <data name="Events.Rarity.moose" xml:space="preserve"><value>Ongeveer 1 op {0} elanden</value></data>
-  <data name="Events.Rarity.roe_buck" xml:space="preserve"><value>Ongeveer 1 op {0} reebokken</value></data>
+  <data name="Events.Animal.roe-snowy-spruce" xml:space="preserve"><value>Kerstree: Besneeuwde spar</value></data>
+  <data name="Events.Rarity.female_reindeer" xml:space="preserve"><value>Ongeveer {0} % van de vrouwelijke rendieren</value></data>
+  <data name="Events.Rarity.red_fox" xml:space="preserve"><value>Ongeveer {0} % van de rode vossen</value></data>
+  <data name="Events.Rarity.lynx" xml:space="preserve"><value>Ongeveer {0} % van de lynxen</value></data>
+  <data name="Events.Rarity.moose" xml:space="preserve"><value>Ongeveer {0} % van de elanden</value></data>
+  <data name="Events.Rarity.roe_buck" xml:space="preserve"><value>Ongeveer {0} % van de reebokken</value></data>
   <data name="Events.When" xml:space="preserve"><value>De jacht kan beginnen tussen {0} en {1}.</value></data>
   <data name="Events.WhenAt" xml:space="preserve"><value>Jachten starten om {0}.</value></data>
   <data name="Events.christmas.Dailies" xml:space="preserve"><value>Elke dag een nieuwe dagelijkse missie. Zolang Kerstmis loopt, is elke dagelijkse missie een kerstmissie, in Hemmeldal, Whiterime Ridge, Hirschfelden, Val-des-Bois, Bushrangers Run. Voltooi de dagelijkse missie op 10 dagen tijdens het evenement en verdien de trofee "Christmas 2026 Daily".</value></data>
@@ -175,13 +172,11 @@
   <data name="Events.Colour.Purple" xml:space="preserve"><value>Paars</value></data>
   <data name="Events.Colour.Golden" xml:space="preserve"><value>Goud</value></data>
   <data name="Events.christmas.Rule" xml:space="preserve"><value>Jaag op Christmas Reindeer in Hemmeldal, alleen of met vrienden. Elk rendier telt mee voor de hele community. Haal {0} rendieren om je te kwalificeren voor de communityprijzen, die worden uitgereikt als het evenement eindigt.</value></data>
-  <data name="Events.christmas.CommunityLine" xml:space="preserve"><value>Community: {0} rendieren - nog {1} tot het volgende niveau</value></data>
-  <data name="Events.christmas.Bring" xml:space="preserve"><value>Schiet zoveel kerstrendieren als je kunt!</value></data>
-  <data name="Events.christmas.OwnScore" xml:space="preserve"><value>Je score: {0} rendieren - nog {1} om je te kwalificeren</value></data>
-  <data name="Events.christmas.TierTip" xml:space="preserve"><value>Beloning niveau {0}: {1} rendieren, +{2} em$, trofee</value></data>
+  <data name="Events.christmas.CommunityLine" xml:space="preserve"><value>Community: {0} rendieren · nog {1} tot het volgende niveau</value></data>
+  <data name="Events.christmas.OwnScore" xml:space="preserve"><value>Je score: {0} rendieren · nog {1} om je te kwalificeren</value></data>
+  <data name="Events.christmas.TierTip" xml:space="preserve"><value>Beloning niveau {0}: {1} rendieren, {2} em$, trofee</value></data>
   <data name="Events.christmas.Count" xml:space="preserve"><value>{0} rendieren</value></data>
   <data name="Events.Items" xml:space="preserve"><value>Winkelitems van het evenement</value></data>
-  <data name="Events.halloween.Ammo" xml:space="preserve"><value>In de reservaten van het evenement zijn de dieren bezeten: ze vallen je aan en gewone munitie schampt ze alleen. Gebruik de zilveren munitie van het evenement. Daar maakt één treffer met andere munitie het afschot onethisch (gediskwalificeerd), ook als zilver het dier afmaakt, en dat geldt voor elk bezeten dier, ook klein wild. De coyote en het zwartstaarthert met de vacht van het evenement tellen ook als bezeten: ze zijn niet taaier, maar alleen zilver is op hen toegestaan.</value></data>
   <data name="Events.AmmoOff" xml:space="preserve"><value>Zet "Seizoensevenementen spelen" uit om vanaf je volgende jacht op de gewone dieren te jagen. In multiplayer geldt de instelling van de host.</value></data>
   <data name="Event.Line" xml:space="preserve"><value>Evenement bezig: {0}, in {1}.</value></data>
   <data name="Event.AllReserves" xml:space="preserve"><value>alle reservaten</value></data>
@@ -399,7 +394,6 @@
   <data name="GameSettings.Borderless" xml:space="preserve"><value>Randloos</value></data>
   <data name="GameSettings.Exclusive" xml:space="preserve"><value>Volledig scherm (exclusief)</value></data>
   <data name="GameSettings.Windowed" xml:space="preserve"><value>Venster</value></data>
-  <data name="GameSettings.BorderlessHelp" xml:space="preserve"><value>Vult het hele scherm op de eigen resolutie. Alt+Tab wisselt meteen.</value></data>
   <data name="GameSettings.Vsync" xml:space="preserve"><value>Verticale sync</value></data>
   <data name="GameSettings.Resolution" xml:space="preserve"><value>Schermresolutie</value></data>
   <data name="GameSettings.ResolutionFormat" xml:space="preserve"><value>{0} x {1} ({2} Hz)</value></data>
@@ -413,7 +407,6 @@
   <data name="GameSettings.Aniso" xml:space="preserve"><value>Anisotrope filtering</value></data>
   <data name="GameSettings.ContextHelp" xml:space="preserve"><value>Contextuele hulp</value></data>
   <data name="GameSettings.AudioMemory" xml:space="preserve"><value>Uitgebreid audiogeheugen</value></data>
-  <data name="GameSettings.AudioHelp" xml:space="preserve"><value>Gebruikt ongeveer 30 MB meer geheugen voor geluid. Gaat in bij de volgende start.</value></data>
   <data name="GameSettings.Low" xml:space="preserve"><value>Laag</value></data>
   <data name="GameSettings.Medium" xml:space="preserve"><value>Gemiddeld</value></data>
   <data name="GameSettings.High" xml:space="preserve"><value>Hoog</value></data>
@@ -698,6 +691,7 @@
   <data name="Mis.Description" xml:space="preserve"><value>Beschrijving</value></data>
   <data name="Mis.Objectives" xml:space="preserve"><value>Doelen</value></data>
   <data name="Mis.WeaponsCount" xml:space="preserve"><value>Wapens die tellen:</value></data>
+  <data name="Mis.Placed" xml:space="preserve"><value>Het dier voor deze missie is in {0}. Het verschijnt wanneer daar een jacht begint terwijl de missie actief is.</value></data>
   <data name="Mis.LockedBy" xml:space="preserve"><value>Je moet de volgende missies voltooien om {0} te ontgrendelen:</value></data>
   <data name="Mis.Reserves" xml:space="preserve"><value>Reservaten</value></data>
   <data name="Mis.Rewards" xml:space="preserve"><value>Beloningen</value></data>
@@ -708,13 +702,13 @@
   <data name="Mis.ResumeOwned" xml:space="preserve"><value>Je hebt: {0}</value></data>
   <data name="Mis.ResumeNothing" xml:space="preserve"><value>Niets om te hervatten</value></data>
   <data name="Mis.Activate" xml:space="preserve"><value>ACTIVEREN</value></data>
-  <data name="Mis.Broken" xml:space="preserve"><value>Je reeks is verbroken. Druk op ACTIVEREN om een nieuwe te starten of KOOP/GEBRUIK Reeks hervatten om je laatste reeks voort te zetten.</value></data>
+  <data name="Mis.Broken" xml:space="preserve"><value>Je reeks is verbroken. Druk op ACTIVEREN om een nieuwe te starten of op KOPEN/GEBRUIKEN (Reeks hervatten) om je laatste reeks voort te zetten.</value></data>
   <data name="Mis.BrokenNote" xml:space="preserve"><value>* Dagelijkse missies blijven inactief totdat je ervoor kiest een reeks te activeren of te hervatten.</value></data>
   <data name="Mis.ActivationDone" xml:space="preserve"><value>Activering voltooid!</value></data>
   <data name="Mis.Enjoy" xml:space="preserve"><value>Veel plezier ermee!</value></data>
   <data name="Mis.ActivateAll" xml:space="preserve"><value>Alles activeren</value></data>
   <data name="Mis.Buy" xml:space="preserve"><value>KOPEN</value></data>
-  <data name="Mis.Use" xml:space="preserve"><value>GEBRUIK</value></data>
+  <data name="Mis.Use" xml:space="preserve"><value>GEBRUIKEN</value></data>
   <data name="Mis.ConfirmActivation" xml:space="preserve"><value>Activering bevestigen</value></data>
   <data name="Mis.Auto" xml:space="preserve"><value>Nieuwe beschikbare missies automatisch activeren</value></data>
   <data name="Mis.OnlyFavourite" xml:space="preserve"><value>Alleen favoriete missies automatisch activeren</value></data>
@@ -972,7 +966,7 @@
   <data name="Bank.SteamInternal" xml:space="preserve"><value>Interne Steam-fout, probeer het later opnieuw.</value></data>
   <data name="Bank.SteamError" xml:space="preserve"><value>Er is een fout opgetreden bij het verbinden met Steam. Probeer het opnieuw.</value></data>
   <data name="Bank.Thanks" xml:space="preserve"><value>Bedankt voor het gebruik van de winkel, je account is bijgewerkt met het gekochte item.</value></data>
-  <data name="Bank.ThanksClose" xml:space="preserve"><value>Klik rechtsboven op sluiten om terug te keren naar het spel.</value></data>
+  <data name="Bank.ThanksClose" xml:space="preserve"><value>Klik rechtsboven op Sluiten om terug te keren naar het spel.</value></data>
   <data name="Bank.Unavailable" xml:space="preserve"><value>Er ging iets mis. Probeer het opnieuw. En als het nog niet werkt neem dan contact op met ondersteuning</value></data>
   <data name="Bank.SteamThanks" xml:space="preserve"><value>Bedankt voor je aankoop!</value></data>
   <data name="Bank.SteamDone" xml:space="preserve"><value>Je aankoop van {0} via Steam is voltooid en je goederen zijn aan je account toegevoegd.</value></data>
@@ -1140,9 +1134,11 @@
   <data name="Stat.Max" xml:space="preserve"><value>Max</value></data>
   <data name="Stat.Distance" xml:space="preserve"><value>Afgelegde afstand</value></data>
   <data name="Stat.Duration" xml:space="preserve"><value>Jachtduur</value></data>
+  <data name="Stat.HarvestGm" xml:space="preserve"><value>gm$ verdiend met buitgemaakte dieren</value></data>
   <data name="Stat.NoShots" xml:space="preserve"><value>Geen schoten gelost</value></data>
   <data name="Stat.NoShotsExp" xml:space="preserve"><value>Geen schoten gelost tijdens deze expeditie.</value></data>
   <data name="Stat.NoAnimalsExp" xml:space="preserve"><value>Geen interacties met dieren tijdens deze expeditie.</value></data>
+  <data name="Stat.Carcass" xml:space="preserve"><value>Door wolven achtergelaten karkas: telt niet als buit.</value></data>
   <data name="Stat.NoKillsExp" xml:space="preserve"><value>Geen bevestigd afschot tijdens deze expeditie.</value></data>
   <data name="Stat.NoExpeditions" xml:space="preserve"><value>Deze jager heeft nog geen expedities gedaan.</value></data>
   <data name="Stat.Start" xml:space="preserve"><value>Start</value></data>
@@ -1468,7 +1464,7 @@
   <data name="Help.Support.Intro" xml:space="preserve"><value>De communityserver wordt door vrijwilligers gerund. Er is geen officiële support en geen ticketsysteem: spelers en de mensen die de server beheren antwoorden als ze kunnen.</value></data>
   <data name="Help.Support.Where.Title" xml:space="preserve"><value>Waar je hulp krijgt</value></data>
   <data name="Help.Support.Discord" xml:space="preserve"><value>{0}: stel je vraag in #🆘-help, of meld een bug met een bericht in het forum #bug-reports.</value></data>
-  <data name="Help.Support.Report" xml:space="preserve"><value>Open in de launcher {0} en dan {1}. Dit maakt een zip met de logs en instellingen van het spel en een paar gegevens over je pc. Wachtwoorden en tokens worden uit de logs gehaald; een crashdump, als Windows er een maakte, wordt ongewijzigd toegevoegd. Je ziet eerst de lijst en slaat de zip daarna op in Downloads of stuurt hem naar de communityserver, die je een referentie geeft om te noemen.</value></data>
+  <data name="Help.Support.Report" xml:space="preserve"><value>Open in de launcher {0} en dan {1}. Dit maakt een zip met de logs en instellingen van het spel en een paar gegevens over je pc. Wachtwoorden en tokens worden uit de logs gehaald; een crashdump, als Windows er een maakte, wordt ongewijzigd toegevoegd. De zip wordt meteen naar de communityserver gestuurd, die je een referentie geeft om te noemen; je kunt ook een kopie opslaan in Downloads.</value></data>
   <data name="Help.Support.Github" xml:space="preserve"><value>{0}: je kunt een bug of idee ook melden in de issuetracker van het project. Het is geen supportloket.</value></data>
   <data name="Help.Support.LinkDiscord" xml:space="preserve"><value>Vragen over je back-up of account? Vraag het op Discord</value></data>
   <data name="Help.Support.LinkWiki" xml:space="preserve"><value>Wiki</value></data>
@@ -1570,8 +1566,8 @@
   <data name="Settings.Restore" xml:space="preserve"><value>Je back-up herstellen</value></data>
   <data name="Footer.YourData" xml:space="preserve"><value>Jouw gegevens</value></data>
   <data name="Restore.Title" xml:space="preserve"><value>Je back-up herstellen</value></data>
-  <data name="Restore.Intro" xml:space="preserve"><value>Upload de zip die de back-uptool heeft gemaakt. Een operator controleert hem met de hand en herstelt, als alles klopt, je inventaris, portemonnee, vaardigheden, statistieken, prestaties en trofeeën op deze server.</value></data>
-  <data name="Restore.Hint" xml:space="preserve"><value>Een back-up uploaden vervangt je profiel op deze server: voorwerpen, portemonnee, vaardigheden, statistieken, prestaties, trofeeën en jachthutten. Jachten die je hier hebt gespeeld blijven, net als de voorwerpen die je hier in de winkel hebt gekocht.</value></data>
+  <data name="Restore.Intro" xml:space="preserve"><value>Upload de zip die de back-uptool heeft gemaakt. Een operator controleert hem met de hand en herstelt, als alles klopt, je inventaris, portemonnee, vaardigheden, statistieken, prestaties, trofeeën, opgeslagen uitrustingssets en missies op deze server.</value></data>
+  <data name="Restore.Hint" xml:space="preserve"><value>Een back-up uploaden vervangt je profiel op deze server: voorwerpen, portemonnee, vaardigheden, statistieken, prestaties, trofeeën, jachthutten, opgeslagen uitrustingssets en missies. Jachten die je hier hebt gespeeld blijven, net als de voorwerpen die je hier in de winkel hebt gekocht.</value></data>
   <data name="Restore.Rule1" xml:space="preserve"><value>Gebruik een back-up die is gemaakt in de modus "My account". De operator ziet of hij is gemaakt voor het Steam-account waarmee je bent ingelogd; dat is een aanwijzing, geen bewijs.</value></data>
   <data name="Restore.Rule2" xml:space="preserve"><value>Een back-up kan één keer worden hersteld. Als je nog niet op deze server hebt gespeeld, krijgt je account dan het gebruikers-id en de naam uit de back-up.</value></data>
   <data name="Restore.Rule3" xml:space="preserve"><value>Elke zip wordt bewaard zodat een operator hem met de hand kan controleren. Er wordt niets automatisch hersteld, dus het kan even duren.</value></data>
@@ -1676,7 +1672,7 @@
   <data name="Claim.Yes" xml:space="preserve"><value>ja</value></data>
   <data name="Claim.No" xml:space="preserve"><value>nee</value></data>
   <data name="Claim.UseName" xml:space="preserve"><value>Mijn oude naam gebruiken</value></data>
-  <data name="Claim.Warning" xml:space="preserve"><value>Dit vervangt je voorwerpen, vaardigheden, prestaties, trofeeën en jachthutten op deze server door het oude profiel. Voorwerpen die je hier in de winkel hebt gekocht, blijven. Als je al je eigen back-up hebt hersteld, wordt daar niets van vervangen: de claim voegt alleen toe wat de back-up mist. Jachten, afschotten en foto's die je hier maakte blijven. Je kunt maar één profiel claimen.</value></data>
+  <data name="Claim.Warning" xml:space="preserve"><value>Dit vervangt je voorwerpen, vaardigheden, prestaties, trofeeën, jachthutten en opgeslagen uitrustingssets op deze server door het oude profiel. Missies die je hier deed, blijven. Het oude profiel heeft geen opgeslagen uitrustingssets of missies: oude komen alleen uit je eigen back-upzip. Voorwerpen die je hier in de winkel hebt gekocht, en voorwerpen en trofeeën die je hier hebt gewonnen, blijven. Als je al je eigen back-up hebt hersteld, wordt daar niets van vervangen: de claim voegt alleen toe wat de back-up mist. Jachten, afschotten en foto's die je hier maakte blijven. Je kunt maar één profiel claimen.</value></data>
   <data name="Claim.Button" xml:space="preserve"><value>Dit profiel claimen</value></data>
   <data name="Claim.State.waiting" xml:space="preserve"><value>Je claim voor {0} (gedaan op {1}) wacht op een operator.</value></data>
   <data name="Claim.State.restored" xml:space="preserve"><value>Je oude profiel {0} is hersteld ({1}).</value></data>
@@ -1716,6 +1712,7 @@
   <data name="Signin.Steam" xml:space="preserve"><value>Inloggen met Steam</value></data>
   <data name="Signin.LinkExpired" xml:space="preserve"><value>De aanmelding is niet op tijd bevestigd. Probeer het opnieuw.</value></data>
   <data name="Signin.LinkFailed" xml:space="preserve"><value>De server is niet bereikbaar. Probeer het opnieuw.</value></data>
+  <data name="Session.Unreachable" xml:space="preserve"><value>De server is niet bereikbaar, opnieuw proberen…</value></data>
   <data name="Alert.NotNow" xml:space="preserve"><value>Niet nu</value></data>
   <data name="Check.Ok" xml:space="preserve"><value>Spelcontrole: OK</value></data>
   <data name="Check.Game.NotFound" xml:space="preserve"><value>Het spel is niet gevonden.</value></data>
@@ -1739,7 +1736,10 @@
   <data name="Check.FixDisplay" xml:space="preserve"><value>Modus van mijn scherm gebruiken</value></data>
   <data name="Check.Dlls.Extra" xml:space="preserve"><value>In de map van het spel staan bestanden die er niet bij horen: {0}. Grafische hulpprogramma's en mods die daar staan, kunnen voorkomen dat het spel start. Verplaats ze uit de map en start opnieuw.</value></data>
   <data name="Check.Dlls.Changed" xml:space="preserve"><value>Spelbestanden zijn gewijzigd: {0}. Hierdoor kan het spel niet starten. In Steam, Eigenschappen, Geïnstalleerde bestanden, Integriteit van gamebestanden verifiëren.</value></data>
+  <data name="Check.Dlls.Missing" xml:space="preserve"><value>Spelbestanden ontbreken: {0}. Hierdoor kan het spel niet starten. In Steam, Eigenschappen, Geïnstalleerde bestanden, Integriteit van gamebestanden verifiëren.</value></data>
   <data name="Check.Running" xml:space="preserve"><value>Het spel draait al: sluit het af en start het daarna vanaf hier.</value></data>
+  <data name="Check.Runtime.Missing" xml:space="preserve"><value>Het spel heeft een onderdeel nodig dat deze pc niet heeft: {0} ({1} ontbreekt).</value></data>
+  <data name="Check.Content.UserName" xml:space="preserve"><value>De inhoud van het evenement kon niet worden geladen: je Windows-gebruikersnaam bevat letters die het spel niet kan lezen.</value></data>
   <data name="Check.OpenSteam" xml:space="preserve"><value>Steam openen</value></data>
   <data name="Check.SeeAll" xml:space="preserve"><value>Alles bekijken</value></data>
   <data name="Check.Title" xml:space="preserve"><value>Spelcontrole</value></data>
@@ -1752,8 +1752,10 @@
   <data name="Check.Name.disk" xml:space="preserve"><value>Schijfruimte</value></data>
   <data name="Check.Name.running" xml:space="preserve"><value>Spel draait niet</value></data>
   <data name="Check.Name.dlls" xml:space="preserve"><value>Bestanden in de spelmap</value></data>
+  <data name="Check.Name.runtime" xml:space="preserve"><value>Onderdelen van het spel</value></data>
   <data name="Check.Name.exe" xml:space="preserve"><value>Programmabestand van het spel</value></data>
   <data name="Check.Name.display" xml:space="preserve"><value>Scherm</value></data>
+  <data name="Check.Name.content" xml:space="preserve"><value>Evenementinhoud</value></data>
   <data name="Check.Level.Warn" xml:space="preserve"><value>Waarschuwing</value></data>
   <data name="Check.Level.Block" xml:space="preserve"><value>Blokkeert de start</value></data>
   <data name="Cleanup.Title" xml:space="preserve"><value>Oudere instelling gevonden</value></data>
@@ -1812,7 +1814,6 @@
   <data name="Report.Holds" xml:space="preserve"><value>Het rapport bevat deze bestanden:</value></data>
   <data name="Report.Missing" xml:space="preserve"><value>Deze konden niet worden gelezen en ontbreken:</value></data>
   <data name="Report.Save" xml:space="preserve"><value>Opslaan</value></data>
-  <data name="Report.Send" xml:space="preserve"><value>Versturen</value></data>
   <data name="Report.Sending" xml:space="preserve"><value>Bezig met verzenden…</value></data>
   <data name="Report.Saved" xml:space="preserve"><value>Opgeslagen als {0}</value></data>
   <data name="Report.Sent" xml:space="preserve"><value>Verzonden.</value></data>
@@ -1831,7 +1832,7 @@
   <data name="Report.ErrSignIn" xml:space="preserve"><value>Je bent niet aangemeld. Meld je opnieuw aan en probeer het nog eens.</value></data>
   <data name="Report.ErrFormat" xml:space="preserve"><value>De communityserver heeft het rapport niet geaccepteerd.</value></data>
   <data name="Report.ErrSize" xml:space="preserve"><value>Het rapport is te groot om te verzenden. Sla het in plaats daarvan op.</value></data>
-  <data name="Report.ErrLimit" xml:space="preserve"><value>Er is al een rapport onderweg, of je hebt er de afgelopen 24 uur tien verzonden. Probeer het later opnieuw.</value></data>
+  <data name="Report.ErrLimit" xml:space="preserve"><value>Er is al een rapport onderweg, of je hebt er de afgelopen 24 uur 10 verzonden. Probeer het later opnieuw.</value></data>
   <data name="Report.ErrDisk" xml:space="preserve"><value>De communityserver heeft nu geen ruimte voor rapporten. Sla het rapport in plaats daarvan op.</value></data>
   <data name="Report.ErrSave" xml:space="preserve"><value>Het rapport kon niet worden opgeslagen in Downloads. Stuur het in plaats daarvan.</value></data>
   <data name="Report.ErrNetwork" xml:space="preserve"><value>De communityserver was niet bereikbaar. Probeer het opnieuw of sla het rapport in plaats daarvan op.</value></data>
@@ -1855,14 +1856,30 @@
   <data name="Exit.Title" xml:space="preserve"><value>Het spel sloot meteen af</value></data>
   <data name="Exit.Steam" xml:space="preserve"><value>Het spel kon niet starten, met of zonder Steam.</value></data>
   <data name="Exit.Blocked" xml:space="preserve"><value>Windows heeft het spel geblokkeerd.</value></data>
-  <data name="Exit.BlockedHow" xml:space="preserve"><value>Sta het toe in Windows-beveiliging (Smart App Control of uw beveiligingsprogramma).</value></data>
-  <data name="Exit.Runtime" xml:space="preserve"><value>Een Windows-onderdeel dat het spel nodig heeft, ontbreekt.</value></data>
+  <data name="Exit.BlockedHow" xml:space="preserve"><value>Smart App Control of een andere regel voor app-beheer van Windows liet een bestand van het spel niet uitvoeren. Windows controleert zulke bestanden online en kan hetzelfde bestand later toestaan, probeer het dus na een tijdje opnieuw. Windows-beveiliging, App- en browserbeheer, laat zien of Smart App Control aanstaat. Er is geen uitzondering voor één programma: alleen uitschakelen voor de hele pc heft het op, en dat verlaagt de bescherming van de pc.</value></data>
+  <data name="Exit.BlockedChanged" xml:space="preserve"><value>Controleer eerst de spelbestanden in Steam: deze zijn gewijzigd en Windows blokkeert er misschien een van: {0}</value></data>
+  <data name="Exit.Denied" xml:space="preserve"><value>Windows of een beveiligingsprogramma weigerde het spel zelf (toegang geweigerd).</value></data>
+  <data name="Exit.DeniedSteps" xml:space="preserve"><value>1. Start het spel één keer als administrator: start het dan wel, dan ligt het aan machtigingen.
+2. Windows-beveiliging, App- en browserbeheer, Smart App Control: noteer of het aanstaat.
+3. Logboeken, Microsoft, Windows, CodeIntegrity, Operational: kijk op het tijdstip van deze start.
+4. Anders noemt Process Monitor het bestand (filter: het programmabestand van het spel, resultaat ACCESS DENIED).</value></data>
+  <data name="Exit.DeniedFile" xml:space="preserve"><value>Windows weigerde het spel toegang tot een bestand dat het nodig heeft: {0}</value></data>
+  <data name="Exit.DeniedGame" xml:space="preserve"><value>Verwijder alleen dat bestand in de spelmap, nooit een bestand met dezelfde naam in een Windows-map. Controleer daarna de spelbestanden in Steam: de nieuwe kopie krijgt de gewone machtigingen van de map.</value></data>
+  <data name="Exit.DeniedMod" xml:space="preserve"><value>Het is geen bestand van het spel zelf, dus controleren in Steam brengt het niet terug. Verwijder de mod waar het bij hoort, of herstel dat bestand uit de mod. Het gaat alleen om de kopie in de spelmap, nooit om een bestand met dezelfde naam in een Windows-map.</value></data>
+  <data name="Exit.DeniedSystem" xml:space="preserve"><value>Verwijder het niet. Stel de machtigingen opnieuw in of installeer de onderdelen van het spel opnieuw.</value></data>
+  <data name="Exit.Runtime" xml:space="preserve"><value>Een onderdeel dat het spel nodig heeft, ontbreekt of is van de verkeerde soort.</value></data>
   <data name="Exit.RunRuntimes" xml:space="preserve"><value>Onderdelen van het spel installeren</value></data>
   <data name="Exit.Closed" xml:space="preserve"><value>Het spel sloot uit zichzelf af voordat de jacht begon.</value></data>
   <data name="Exit.DxvkOff" xml:space="preserve"><value>Het spel sloot tijdens het opstarten met de prestatie-renderer, dus die is voor deze pc uitgezet. Je kunt hem weer aanzetten in Spelinstellingen.</value></data>
   <data name="Exit.ClosedReport" xml:space="preserve"><value>Stuur een probleemrapport, dan kunnen wij ernaar kijken.</value></data>
-  <data name="Exit.ClockAhead" xml:space="preserve"><value>De klok van uw pc loopt {0} voor: stel hem in op automatisch bijwerken.</value></data>
-  <data name="Exit.ClockBehind" xml:space="preserve"><value>De klok van uw pc loopt {0} achter: stel hem in op automatisch bijwerken.</value></data>
+  <data name="Exit.ClockAhead" xml:space="preserve"><value>De klok van je pc loopt {0} voor: stel hem in op automatisch bijwerken.</value></data>
+  <data name="Exit.ClockBehind" xml:space="preserve"><value>De klok van je pc loopt {0} achter: stel hem in op automatisch bijwerken.</value></data>
+  <data name="Clock.Behind" xml:space="preserve"><value>De klok van je pc loopt {0} achter. Na ongeveer 15 minuten jagen wordt er niets meer opgeslagen.
+
+Zo los je het op: open Windows-instellingen &gt; Tijd en taal &gt; Datum en tijd, zet ‘Tijd automatisch instellen’ en ‘Tijdzone automatisch instellen’ aan en klik op ‘Nu synchroniseren’. Start daarna opnieuw.</value></data>
+  <data name="Clock.Ahead" xml:space="preserve"><value>De klok van je pc loopt {0} voor. Het spel kan dan meteen na het starten sluiten of niets opslaan.
+
+Zo los je het op: open Windows-instellingen &gt; Tijd en taal &gt; Datum en tijd, zet ‘Tijd automatisch instellen’ en ‘Tijdzone automatisch instellen’ aan en klik op ‘Nu synchroniseren’. Start daarna opnieuw.</value></data>
   <data name="Exit.Dll" xml:space="preserve"><value>Een spelbestand is vervangen (vaak steam_api.dll of de DLL van een mod). Controleer de spelbestanden in Steam.</value></data>
   <data name="Exit.Verify" xml:space="preserve"><value>Spelbestanden in Steam controleren</value></data>
   <data name="Exit.Crash" xml:space="preserve"><value>Het spel is gestopt.</value></data>
@@ -1877,6 +1894,7 @@
   <data name="Exit.NoWindow" xml:space="preserve"><value>Het spel opende geen venster, dus de launcher heeft het afgesloten. Werk je grafische stuurprogramma bij, sluit eventuele andere kopieën van het spel en start opnieuw. Als het opnieuw gebeurt, verstuur dan een probleemrapport.</value></data>
   <data name="Exit.Router" xml:space="preserve"><value>Het spel is gesloten terwijl de jacht startte. Dat kan tot 30 seconden duren terwijl het spel naar je router zoekt, en het venster reageert mogelijk niet. Start opnieuw en wacht.</value></data>
   <data name="Exit.DirectCut" xml:space="preserve"><value>De server antwoordde, maar het antwoord bereikte het spel nooit. Je netwerk lijkt grote downloads van de host van onze server (Cloudflare) af te kappen. Een VPN in volledige tunnelmodus (TUN) of Cloudflare WARP lost dat op; een VPN-app in proxymodus dekt alleen de launcher, niet het spel.</value></data>
+  <data name="Exit.DirectTimeout" xml:space="preserve"><value>De verbinding van het spel met de server is verlopen. Je netwerk blokkeert of onderbreekt mogelijk het verkeer naar de host van onze server (Cloudflare). Een VPN in volledige tunnelmodus (TUN) of Cloudflare WARP kan dat oplossen; een VPN-app in proxymodus dekt alleen de launcher, niet het spel.</value></data>
   <data name="Exit.Mods" xml:space="preserve"><value>Het spel is gecrasht door modbestanden in de map: {0}.</value></data>
   <data name="Exit.MoveMods" xml:space="preserve"><value>Verplaatsen</value></data>
   <data name="Exit.RestoreMods" xml:space="preserve"><value>Terugzetten</value></data>
@@ -1900,18 +1918,18 @@
   <data name="Mods.AskAgain" xml:space="preserve"><value>Opnieuw vragen</value></data>
   <data name="Help.Faq.Mods.Title" xml:space="preserve"><value>Het spel toont “Error!” op zijn pagina's of sluit bij het starten</value></data>
   <data name="Help.Faq.Mods.Text" xml:space="preserve"><value>Mods en grafische hulpprogramma's zetten bestanden naast het spel (bijvoorbeeld d3d9.dll, winmm.dll of .asi-plug-ins). Op sommige pc's voorkomen ze dat het spel start, of laten ze de inventaris, de kaart en het Esc-menu na enkele seconden mislukken met “Error!”. Staan zulke bestanden in de map van het spel, dan noemt het starten van het spel ze en biedt “{2}” aan: ze gaan naar een eigen back-upmap, er wordt niets verwijderd en het spel start. “{3}” start het met die bestanden. Terugzetten: {0}, “{1}”.</value></data>
-  <data name="Launch.NoRuntimes" xml:space="preserve"><value>De spelmap bevat geen onderdelen om te installeren: controleer het spel in Steam.</value></data>
+  <data name="Launch.NoRuntimes" xml:space="preserve"><value>De spelmap bevat geen onderdelen om te installeren: controleer het spel in Steam, of installeer zelf Microsoft Visual C++ 2010 Redistributable (x86) en DirectX End-User Runtime (June 2010).</value></data>
   <data name="Prof.AchDone" xml:space="preserve"><value>Voltooid</value></data>
   <data name="GameSettings.StartWithSteam" xml:space="preserve"><value>Start het spel via Steam</value></data>
   <data name="GameSettings.MinimizeLauncher" xml:space="preserve"><value>Minimaliseer de launcher terwijl het spel draait</value></data>
   <data name="GameSettings.Dxvk" xml:space="preserve"><value>Prestatie-renderer (beta)</value></data>
-  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Ongeveer 20% meer FPS en minder crashes door geheugentekort. Gebruikt ongeveer 1 GB meer videogeheugen. Zet het uit als het beeld er verkeerd uitziet of je videogeheugen laag is.</value></data>
+  <data name="GameSettings.DxvkHelp" xml:space="preserve"><value>Tekent het spel met Vulkan. Op onze test-pc gaf het ongeveer 20% meer FPS, en het spel komt minder vaak geheugen tekort.
+Gebruikt meer videogeheugen dan de normale renderer. Zet het uit als het beeld er verkeerd uitziet of het spel begint te haperen.</value></data>
   <data name="GameSettings.DxvkNo" xml:space="preserve"><value>Deze pc kan het niet uitvoeren, dus het spel start zonder. Uitkomst van de controle: {0}</value></data>
   <data name="GameSettings.DxvkOldDriver" xml:space="preserve"><value>Je grafische stuurprogramma is te oud voor deze renderer (die vraagt Vulkan 1.4): werk het bij. Tot dan start het spel zonder. Uitkomst van de controle: {0}</value></data>
   <data name="GameSettings.MsaaDxvk" xml:space="preserve"><value>De prestatierenderer staat maximaal 4x toe: bij 8x kost richten over loof framerate.</value></data>
   <data name="GameFolder.Change" xml:space="preserve"><value>Wijzigen…</value></data>
   <data name="GameSettings.Language" xml:space="preserve"><value>Taal van het spel</value></data>
-  <data name="GameSettings.LanguageHelp" xml:space="preserve"><value>Taal van de menu's en pagina's van het spel. Gaat in bij de volgende start.</value></data>
   <data name="GameSettings.LanguageNote" xml:space="preserve"><value>Taal bij de volgende start: {0}. Sommige teksten van het spel zijn alleen in het Engels.</value></data>
   <data name="GameSettings.Units" xml:space="preserve"><value>Eenheden</value></data>
   <data name="GameSettings.Metric" xml:space="preserve"><value>Metrisch (m, kg)</value></data>
@@ -1920,6 +1938,43 @@
   <data name="GameSettings.TimeZoneAuto" xml:space="preserve"><value>Automatisch (browser)</value></data>
   <data name="GameSettings.DateFormat" xml:space="preserve"><value>Datumnotatie</value></data>
   <data name="GameSettings.TimeFormat" xml:space="preserve"><value>Tijdnotatie</value></data>
+  <data name="GameSettings.Quality" xml:space="preserve"><value>Grafische kwaliteit</value></data>
+  <data name="GameSettings.Advanced" xml:space="preserve"><value>Geavanceerde instellingen</value></data>
+  <data name="GameSettings.GroupDisplay" xml:space="preserve"><value>Beeld en graphics</value></data>
+  <data name="GameSettings.GroupLanguage" xml:space="preserve"><value>Taal en eenheden</value></data>
+  <data name="GameSettings.GroupDetails" xml:space="preserve"><value>Grafische details</value></data>
+  <data name="GameSettings.GroupStart" xml:space="preserve"><value>Spel starten</value></data>
+  <data name="GameSettings.GroupInGame" xml:space="preserve"><value>In het spel</value></data>
+  <data name="GameSettings.GroupDates" xml:space="preserve"><value>Datums en tijden</value></data>
+  <data name="GameSettings.GroupFiles" xml:space="preserve"><value>Bestanden en herstel</value></data>
+  <data name="GameSettings.SaveFirst" xml:space="preserve"><value>Sla je wijzigingen eerst op of annuleer ze.</value></data>
+  <data name="GameSettings.Custom" xml:space="preserve"><value>Aangepast</value></data>
+  <data name="GameSettings.AboutHint" xml:space="preserve"><value>Wijs een instelling aan om te zien wat die doet.</value></data>
+  <data name="GameSettings.AboutDisplay" xml:space="preserve"><value>Randloos: vult het hele scherm op de eigen resolutie. Alt+Tab wisselt meteen.
+Volledig scherm: het spel heeft het scherm voor zich alleen. Wisselen duurt langer.
+Venster: het spel draait in een gewoon venster.</value></data>
+  <data name="GameSettings.AboutResolution" xml:space="preserve"><value>Hoeveel pixels het spel tekent en hoe vaak per seconde het scherm ververst. Een lagere resolutie loopt sneller, maar is minder scherp.</value></data>
+  <data name="GameSettings.AboutQuality" xml:space="preserve"><value>Stelt omgevingscomplexiteit, textures en schaduwen samen in. Lager loopt sneller, hoger ziet er beter uit.
+Aangepast: de drie zijn apart ingesteld bij de geavanceerde instellingen.</value></data>
+  <data name="GameSettings.AboutUnits" xml:space="preserve"><value>Afstanden en gewichten in het spel, de launcher en op de website: meters en kilo's, of yards en ponden.</value></data>
+  <data name="GameSettings.AboutTexture" xml:space="preserve"><value>Hoe scherp de grond, planten en dieren er van dichtbij uitzien. Geldt vanaf de volgende start.</value></data>
+  <data name="GameSettings.AboutShadow" xml:space="preserve"><value>Hoe scherp schaduwen zijn. Elke stap verdubbelt het detail en geeft de grafische kaart meer werk.</value></data>
+  <data name="GameSettings.AboutMsaa" xml:space="preserve"><value>Maakt gekartelde randen glad. Hogere waarden zien er netter uit, maar kosten beelden per seconde.</value></data>
+  <data name="GameSettings.AboutAniso" xml:space="preserve"><value>Houdt de grond scherp waar je er schuin overheen kijkt, zoals een pad ver voor je.</value></data>
+  <data name="GameSettings.AboutVsync" xml:space="preserve"><value>Voorkomt dat het beeld scheurt als je draait. Het aantal beelden per seconde komt dan niet boven de verversing van je scherm.</value></data>
+  <data name="GameSettings.AboutFolder" xml:space="preserve"><value>De map van waaruit de launcher het spel start. Wijzig die als de launcher de verkeerde vond of als je meer kopieën hebt.</value></data>
+  <data name="GameSettings.AboutSteam" xml:space="preserve"><value>Aan: het spel start via Steam.
+Uit: de launcher start het rechtstreeks.</value></data>
+  <data name="GameSettings.AboutMinimize" xml:space="preserve"><value>De launcher gaat naar de taakbalk terwijl je jaagt en komt terug als het spel sluit. Zet dit uit om hem open te houden, bijvoorbeeld op een tweede scherm.</value></data>
+  <data name="GameSettings.AboutHints" xml:space="preserve"><value>Toont in het spel tips bij wat je aan het doen bent. Handig als je net begint.</value></data>
+  <data name="GameSettings.AboutAudio" xml:space="preserve"><value>Geeft het spel ongeveer 30 MB meer geheugen voor geluid. Laat het uit als het spel geheugen tekortkomt. Geldt vanaf de volgende start.</value></data>
+  <data name="GameSettings.AboutTimeZone" xml:space="preserve"><value>De tijdzone van de tijden in de launcher en op de website. Automatisch neemt die van deze pc.</value></data>
+  <data name="GameSettings.AboutDates" xml:space="preserve"><value>Hoe datums in de launcher en op de website worden geschreven.</value></data>
+  <data name="GameSettings.AboutTimes" xml:space="preserve"><value>Hoe tijden in de launcher en op de website worden geschreven.</value></data>
+  <data name="GameSettings.AboutSteamOption" xml:space="preserve"><value>Laat de knop Spelen in Steam deze launcher openen.</value></data>
+  <data name="GameSettings.AboutLogfiles" xml:space="preserve"><value>Opent de map waarin het spel zijn logbestanden schrijft. Handig als je een probleem meldt.</value></data>
+  <data name="GameSettings.AboutLauncherCache" xml:space="preserve"><value>Verwijdert de pagina's en afbeeldingen die de launcher op deze pc bewaart. Probeer het als de launcher er verkeerd uitziet. Je blijft ingelogd.</value></data>
+  <data name="GameSettings.AboutGameCache" xml:space="preserve"><value>Verwijdert de pagina's die het spel op deze pc bewaart. Probeer het als menu's in het spel er verkeerd uitzien of leeg blijven. Sluit eerst het spel.</value></data>
   <data name="Servers.WhyHostNetwork" xml:space="preserve"><value>Netwerk van de host</value></data>
   <data name="Servers.WhyPunch" xml:space="preserve"><value>Nog niet bereikbaar</value></data>
   <data name="Join.HostNetwork" xml:space="preserve"><value>Je mag niet meedoen aan dit spel: de verbinding van de host wordt niet ondersteund (het spel kan niet verbinden via IPv6). Vraag de host de launcher bij te werken en het spel opnieuw te starten.</value></data>
@@ -1972,7 +2027,7 @@
   <data name="Help.Faq.Steam.Link" xml:space="preserve"><value>Je Steam-licenties openen</value></data>
   <data name="Help.Faq.Install.Title" xml:space="preserve"><value>Windows toont “Windows heeft je pc beschermd” als ik de launcher installeer</value></data>
   <data name="Help.Faq.Old.Title" xml:space="preserve"><value>Ik heb eerder gespeeld: hoe krijg ik mijn oude profiel terug?</value></data>
-  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Log in met het Steam-account waarmee je het spel speelt. Kies bij je eerste aanmelding “{0}”; open later {2}, dan {1}, en kies “{3}”. Typ je oude jagersnaam en zoek hem op. Een claim brengt voorwerpen, vaardigheden, prestaties, trofeeën, hutten, uitrustingen, missies en statistieken terug, maar niet je portemonnee. Eén claim per account.</value></data>
+  <data name="Help.Faq.Old.Text" xml:space="preserve"><value>Log in met het Steam-account waarmee je het spel speelt. Kies bij je eerste aanmelding “{0}”; open later {2}, dan {1}, en kies “{3}”. Typ je oude jagersnaam en zoek hem op. Een claim brengt voorwerpen, vaardigheden, prestaties, trofeeën, hutten en statistieken terug, maar niet je portemonnee. Oude opgeslagen uitrustingssets en missies komen alleen uit je eigen back-upzip; missies die je hier deed, blijven. Eén claim per account.</value></data>
   <data name="Help.Faq.Old.Low" xml:space="preserve"><value>Spelers met meer dan 500 HunterScore worden het vaakst gevonden. Een profiel onder de 500 staat waarschijnlijk niet in het archief; dan begin je als nieuwe jager. Heb je nog een back-up-zip gemaakt met de back-uptool, upload die dan op dezelfde plek: een operator controleert hem met de hand.</value></data>
   <data name="Help.Faq.Net.Title" xml:space="preserve"><value>Afbeeldingen blijven leeg, of het spel maakt geen verbinding</value></data>
   <data name="Help.Faq.Net.Text" xml:space="preserve"><value>Bij sommige internetproviders komen de grotere antwoorden van de server niet aan: de launcher toont lege vakken met een label in plaats van afbeeldingen, of het spel blijft op een zwart scherm staan. Start eerst de launcher opnieuw. Helpt dat niet, dan heeft een vpn zoals Cloudflare WARP spelers geholpen. Vertel ons daarna op Discord in welk land je zit en bij welke provider, zodat we het kunnen onderzoeken.</value></data>
@@ -1984,6 +2039,7 @@
   <data name="Referral.CopyLink" xml:space="preserve"><value>Uitnodigingslink kopiëren</value></data>
   <data name="Referral.Copied" xml:space="preserve"><value>Gekopieerd</value></data>
   <data name="Referral.Share" xml:space="preserve"><value>Stuur de link naar een vriend. Als hij zich heeft aangemeld en jouw code heeft ingevoerd, zie je zijn voortgang op de uitnodigingspagina.</value></data>
+  <data name="Referral.FriendsOnly" xml:space="preserve"><value>Deel je code met vrienden, niet in de spellen van andere spelers.</value></data>
   <data name="Referral.Progress" xml:space="preserve"><value>Bekijk de voortgang van je uitgenodigden</value></data>
   <data name="Referral.Summary" xml:space="preserve"><value>Gekwalificeerde uitgenodigden: {0} · volgende beloningsniveau: {1}</value></data>
   <data name="Referral.SummaryAll" xml:space="preserve"><value>Gekwalificeerde uitgenodigden: {0} · alle beloningsniveaus bereikt</value></data>
@@ -2055,6 +2111,7 @@
   <data name="GM.Full" xml:space="preserve"><value>Je voerbak is vol</value></data>
   <data name="GM.AtLimit" xml:space="preserve"><value>Bevat al {0}; verhoog "{1}".</value></data>
   <data name="GM.ActiveFrom" xml:space="preserve"><value>Actief vanaf {0}</value></data>
+  <data name="GM.PenaltyUntil" xml:space="preserve"><value>Straf tot {0}</value></data>
   <data name="GM.Bait" xml:space="preserve"><value>Aas</value></data>
   <data name="GM.Status" xml:space="preserve"><value>Status</value></data>
   <data name="Menu.Donate" xml:space="preserve"><value>DONEREN</value></data>
@@ -2354,6 +2411,16 @@
   <data name="Legacy.Refused" xml:space="preserve"><value>Niet verwijderd (een Windows-venster werd geweigerd): {0}. Het doet niets meer: het spel gebruikt die namen niet meer, en de certificeringsinstantie kan niets ondertekenen (haar sleutel is bij het maken vernietigd) en geldt alleen voor de oude servernamen van het spel. Je kunt het later in Instellingen verwijderen.</value></data>
   <data name="Launch.NoDirect" xml:space="preserve"><value>De communityserver is nog niet klaar voor deze launcher, dus het spel kan niet starten. Probeer het later opnieuw.</value></data>
   <data name="Launch.TooOld" xml:space="preserve"><value>Je launcher is te oud: download de nieuwe.</value></data>
+  <data name="Update.Checking" xml:space="preserve"><value>Zoeken naar een nieuwere launcher…</value></data>
+  <data name="Update.Progress" xml:space="preserve"><value>De launcher wordt bijgewerkt… {0}%</value></data>
+  <data name="Update.Ready" xml:space="preserve"><value>De nieuwe launcher is gedownload.</value></data>
+  <data name="Update.RestartNow" xml:space="preserve"><value>Nu herstarten</value></data>
+  <data name="Update.Blocked" xml:space="preserve"><value>Er draait een kopie van het spel ({0}), dus de launcher kan niet bijwerken. Sluit het af en probeer het dan opnieuw.</value></data>
+  <data name="Update.Failed" xml:space="preserve"><value>De launcher kon niet controleren op een update: {0}</value></data>
+  <data name="Update.None" xml:space="preserve"><value>Er is nog geen nieuwere launcher gevonden.</value></data>
+  <data name="Update.BlockedUnnamed" xml:space="preserve"><value>Er draait een kopie van het spel, dus de launcher kan niet bijwerken. Sluit het af en probeer het dan opnieuw.</value></data>
+  <data name="Update.DownloadFailed" xml:space="preserve"><value>De launcher-update kon niet worden gedownload: {0}</value></data>
+  <data name="Update.RestartBlocked" xml:space="preserve"><value>Er draait een kopie van het spel, dus de launcher kan nu niet herstarten. Sluit het af en druk dan opnieuw op Nu herstarten.</value></data>
   <data name="Launch.UnknownGame" xml:space="preserve"><value>Deze kopie van het spel wordt niet ondersteund: het programmabestand is niet het bestand dat de launcher kent. Controleer de spelbestanden in Steam en start opnieuw.</value></data>
   <data name="Exit.NoConnect" xml:space="preserve"><value>Het spel kon niet verbinden met de communityserver, hoewel de server de launcher antwoordt.</value></data>
   <data name="Menu.Rewards" xml:space="preserve"><value>BELONINGEN</value></data>
@@ -2385,6 +2452,7 @@
   <data name="Card.Accent" xml:space="preserve"><value>Accentkleur</value></data>
   <data name="Card.Opacity" xml:space="preserve"><value>Dekking van de achtergrond</value></data>
   <data name="Card.Mark" xml:space="preserve"><value>Servermerk tonen</value></data>
+  <data name="Card.TrophyFeed" xml:space="preserve"><value>Mijn trofeeënfoto's op Discord plaatsen</value></data>
   <data name="Card.Reset" xml:space="preserve"><value>Standaard herstellen</value></data>
   <data name="Card.Group.Position" xml:space="preserve"><value>Positie en indeling</value></data>
   <data name="Card.Group.Text" xml:space="preserve"><value>Tekst</value></data>
@@ -2402,4 +2470,51 @@
   <data name="Card.Shadow" xml:space="preserve"><value>Tekstschaduw</value></data>
   <data name="Card.Drag" xml:space="preserve"><value>Sleep de kaart over de afbeelding of verplaats hem met de pijltoetsen.</value></data>
   <data name="Card.Failed" xml:space="preserve"><value>De kaart kon niet worden opgeslagen of gedownload. Probeer het opnieuw.</value></data>
+  <data name="Events.AllChances" xml:space="preserve"><value>Alle kansen</value></data>
+  <data name="Events.AllComps" xml:space="preserve"><value>Alle {0} wedstrijden</value></data>
+  <data name="Events.AllMaps" xml:space="preserve"><value>Alle kaarten</value></data>
+  <data name="Events.AllObjectives" xml:space="preserve"><value>Alle {0} doelen</value></data>
+  <data name="Events.AnimalsLede" xml:space="preserve"><value>Bijzondere dieren leven op de kaarten van het evenement. Een kans geldt voor de dieren van die soort.</value></data>
+  <data name="Events.CompWhole" xml:space="preserve"><value>Hele evenement</value></data>
+  <data name="Events.GiftAt" xml:space="preserve"><value>Ook een gemeenschapscadeau bij {0} cadeaus</value></data>
+  <data name="Events.GiftsTitle" xml:space="preserve"><value>Gemeenschapscadeaus</value></data>
+  <data name="Events.HideDone" xml:space="preserve"><value>{0} doelen klaar · verberg</value></data>
+  <data name="Events.ShowDone" xml:space="preserve"><value>{0} doelen klaar · toon</value></data>
+  <data name="Events.HighestOnly" xml:space="preserve"><value>Alleen de hoogste bereikte trap wordt uitbetaald, niet de som van de trappen.</value></data>
+  <data name="Events.LiveComps" xml:space="preserve"><value>Lopende wedstrijden</value></data>
+  <data name="Events.MissionNo" xml:space="preserve"><value>Missie {0}</value></data>
+  <data name="Events.MyCampaign" xml:space="preserve"><value>Campagne</value></data>
+  <data name="Events.MyEvent" xml:space="preserve"><value>Mijn evenement</value></data>
+  <data name="Events.MyNone" xml:space="preserve"><value>nog geen</value></data>
+  <data name="Events.christmas.MyCount" xml:space="preserve"><value>Rendieren</value></data>
+  <data name="Events.halloween.MyCount" xml:space="preserve"><value>Varkens</value></data>
+  <data name="Events.MyCount" xml:space="preserve"><value>Afschoten</value></data>
+  <data name="Events.DailyDays" xml:space="preserve"><value>{0} van {1} dagen</value></data>
+  <data name="Events.MyQualified" xml:space="preserve"><value>gekwalificeerd</value></data>
+  <data name="Events.CompEndsIn" xml:space="preserve"><value>Eindigt over {0}</value></data>
+  <data name="Events.CoatChance" xml:space="preserve"><value>Zeldzaamst – {0}: {1} %</value></data>
+  <data name="Events.TopThree" xml:space="preserve"><value>Top 3 van de lijst</value></data>
+  <data name="Events.MyPresents" xml:space="preserve"><value>Cadeaus</value></data>
+  <data name="Events.MyReward" xml:space="preserve"><value>Beloning nu</value></data>
+  <data name="Events.Of" xml:space="preserve"><value>{0} van {1}</value></data>
+  <data name="Events.OpenStore" xml:space="preserve"><value>Openen in de winkel</value></data>
+  <data name="Events.RewardItems" xml:space="preserve"><value>voorwerpen</value></data>
+  <data name="Events.RewardNow" xml:space="preserve"><value>Beloning nu: {0} em$ · alleen de hoogste trap</value></data>
+  <data name="Events.RewardNowShort" xml:space="preserve"><value>Beloning nu: {0} em$</value></data>
+  <data name="Events.Setting" xml:space="preserve"><value>Instelling</value></data>
+  <data name="Events.StoreLede" xml:space="preserve"><value>De voorwerpen van het evenement, zolang het duurt.</value></data>
+  <data name="Events.TabAnimals" xml:space="preserve"><value>Dieren</value></data>
+  <data name="Events.TabCampaign" xml:space="preserve"><value>Campagne en cadeaus</value></data>
+  <data name="Events.TabOverview" xml:space="preserve"><value>Overzicht</value></data>
+  <data name="Events.TabStore" xml:space="preserve"><value>Winkel</value></data>
+  <data name="Events.ToNext" xml:space="preserve"><value>{0} tot de volgende trap</value></data>
+  <data name="Events.WhereTitle" xml:space="preserve"><value>Waar te jagen</value></data>
+  <data name="Events.Coat.midnight" xml:space="preserve"><value>Middernacht</value></data>
+  <data name="Events.Coat.nordic" xml:space="preserve"><value>Noords</value></data>
+  <data name="Events.Coat.frost" xml:space="preserve"><value>Vorst</value></data>
+  <data name="Events.Coat.royal" xml:space="preserve"><value>Koninklijk</value></data>
+  <data name="Events.Coat.common" xml:space="preserve"><value>Gewoon</value></data>
+  <data name="Events.Coat.clarice" xml:space="preserve"><value>Clarice-vacht</value></data>
+  <data name="Events.Replaces.moose" xml:space="preserve"><value>Vervangt elke eland op zijn kaarten</value></data>
+  <data name="Events.Replaces.roe" xml:space="preserve"><value>Vervangt elk ree op zijn kaarten</value></data>
 </root>

@@ -14,7 +14,7 @@ public class InstallChecksTests
 {
     const long Gb = 1L << 30;
 
-    static readonly string[] Ids = ["game", "version", "files", "exe", "path", "steam", "windows", "disk", "display", "running", "dlls"];
+    static readonly string[] Ids = ["game", "version", "files", "exe", "path", "steam", "windows", "disk", "display", "running", "dlls", "runtime", "content"];
 
     /// <summary>A fictional install: the exe in a subfolder and the archive set under game\archives.</summary>
     static GameInstall Game(TempDir t, bool archives = true)
@@ -32,9 +32,9 @@ public class InstallChecksTests
 
     static InstallChecks Make(GameInstall? g, string? manifest = null, long? server = null, bool steam = true, bool running = false, Func<string, bool>? network = null,
         string[]? oneDrive = null, Func<string, long?>? free = null, string[]? events = null, Func<Task<long?>>? serverBuild = null, Func<bool>? steamSignedIn = null, bool? installed = null, IReadOnlyDictionary<string, (long, string)>? clean = null,
-        ScreenProbes? screen = null, Func<bool>? startWithSteam = null, Func<string, bool>? isRunning = null, string systemDrive = @"S:\") =>
+        ScreenProbes? screen = null, Func<bool>? startWithSteam = null, Func<string, bool>? isRunning = null, string systemDrive = @"S:\", Func<bool>? contentUnreadable = null, params string[] searched) =>
         new(() => g, "1", serverBuild ?? (() => Task.FromResult(server)), steamSignedIn ?? (() => steam), isRunning ?? (_ => running), _ => manifest, network ?? (_ => false), () => oneDrive ?? [],
-            free ?? (_ => 10 * Gb), @"C:\fictional-temp", () => events ?? [], installed is { } i ? () => i : null, clean, screen, startWithSteam, systemDrive);
+            free ?? (_ => 10 * Gb), @"C:\fictional-temp", () => events ?? [], installed is { } i ? () => i : null, clean ?? new Dictionary<string, (long, string)>(), screen, startWithSteam, systemDrive, searched.Length > 0 ? searched : [@"S:\fictional-system"], contentUnreadable);
 
     static readonly (int, int, int)[] Offered = [(1360, 768, 60), (1920, 1080, 60)];
     static readonly DisplayAdapter RealGpu = new("Fictional GPU", true, true, true);
@@ -49,7 +49,47 @@ public class InstallChecksTests
         return path;
     }
 
+    // #2092: the game's three runtime DLLs, beside the exe, in the system folder or in a folder of PATH; without a system folder to look into the check is ok
+    [Theory]
+    [InlineData("", null)]
+    [InlineData("msvcr100.dll", "Microsoft Visual C++ 2010 Redistributable (x86)")]
+    [InlineData("msvcp100.dll", "Microsoft Visual C++ 2010 Redistributable (x86)")]
+    [InlineData("d3dx9_43.dll", "DirectX End-User Runtime (June 2010)")]
+    [InlineData("msvcr100.dll d3dx9_43.dll", "Microsoft Visual C++ 2010 Redistributable (x86), DirectX End-User Runtime (June 2010)")]
+    public async Task AMissingRuntimeDllNamesItsComponent(string missing, string? components)
+    {
+        using var t = new TempDir("checks-");
+        var g = Game(t);
+        var system = Path.Combine(t.Path, "system");
+        foreach (var dll in new[] { "msvcr100.dll", "msvcp100.dll", "d3dx9_43.dll" }.Except(missing.Split(' ')))
+            Files.Touch(Path.Combine(dll == "msvcp100.dll" ? Path.GetDirectoryName(g.ClientExe)! : system, dll));
+        Directory.CreateDirectory(system);
+
+        var check = await Check(Make(g, searched: [system, Path.Combine(t.Path, "gone")]), "runtime");
+
+        Assert.Equal((components is null ? "ok" : "warn", components, components is null ? null : "install-runtimes"), (check.Level, check.Args?.GetValueOrDefault("components"), check.Fix));
+        Assert.Equal("ok", (await Check(Make(g, searched: Path.Combine(t.Path, "no such folder")), "runtime")).Level);
+        // found further along the loader's search: no warning
+        var further = Path.Combine(t.Path, "on-path");
+        foreach (var dll in missing.Split(' ', StringSplitOptions.RemoveEmptyEntries)) Files.Touch(Path.Combine(further, dll));
+        Assert.Equal("ok", (await Check(Make(g, searched: [system, further]), "runtime")).Level);
+    }
+
     static async Task<InstallCheck> Check(InstallChecks c, string id, bool opening = false) => (await c.RunAsync(opening)).Single(r => r.Id == id);
+
+    [Fact]
+    public async Task ContentWhoseFolderTheGameCannotReadIsAWarningThatNamesTheUserNameAndAStartDoesNotProbeIt()
+    {
+        using var t = new TempDir("checks-");
+        var g = Game(t);
+        var asked = 0;
+        var unreadable = Make(g, contentUnreadable: () => { asked++; return true; });
+        var row = await Check(unreadable, "content");
+        Assert.Equal(("warn", "Check.Content.UserName", null), (row.Level, row.Text, row.Fix));
+        Assert.Equal("ok", (await Check(Make(g, contentUnreadable: () => false), "content")).Level);
+        Assert.Equal("ok", (await unreadable.RunAsync(false, blocksOnly: true)).Single(r => r.Id == "content").Level);
+        Assert.Equal(1, asked);
+    }
 
     [Fact]
     public async Task AHealthyInstallIsOkInEveryCheckInOrder()
@@ -185,6 +225,7 @@ public class InstallChecksTests
         var g = Game(t);
         var clean = CleanSet(g);
         var folder = Path.GetDirectoryName(g.ClientExe)!;
+        var original = File.ReadAllText(Path.Combine(folder, "steam_api.dll"));
         Task<InstallCheck> Dlls(string? manifest = null) => Check(Make(g, manifest, clean: clean), "dlls");
         // the hashes are remembered by path, size and write time, and a clock tick is longer than a rewrite: every rewrite gets a write time of its own
         var stamp = 0;
@@ -212,9 +253,19 @@ public class InstallChecksTests
             Assert.Equal(("warn", "Check.Dlls.Changed", "verify-files", "steam_api.dll"), (changed.Level, changed.Text, changed.Fix, changed.Args!["files"]));
         }
 
+        Files.Write(Path.Combine(folder, "steam_api_o.dll"), original); // the clean original, renamed aside: never "move it out"
+        Assert.Equal("Check.Dlls.Changed", (await Dlls()).Text);
+        File.Delete(Path.Combine(folder, "steam_api.dll")); // #2192: a game DLL that is not there is named, and the renamed original is still not "move it out"
+        var gone = await Dlls();
+        Assert.Equal(("warn", "Check.Dlls.Missing", "verify-files", "steam_api.dll"), (gone.Level, gone.Text, gone.Fix, gone.Args!["files"]));
+        Rewrite(original);
+        File.Delete(Path.Combine(folder, "steam_api_o.dll"));
+
         Files.Write(Path.Combine(folder, "d3d9.dll"), "wrapper"); // both: the one the player can fix first
-        Assert.Equal("Check.Dlls.Extra", (await Dlls()).Text);
+        var both = await Dlls();
+        Assert.Equal(("Check.Dlls.Extra", "d3d9.dll"), (both.Text, both.Args!["files"]));
         File.Delete(Path.Combine(folder, "d3d9.dll"));
+        File.Delete(Path.Combine(folder, "steam_api_o.dll"));
 
         Rewrite("steam");
         Files.Write(Path.Combine(folder, "mod.asi"), "x"); // only .dll files are judged by the check (the report lists .asi too)
@@ -222,6 +273,8 @@ public class InstallChecksTests
 
         Rewrite("steam"); // not remembered yet: the check has to open it
         using var held = new FileStream(Path.Combine(folder, "steam_api.dll"), FileMode.Open, FileAccess.Read, FileShare.None); // cannot be read: tells nothing, never a warning (the report names it)
+        Assert.Equal("ok", (await Dlls()).Level);
+        Files.Write(Path.Combine(folder, "steam_api_o.dll"), original);
         Assert.Equal("ok", (await Dlls()).Level);
     }
 
@@ -258,9 +311,9 @@ public class InstallChecksTests
         using var t = new TempDir("checks-");
         var g = Game(t);
         Files.Write(Path.Combine(Path.GetDirectoryName(g.ClientExe)!, "d3d9.dll"), "wrapper");
-        var all = await Make(g, Manifest(CleanDlls.Build), server: CleanDlls.Build).RunAsync(false);
+        var all = await Make(g, Manifest(CleanDlls.Build), server: CleanDlls.Build, clean: CleanDlls.Files).RunAsync(false);
         Assert.Equal("ok", all.Single(r => r.Id == "version").Level);
-        Assert.Equal("Check.Dlls.Extra", all.Single(r => r.Id == "dlls").Text);
+        Assert.Equal("Check.Dlls.Missing", all.Single(r => r.Id == "dlls").Text); // judged against the list: none of its DLLs is in this folder
     }
 
     /// <summary>The game's exe made into a PE file with just the header fields the check reads: the DOS header's pointer, the PE signature and the time stamp.</summary>
@@ -398,9 +451,30 @@ public class InstallChecksTests
         var defender = await Check(Make(In(@"D:\Games\Hunter"), events: [@"Windows Defender detected malware. Path: file:_D:\Games\Hunter\GAME\Patch.EXE; webfile:_x"]), "windows");
         Assert.Equal("Patch.EXE", Path.GetFileName(defender.Args!["file"]));
 
+        // a read event names itself, its time and what it found from its own fields (any Windows language), never a folder: Defender's threat (not its process), Code Integrity's file (and its policy for 3077), an attack surface reduction rule's id
+        var threat = new Dictionary<string, string> { ["Threat ID"] = "2147", ["Threat Name"] = "Behavior:Win32/Example.A!ml", ["Process Name"] = @"C:\Users\someone\x.exe", ["Path"] = @"behavior:_process: C:\Users\someone\Games\Hunter\game\client.exe, pid:4" };
+        var at = new DateTime(2026, 12, 20, 21, 10, 0, DateTimeKind.Utc);
+        Assert.Equal("1116 2026-12-20 21:10:00Z Behavior:Win32/Example.A!ml", InstallChecks.Summary(1116, at, threat));
+        Assert.Equal("3033 2026-12-20 21:10:00Z crash.dll", InstallChecks.Summary(3033, at, new Dictionary<string, string> { ["FileNameBuffer"] = @"\Device\HarddiskVolume3\Users\someone\AppData\Local\Temp\crash.dll", ["ProcessNameBuffer"] = @"\Device\HarddiskVolume3\Games\Hunter\bin\client.exe" }));
+        Assert.Equal("3077 2026-12-20 21:10:00Z crash.dll VerifiedAndReputableDesktop", InstallChecks.Summary(3077, at, new Dictionary<string, string> { ["File Name"] = @"\Device\HarddiskVolume3\Games\Hunter\bin\crash.dll", ["Process Name"] = @"\Device\HarddiskVolume3\Windows\explorer.exe", ["PolicyName"] = "VerifiedAndReputableDesktop" }));
+        Assert.Equal("1121 2026-12-20 21:10:00Z {d4f940ab-401b-4efc-aadc-ad5f3c50688a}", InstallChecks.Summary(1121, at, new Dictionary<string, string> { ["ID"] = "{d4f940ab-401b-4efc-aadc-ad5f3c50688a}", ["Process Name"] = @"C:\Users\someone\x.exe" }));
+        var named = await Check(Make(In(@"C:\Users\someone\Games\Hunter"), events: [$"event {InstallChecks.Summary(1116, at, threat)}\n{string.Join('\n', threat.Values)}"]), "windows");
+        Assert.Equal((@"game\client.exe", "1116 2026-12-20 21:10:00Z Behavior:Win32/Example.A!ml"), (named.Args!["file"], named.Args["event"]));
+
         Assert.Equal("ok", (await Check(Make(In(@"C:\Games\Other"), events: [BlockedRow]), "windows")).Level); // another folder
         Assert.Equal("ok", (await Check(Make(In(@"C:\Games\Hunter"), events: []), "windows")).Level);
         Assert.Equal("ok", (await Check(Make(In(@"C:\Games\Hunter"), events: [@"\Device\HarddiskVolume3\Games\Hunter\readme.txt"]), "windows")).Level); // not a program file
+    }
+
+    [Fact]
+    public void AnUnreadableEventIsSkippedAndTheOthersAreStillReported()
+    {
+        var at = new DateTime(2026, 12, 20, 21, 10, 0, DateTimeKind.Utc);
+        var found = new List<string>();
+        InstallChecks.AddEvent(found, 3033, at, "<Event><Data Name=\"FileNameBuffer\">bad\u0001name</Data></Event>");
+        InstallChecks.AddEvent(found, 1121, at, "<Event><Data Name=\"ID\">{d4f940ab-401b-4efc-aadc-ad5f3c50688a}</Data></Event>");
+        var row = Assert.Single(found);
+        Assert.StartsWith("event 1121 2026-12-20 21:10:00Z {d4f940ab-401b-4efc-aadc-ad5f3c50688a}\n", row);
     }
 
     [Fact]

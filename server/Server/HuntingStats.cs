@@ -1,5 +1,6 @@
 // Server playtime (the hunts made here, apart from the restored total) and the hunting statistics built on it: gm$ per hour per reserve and per species.
 // Everything comes from `expeditions`, `kills`/`harvests` and `wallet_log`, so every hunt already played counts at once (docs/server.md#server-playtime-and-hunting-statistics).
+using System.Text.Json;
 using System.Text.Json.Nodes;
 
 namespace Resurgence.Server;
@@ -19,6 +20,11 @@ public sealed partial class State
     public static readonly TimeSpan HuntingTtl = TimeSpan.FromHours(1);
 
     const string RewardPrefix = "CSS Reward (Animal Id: ";
+
+    /// <summary>The gm$ paid for these kills' harvests, bonuses included: every `CSS Reward` row of each. One read of the account's gm$ rows (index `wallet_log_account`).</summary>
+    static long HarvestGm(Db con, IEnumerable<long> kills) => Convert.ToInt64(con.Scalar(
+        "SELECT COALESCE(SUM(amount), 0) FROM wallet_log WHERE account_id = $a AND currency = 'gm' AND amount > 0 AND summary IN (SELECT value FROM json_each(?))",
+        JsonSerializer.Serialize(kills.Select(k => $"{RewardPrefix}{k})"))));
 
     /// <summary>The gm$ rewards that are not a harvest's, by their wallet summary (the operator's view lists them apart).</summary>
     static readonly (string Kind, string Summary)[] OtherRewards =
@@ -107,7 +113,8 @@ public sealed partial class State
                 other[kind] = other.GetValueOrDefault(kind) + amount;
         }
         var harvested = new Dictionary<(long, long), Cell>();
-        foreach (var k in con.Rows("SELECT k.kill_id, k.species, json_extract(h.body, '$.expedition_id') FROM kills k JOIN harvests h ON h.account_id = $a AND h.kill_id = k.kill_id WHERE k.account_id = $a"))
+        foreach (var k in con.Rows("SELECT k.kill_id, k.species, json_extract(h.body, '$.expedition_id') FROM kills k JOIN harvests h ON h.account_id = $a AND h.kill_id = k.kill_id WHERE k.account_id = $a"
+                                   + $" AND {Facts.NotCarcass("h.body")}"))
         {
             if (k[2] is not long hunt || !hunts.TryGetValue(hunt, out var found) || found.Reserve is not { } reserve || k[1] is not long sp) continue;
             var (gm, baseGm) = paid.GetValueOrDefault((long)k[0]);

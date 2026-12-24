@@ -39,6 +39,13 @@ public sealed class HuntStatsTests : UiContext
         Assert.DoesNotContain("Collectables", Show(Hunt() with { CollectableTypes = null }).FindAll("h4").Select(h => h.TextContent));
     }
 
+    [Fact]
+    public void TheGmOfTheHarvestsIsALineUnderMiscOnlyWhenTheServerSendsIt()
+    {
+        Assert.Contains("gm$ earned from harvests1,250 gm$", Show(Hunt() with { HarvestGm = 1250 }).Find("table.misc").TextContent.Replace("\n", "").Replace("  ", ""));
+        Assert.DoesNotContain("gm$", Show(Hunt()).Find("table.misc").TextContent);
+    }
+
     // the achievements' day is the day of the hunt's end in the viewer's zone, like the header's time
     [Fact]
     public void AnAchievementsDayIsTheDayInTheViewersZone()
@@ -78,6 +85,15 @@ public sealed class HuntStatsTests : UiContext
         var block = Assert.Single(Show(Hunt(kills: kill)).FindAll("section.kill"));
         Assert.Equal("Rifle A", block.QuerySelectorAll("dd").Last().TextContent);
         Assert.Empty(block.QuerySelectorAll("header a"));
+    }
+
+    [Fact]
+    public void ACarcassIsShownAndSaidNotToCount()
+    {
+        var carcass = new Kill(5, "Elk", "Rifle A", "Ammo Type 1", 0, 0, 250, Start.AddMinutes(20), Carcass: true);
+        var page = Show(Hunt(kills: carcass));
+        Assert.Contains("Carcass left by wolves: does not count as a harvest.", Assert.Single(page.FindAll("section.kill")).TextContent);
+        Assert.Contains("No confirmed kills during this expedition.", page.Markup);
     }
 
     [Fact]
@@ -123,8 +139,8 @@ public sealed class HuntStatsTests : UiContext
         Assert.Equal("#999", blocks[1].QuerySelector("header .species")!.TextContent);  // an older server sends no gender: no letter
     }
 
-    static Kill Hit(IReadOnlyList<int>? organs, int species = 26, string gender = "female") =>
-        new(5, "Mule Deer", "Rifle A", "Ammo Type 1", 120, 100, 85, Start, Define: "mule_deer", Gender: gender, SpeciesId: species, Organs: organs);
+    static Kill Hit(IReadOnlyList<int>? organs, int? species = 26, string gender = "female", string define = "mule_deer") =>
+        new(5, "Mule Deer", "Rifle A", "Ammo Type 1", 120, 100, 85, Start, Define: define, Gender: gender, SpeciesId: species, Organs: organs);
 
     [Fact]
     public void AKillDrawsItsOutlineOnTheRightWithOneRedPicturePerOrganOnceAndHidesWhatTheServerLacks()
@@ -147,9 +163,17 @@ public sealed class HuntStatsTests : UiContext
     }
 
     [Fact]
+    public void AKillOfSpeciesZeroDrawsItsOutline()
+    {
+        var outline = Show(Hunt(kills: Hit([1], species: 0, define: "whitetail_deer"))).Find(".organs img.outline");
+        Assert.Equal("/hunters/_organs/0/female.png", outline.GetAttribute("src"));
+    }
+
+    [Fact]
     public void AKillOfAnOlderServerOrWithNoGenderDrawsNoOutlineAndNoPicture()
     {
-        Assert.Empty(Show(Hunt(kills: Hit([1], species: 0))).FindAll(".organs"));
+        Assert.Empty(Show(Hunt(kills: Hit([1], species: null))).FindAll(".organs"));
+        Assert.Empty(Show(Hunt(kills: Hit([1], species: 0, define: ""))).FindAll(".organs"));  // an older server's "no species"
         Assert.Empty(Show(Hunt(kills: Hit([1], gender: ""))).FindAll(".organs"));
     }
 

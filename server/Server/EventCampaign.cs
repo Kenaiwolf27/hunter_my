@@ -107,19 +107,15 @@ public sealed partial class State : ICampaignCount
         LoadCommunity();
         string? mark;
         using (var con = Store.Open()) mark = con.Scalar("SELECT fingerprint FROM aggregate_marks WHERE name = ?", EventCountsTable.Instance.Table) as string;
-        if (mark != ((ICampaignCount)this).Rule)
-            Console.WriteLine($"event_counts: filled from every account's harvests in {RefillCampaignCounts()} ms (the event changed)");
+        if (mark != ((ICampaignCount)this).Rule && RefillCampaignCounts() is { } ms)
+            Console.WriteLine($"event_counts: filled from every account's harvests in {ms} ms (the event changed)");
     }
 
-    /// <summary>`event_counts` made again from every account's harvests under the rule of today, in one transaction, as the schema step does when the rule changed; returns the milliseconds it took (`admin campaign-check` prints it).</summary>
-    public long RefillCampaignCounts()
+    /// <summary>`event_counts` made again from every account's harvests under the rule of today, outside the write lock and swapped in by one short transaction, as the schema step does when the rule changed; returns the milliseconds it took (`admin campaign-check` prints it), null when another refill took over.</summary>
+    public long? RefillCampaignCounts()
     {
         var timer = System.Diagnostics.Stopwatch.StartNew();
-        using var con = Store.Open();
-        con.Begin();
-        Aggregates.Fill(con, EventCountsTable.Instance, ((ICampaignCount)this).Rule);
-        con.Commit();
-        return timer.ElapsedMilliseconds;
+        return Aggregates.FillSwapped(Store, EventCountsTable.Instance, ((ICampaignCount)this).Rule) is null ? null : timer.ElapsedMilliseconds;
     }
 
     /// <summary>The time of the whole panel answer for <paramref name="account"/>, the median of <paramref name="runs"/> in milliseconds, three ways: as it was with the standing kept (the 60 s copy), as it was right after the copy expired (a recount of every
@@ -255,7 +251,7 @@ public sealed partial class State : ICampaignCount
             con.Begin(apply);  // a dry run only reads: it never holds the write lock (#1199)
             if (con.Rows("SELECT level FROM event_prizes WHERE event = ? AND account_id = ?", e.Name, n.Account).FirstOrDefault() is { } paidRow)
             {
-                // paid already (a claim or a revoke keeps the row with the wallet, but the profile's trophies went): the em$ are never paid again, a missing trophy of the tier it recorded is given back once
+                // paid already (a revoke or a restore of a backup without a wallet keeps the row with the wallet, but the profile's trophies went; a claim keeps the trophy): the em$ are never paid again, a missing trophy of the tier it recorded is given back once
                 // the community lantern is the row the run marked (`prize`); the original's trophy of the same name is not it
                 if (c.Tiers.FirstOrDefault(t => t.Level == (long)paidRow[0]!) is not { } paid
                     || con.Scalar("SELECT 1 FROM trophies WHERE account_id = $a AND source = '/v1/Trophy/list' AND json_extract(node, '$.prize') = ?", e.Name) is not null)

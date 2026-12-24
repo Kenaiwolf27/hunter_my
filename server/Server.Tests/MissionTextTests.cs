@@ -104,6 +104,9 @@ public class MissionTextTests : StateTestBase, IAsyncLifetime
     [InlineData("klingon", null)]
     [InlineData("", null)]
     [InlineData(null, null)]
+    [InlineData("se_SV", "sv")]
+    [InlineData("no_NO", "nb")]
+    [InlineData("si_si", "sl")]
     public void TestTheLanguageIsTheLaunchersCodeOrTheGamesLocale(string? asked, string? code) => Assert.Equal(code, MissionTexts.Code(asked));
 
     [Fact]
@@ -242,7 +245,7 @@ public class MissionTextTests : StateTestBase, IAsyncLifetime
                 ["ru"] = new() { ["m11.title"] = "Охота на оленя" },
                 ["ro"] = new() { ["m11.title"] = "Vânătoare de cerb" },
                 ["tr"] = new() { ["m11.title"] = "Geyik avı" },
-                ["cs"] = new() { ["m11.title"] = "Lov jelena", ["m12.title"] = "Stopy a lov", ["m12.o0"] = "Najdi stopy." },
+                ["cs"] = new() { ["m11.title"] = "Lov jelena", ["m12.title"] = "Stopy ve sněhu", ["m12.o0"] = "Najdi stopy." },
             }, []);
 
         string Finish(string launch, string db)
@@ -256,16 +259,42 @@ public class MissionTextTests : StateTestBase, IAsyncLifetime
             return string.Join("|", Toasts(reply));
         }
 
-        Assert.Equal("Миссия Охота на оленя завершена.", Finish("ru_RU", "ru.db"));
-        Assert.Equal("Misiunea Vânătoare de cerb a fost finalizată.", Finish("ro_RO", "ro.db"));
-        Assert.Equal("Mission Harvest a Test Deer completed.", Finish("tr_TR", "tr.db"));  // "görevi tamamlandı": ı
+        Assert.Equal(MissionTexts.MissionDone("ru", "Охота на оленя"), Finish("ru_RU", "ru.db"));
+        Assert.Equal(MissionTexts.MissionDone("ro", "Vânătoare de cerb"), Finish("ro_RO", "ro.db"));
+        Assert.Equal("Mission Harvest a Test Deer completed.", Finish("tr_TR", "tr.db"));  // the title's ı: the whole toast is English
 
-        // Czech: "splněna" has ě, so the mission's toast and the objective's are English, the titles too
-        Assert.Equal("Mission Harvest a Test Deer completed.", Finish("cs_CZ", "cs.db"));
+        // Czech: the fixed words and this title can be drawn; the second mission's title has ě, so its objective's toast is English, the titles too
+        Assert.Equal(MissionTexts.MissionDone("cs", "Lov jelena"), Finish("cs_CZ", "cs.db"));
         Assert.True(state.MissionCall(ME, "activate", Encoding.ASCII.GetBytes("mission_id=12")));
         state.HeartbeatReply(ME, Events());
         state.HeartbeatReply(ME, Events(O("""{"event": 7, "individual": 72, "species": 1, "gender": 0, "weight_grams": 50000, "texture": 0}"""), O("""{"event": 12, "individual": 72, "track_type": 2}""")));
         Assert.Equal("Mission \"Track and Harvest\", objective \"Locate Test Deer tracks.\" completed.", string.Join("|", Toasts(state.HeartbeatReply(ME, Events()))));
+    }
+
+    // #2153: no notice may turn English by its own fixed words: with plain ASCII values, every language's notices can be drawn (after the look-alikes, as the game gets them)
+    [Fact]
+    public void TestTheFixedWordingOfEveryNoticeCanBeDrawnInEveryLanguage()
+    {
+        foreach (var language in MissionTexts.Languages)
+            foreach (var text in new[]
+            {
+                MissionTexts.Notice(language).Welcome, Skills.LevelUpText("tracking", "Deer", 2, language), Skills.LevelUpText("spotting", "Deer", 2, language),
+                MissionTexts.MissionDone(language, "T"), MissionTexts.ObjectiveDone(language, "T", "O"), MissionTexts.CommunityDone(language, "T"), MissionTexts.DailyDone(language, "T"),
+                Maintenance.ToastText(language, 600, 0),  // the planned-downtime notice
+            })
+                Assert.True(MissionTexts.ToastCanDraw(MissionTexts.ToastLetters(text)), $"{language}: {text}");
+    }
+
+    [Fact]
+    public void TestTheWrongAmmunitionWarningOfEveryLanguageCanBeDrawnAndIsItsOwn()
+    {
+        var english = MissionTexts.WrongAmmunition(null, "A", "S");
+        foreach (var language in MissionTexts.Languages)
+        {
+            var text = MissionTexts.WrongAmmunition(language, "A", "S");
+            Assert.True(text != english && text.Contains(": A\n") && text.Contains(": S."), $"{language}: {text}");
+            Assert.True(MissionTexts.ToastCanDraw(MissionTexts.ToastLetters(text)), $"{language}: {text}");
+        }
     }
 
     [Fact]
@@ -413,6 +442,16 @@ public class MissionTextTests : StateTestBase, IAsyncLifetime
         // a translation is loaded from the folder: the original wins, ours fills the rest
         File.WriteAllText(Path.Combine(dir, "de.mt.json"), """{"m1.title": "Unser Testhirsch bei Nirgendwo-Teich", "m2.title": "Zweite"}""");
         Assert.Empty(MissionTextsTool.Check(dir));
+        // the operator's names have no English file entry: check accepts every key family, and still refuses an empty text and a made-up key
+        var names = """
+            {"m2.title": "Zweite", "k1000001.name": "Oberes Rentier", "kplace.1": "{0}: 1. Platz", "t.Christmas 2026 Daily": "Weihnachten 2026 Täglich", "coat.87": "Kaminfeuer",
+             "colour.Red": "Rot", "label.Christmas present": "Weihnachtsgeschenk", "toast.present": "Geschenk ({0}): {1}.{2}", "toast.comp.place": ": Platz {0}"}
+            """;
+        File.WriteAllText(Path.Combine(dir, "de.mt.json"), names);
+        Assert.Empty(MissionTextsTool.Check(dir));
+        File.WriteAllText(Path.Combine(dir, "de.mt.json"), names.Replace("""{"m2.title""", """{"x1.name": "Nein", "toast.and": "", "m2.title"""));
+        Assert.Equal(["de toast.and: empty", "de x1.name: no such text"], MissionTextsTool.Check(dir).Order());
+        File.WriteAllText(Path.Combine(dir, "de.mt.json"), """{"m1.title": "Unser Testhirsch bei Nirgendwo-Teich", "m2.title": "Zweite"}""");
         var texts = MissionTexts.Load(dir);
         Assert.Equal(("Erlege einen Testhirsch bei Nirgendwo-Teich", "Zweite"), (texts.Text("de_DE", "m1.title", "x"), texts.Text("de", "m2.title", "x")));
         var output = new StringWriter();
