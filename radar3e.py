@@ -1300,7 +1300,9 @@ def radar(mem, interval=1.0, limit=40):
             if not p:
                 print("player not found — retrying in 5s (Ctrl+C to exit)")
                 time.sleep(5)
-        paddr = p[0]
+        paddr = p[0]  
+        spot_seen = {}   # e -> posledna znama hodnota spotted flagu  
+        spot_time = {}   # e -> cas edge 0->1 (spotnutie)  
         while True:
             pos = _pos_ok(mem, paddr)
             if not pos:
@@ -1464,7 +1466,12 @@ def radar(mem, interval=1.0, limit=40):
                     else:
                         moved16.discard(e)
                 st_s = st if isinstance(st, str) else ("-" if st is None else (ST_NAME.get(st) or (str(st) if st <= 1000 else "?")))
-                rc = "\x1b[91m" if spotted else row_color(sid, spname, gender)
+                _now = time.time()  
+                if spotted and not spot_seen.get(e):  
+                    spot_time[e] = _now          # edge 0->1  
+                spot_seen[e] = spotted  
+                fresh = spotted and (_now - spot_time.get(e, 0)) < 5.0  
+                rc = "\x1b[91m" if fresh else row_color(sid, spname, gender)
                 out.append(f"{rc}{name[:50]:<50} {dist:4.0f}m {d:>3} {deg:3.0f}° {st_s:>10} {w or 0:6.1f} "
                            f"{score:>13}  ({x:.0f}, {y:.0f}, {z:.0f})  0x{e:08X}{mark}{C_RESET if rc else ''}")
             best = {}
