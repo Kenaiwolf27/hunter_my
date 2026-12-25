@@ -136,6 +136,28 @@ public class LinkedRolesTests : StateTestBase, IAsyncLifetime
 
     protected override ValueTask StopServersAsync() => server.DisposeAsync();
 
+    [Fact]
+    public async Task ARestoreThatStartsBeforeTheDiscordStepOfAHeldAccountsDeleteTellsTheOperator()
+    {
+        var steam = "76561190000000909";
+        state.CreateAccount(10, "held", steam);
+        state.Store.HoldAccount(steam, null);
+        using var release = new ManualResetEventSlim();
+        using var entered = new ManualResetEventSlim();
+        var restore = new Thread(() =>
+        {
+            using (state.RestoreLock(10).Enter()) { entered.Set(); release.Wait(); }
+        });
+        state.BeforeDiscordStep = () => { restore.Start(); entered.Wait(); };
+        var reply = await server.SendAsync("POST", "web.test", "/account/delete",
+            [("Content-Type", "application/x-www-form-urlencoded"), ("X-Requested-With", "x"), ("Cookie", "hr_session=" + SessionOf(10))], "confirm=delete"u8.ToArray());
+        release.Set();
+        restore.Join();
+        Assert.Equal(429, reply.Status);
+        Assert.True(state.Store.AccountExists(10));
+        Assert.False(state.AlertDue(10, "evidence not deleted"));  // the line went
+    }
+
     // ---- helpers
 
     string SessionOf(long account) => state.Store.CreateWebSession(account, TimeSpan.FromHours(1));
@@ -477,6 +499,19 @@ public class LinkedRolesTests : StateTestBase, IAsyncLifetime
     }
 
     // ---- the refresh token and the hunterscore
+
+    [Fact]
+    public async Task TheRoleGetsTheScoreOthersSee()
+    {
+        Assert.Equal(Redirect + "linked", await Callback(SessionOf(8)));
+        discord.Asked.Clear();
+        SetHunterscore(8, 21000);
+        state.Store.Filter(true);
+        using (var con = state.Store.Open())
+            con.Exec("UPDATE accounts SET shown_hunterscore = 500 WHERE id = 8");  // part of his score is left out for others
+        Assert.True(await Roles.PushAsync(8));
+        Assert.Equal(500, (int)discord.Asked.Single().Json!["metadata"]!["hunterscore"]!);
+    }
 
     [Fact]
     public async Task TestAnExpiredAccessTokenIsRefreshedWithTheStoredRefreshTokenAndTheNewOnesAreKept()

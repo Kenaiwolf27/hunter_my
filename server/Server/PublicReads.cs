@@ -52,15 +52,17 @@ public sealed partial class State
     /// <summary>Public_user/getByHostname of an account: who it is (`membership` as its connect `account` has it, the type and
     /// title as its Me/me does), its hunterscore and rank, `online` while a hunt of it is open and alive (shown to the account itself and its friends only:
     /// <paramref name="viewer"/>; false for anyone else), and the distance and duration of its statistics (restored base plus the server hunts, the open one so far).</summary>
-    public JsonObject PublicUser(long account, long? viewer = null)
+    public JsonObject PublicUser(long account, long? viewer = null, long? reader = null)
     {
         using var con = Con(account);
         var me = MeOf(con, account);
-        var stats = RestoredReads.StatisticsTotal(con);
+        reader ??= viewer;  // who reads it, for what is left out for others (Withheld.cs)
+        var own = account == reader;
+        var stats = StatisticsSeen(con, account, own);
         return new JsonObject
         {
             ["id"] = account, ["handle"] = C(me["handle"]), ["hostname"] = C(me["hostname"]), ["avatar"] = C(me["avatar"]),
-            ["hunterscore"] = C(me["hunterscore"]), ["rank"] = Store.Rank(account, LocalAccount),
+            ["hunterscore"] = ScoreSeen(con, account, me, own), ["rank"] = Store.Rank(account, LocalAccount, reader),
             ["membership"] = C(G(Account(account), "membership", 0)), ["membershipType"] = C(me["membershipType"]), ["membershipTitle"] = C(me["membershipTitle"]),
             ["online"] = viewer is { } v && (v == account || Store.FriendsOf(v, LocalAccount).Friends.Contains(account)) && HuntAlive(con),
             ["stats"] = new JsonObject { ["distance"] = C(stats["distance"]), ["duration"] = C(stats["duration"]) },
@@ -119,7 +121,7 @@ public sealed partial class State
         return (JsonNode?)new JsonObject
         {
             ["id"] = account, ["handle"] = C(me["handle"]), ["avatar"] = C(me["avatar"]), ["fullbody_avatar"] = C(me["fullbody_avatar"]) ?? 0,
-            ["hostname"] = C(me["hostname"]), ["hunterscore"] = C(me["hunterscore"]), ["online"] = online(account) && HuntAlive(con),
+            ["hostname"] = C(me["hostname"]), ["hunterscore"] = ScoreSeen(con, account, me, own: false), ["online"] = online(account) && HuntAlive(con),
         };
     }).OrderBy(e => Py.Str(e!["handle"]).ToUpperInvariant(), StringComparer.Ordinal)];
 
@@ -312,14 +314,14 @@ public sealed partial class State
 
     /// <summary>/game/user/&lt;id&gt;/profile of an account: `background` the header picture the player chose (<see cref="SetHeaderPicture"/>), else the one of its restored reply (null without one), `ribbon` of <see cref="ProfileRibbon"/>, its
     /// hunterscore and how many achievement thresholds it has earned (those with an earn time).</summary>
-    public byte[] UserProfileReply(long account)
+    public byte[] UserProfileReply(long account, bool own = true)
     {
         var ribbon = ProfileRibbon(account);
         using var con = Con(account);
         var restored = RestoredProfile(con);
         return Py.DumpBytes(new JsonObject
         {
-            ["background"] = ChosenHeader(con) is { Length: > 0 } chosen ? chosen : C(restored?["background"]), ["ribbon"] = ribbon, ["hunterscore"] = C(MeOf(con, account)["hunterscore"]),
+            ["background"] = ChosenHeader(con) is { Length: > 0 } chosen ? chosen : C(restored?["background"]), ["ribbon"] = ribbon, ["hunterscore"] = ScoreSeen(con, account, MeOf(con, account), own),
             ["earned_achievements"] = (long)con.Scalar("SELECT COUNT(*) FROM achievements, json_each(triggers) WHERE account_id = $a AND json_each.value > 0")!,
         });
     }
@@ -330,16 +332,16 @@ public sealed partial class State
     /// a member that is no number counts 0, but a `sum` in the text form the original servers keep is read), `distanceKm` and `huntSeconds`; names from the catalogue (a deer's typical and non-typical rows apart, typical first),
     /// "#id" where it has none. Restored base plus server hunts (the open one so far), like Statistics/total. `distanceKmHere` is the distance of the server hunts alone,
     /// `huntSecondsHere` the part played on this server (<see cref="HuntSecondsHere"/>).</summary>
-    public JsonObject StatisticsPage(long account, bool collectables = false)
+    public JsonObject StatisticsPage(long account, bool collectables = false, bool own = true)
     {
         JsonNode stats;
         double hereM;
         long here;
         using (var con = Con(account))
         {
-            stats = RestoredReads.StatisticsTotal(con);
-            hereM = DistanceHere(con);
-            here = HuntSecondsHere(con);
+            stats = StatisticsSeen(con, account, own);
+            hereM = DistanceHere(con, !own);
+            here = HuntSecondsHere(con, !own);
         }
         var page = StatisticsView(stats, collectables);
         page["distanceKmHere"] = hereM / 1000;
@@ -349,8 +351,12 @@ public sealed partial class State
 
     /// <summary>The metres the account walked on this server since <see cref="PlaytimeSince"/>, the closed hunts <see cref="HuntSecondsHere"/> counts: each one's `distance` (the game's own, or the measured one set at its close).
     /// The open hunt adds 0 until it closes, as in the total.</summary>
-    double DistanceHere(Db con) =>
-        Convert.ToDouble(con.Scalar("SELECT COALESCE(SUM(COALESCE(distance, 0)), 0) FROM expeditions WHERE account_id = $a AND end_ts IS NOT NULL AND start_ts >= ?", PlaytimeSince));
+    double DistanceHere(Db con, bool others) =>
+        Convert.ToDouble(con.Scalar("SELECT COALESCE(SUM(COALESCE(distance, 0)), 0) FROM expeditions WHERE account_id = $a AND end_ts IS NOT NULL AND start_ts >= ?" + (others && con.Filtering ? " AND shadowed IS NOT 1" : ""), PlaytimeSince));
+
+    /// <summary>(weapon, ammunition) pairs <see cref="AmmoFor"/> refuses that are true history: these rifles' ammunition was replaced, and restored statistics hold their old shots under the old id (#2098).
+    /// Only the statistics view reads this; equipping and judging go by today's list.</summary>
+    static readonly HashSet<(long Weapon, long Ammo)> ReplacedAmmo = [(129, 131), (67, 68), (638, 131), (637, 131)];
 
     /// <summary>The tab's rows of a Statistics/total shaped node (<c>data</c> an object): a hunt's stats are one too. <paramref name="withCollectables"/>: the lifetime rows of the collectables (a hunt lists its own pickups).</summary>
     JsonObject StatisticsView(JsonNode stats, bool withCollectables)
@@ -362,8 +368,13 @@ public sealed partial class State
         string Weapon(string id) => Py.Str(Lookup(items, Key(id))?["name"] ?? id);
         var weapons = new List<JsonNode?>();
         foreach (var (w, ammo) in total["data"]!["weapon"] as JsonObject ?? [])
+        {
+            // the ammunition the weapon loads, as the catalogue's fit list says; empty (an unknown weapon, or no ammunition listed): every row stays
+            var fit = long.TryParse(w, out var weapon) ? AmmoFor(weapon).Where(IsAmmo).ToArray() : [];
             foreach (var (a, c) in ammo as JsonObject ?? [])
             {
+                if (fit.Length > 0 && long.TryParse(a, out var round) && IsAmmo(round) && !fit.Contains(round) && !ReplacedAmmo.Contains((weapon, round)))
+                    continue;  // ammunition the weapon does not load (#2098); the stored statistics and the totals keep the row
                 double hits = N(c, "hits"), shots = hits + N(c, "misses"), mm = N(c, "distance");
                 weapons.Add(new JsonObject
                 {
@@ -371,8 +382,10 @@ public sealed partial class State
                     ["kills"] = Count(N(c, "kills")), ["killsPerHit"] = hits > 0 ? Math.Round(N(c, "kills") / hits * 100, 1) : 0, ["longest"] = mm > 0 ? mm / 1000 : null,
                 });
             }
+        }
         var collectables = new List<JsonNode?>();
-        foreach (var (type, c) in withCollectables ? total["data"]!["collectables"] as JsonObject ?? [] : [])
+        // ascending by type id, the original's order, not the stored one (#1757); a key that is no number goes last, in its stored order
+        foreach (var (type, c) in (withCollectables ? total["data"]!["collectables"] as JsonObject ?? [] : []).OrderBy(c => long.TryParse(c.Key, out var order) ? order : long.MaxValue))
             collectables.Add(new JsonObject
             {
                 ["name"] = long.TryParse(type, out var id) ? CollectableName(id) : type, ["category"] = long.TryParse(type, out var typeId) ? CollectableCategory(typeId) : "", ["collected"] = Count(N(c, "collected")),
@@ -397,16 +410,16 @@ public sealed partial class State
     public byte[]? PersonalBestReply(long account, byte[] formBody)
     {
         var season = long.TryParse(Form1(Py.ParseQs(Encoding.UTF8.GetString(formBody)), "season_no"), out var n) ? n : 0;
-        return PublicReply(account, formBody, con => PersonalBest(con, season));
+        return PublicReply(account, formBody, (con, own) => PersonalBest(con, season, own));
     }
 
     /// <summary>The personal bests tab of an account, `GET /hunters/&lt;handle&gt;/best?season=`: `rows` one per species of the bests of the season (0: all time), `[{species, score, range, weapon, ts, kill}]`
     /// of the species' best score: its name, score, the range of that kill in metres, the weapon's name ("" when unknown), the time of the kill (Unix seconds) and its id.</summary>
-    public JsonObject PublicBest(long account, long season = 0)
+    public JsonObject PublicBest(long account, long season = 0, bool own = true)
     {
         JsonObject all;
         using (var con = Con(account))
-            all = PersonalBest(con, season);
+            all = PersonalBest(con, season, own);
         return new JsonObject
         {
             ["rows"] = new JsonArray([.. all["data"]!.AsArray().OfType<JsonObject>().Where(r => r["score"] is JsonObject && Py.IsNum(r["specie"])).Select(r =>
@@ -432,10 +445,6 @@ public sealed partial class State
     static List<JsonNode?> Restored(Db con, string table, string source, string? id = null) =>
         [.. con.Rows($"SELECT node FROM {table} WHERE account_id = $a AND source = ?{(id is null ? "" : " AND id = ?")} ORDER BY n",
                      id is null ? [source] : [source, id]).Select(r => JsonNode.Parse((string)r[0]))];
-
-    /// <summary>One restored record as the reply it was read from; null when the account has none with this id.</summary>
-    public byte[]? RowReply(long account, string table, string source, string id) =>
-        Restored(account, table, source, id).FirstOrDefault() is { } node ? Py.DumpBytes(node) : null;
 
     static readonly string[] TrophyFields = ["species", "species_define", "score", "score_type", "is_skull", "gender", "weight", "scale", "reserve_id", "timestamp",
                                              "texture_id", "base_texture", "fur_texture", "antlers_seed", "antlers_score_percentage", "holed"];
@@ -534,12 +543,17 @@ public sealed partial class State
     }
 
     /// <summary>`/game/user/trophies`: the restored rows, the animals mounted in the restored lodges and the harvests made here, each as the viewer's game can show it (<see cref="Facts.ForViewer"/>, <paramref name="content"/>).</summary>
-    public byte[] TrophiesReply(long account, bool content = false)
+    public byte[] TrophiesReply(long account, bool content = false, int contentVersion = 0)
     {
         var rows = TrophyRows(account);
+        if (UnbuildableMount(contentVersion) is { } unbuildable)  // the editor could place it, and the next lodge reply would leave the slot out (<see cref="LodgesReply"/>)
+            for (var i = rows.Count - 1; i >= 0; i--)
+                if (rows[i] is JsonObject trophy && WireId(trophy["species"], "species") == unbuildable)
+                    rows.RemoveAt(i);
         foreach (var row in rows.OfType<JsonObject>())
         {
             row.Remove(Facts.RawSpeciesKey);  // the placing list shows the species itself
+            FixAntlerSeed(row);
             facts.ForViewer(row, content, mount: false);
         }
         return Py.DumpBytes(new JsonArray(rows.ToArray()));
@@ -610,7 +624,7 @@ public sealed partial class State
         var a = Account(account);
         return new JsonObject
         {
-            ["id"] = C(a["user_id"]), ["uuid"] = "", ["handle"] = C(a["handle"]), ["hostname"] = C(a["hostname"]) ?? Py.Str(a["handle"]).ToLowerInvariant(),
+            ["id"] = C(a["user_id"]), ["uuid"] = "", ["handle"] = C(a["handle"]), ["hostname"] = C(a["hostname"]),
             ["avatar"] = C(G(a, "avatar_url", "")), ["gender"] = C(G(a, "gender", 0)), ["locale"] = "", ["timezone"] = "",
             ["continent"] = "", ["country"] = "", ["hunterscore"] = C(G(a, "hunterscore", 0)),
             ["membershipType"] = "freeplay", ["membershipTitle"] = "Hunter", ["memberSince"] = 0,  // ponytail: no join date shown
@@ -626,13 +640,13 @@ public sealed partial class State
         return C(MeOf(con, account)["avatar"]);
     }
 
-    volatile Tuple<(MissionTexts, ItemTexts, long, string), string>? catalogueVersion;
+    volatile Tuple<(MissionTexts, ItemTexts, long, string, HashSet<long>), string>? catalogueVersion;
 
     /// <summary>A value that changes with <see cref="ClientApplicationReply"/> in any language: a hash of the English reply and of the loaded texts. Made again only for other texts,
-    /// another season or another running mission bonus.</summary>
+    /// another season, another running mission bonus or other hidden missions (an event's start or end).</summary>
     public string CatalogueVersion()
     {
-        var key = (Texts, ItemTexts, Online ? (long)Store.Seasons().Last().No : 0L, Boosted(1000, Clock()).Mark);
+        var key = (Texts, ItemTexts, Online ? (long)Store.Seasons().Last().No : 0L, Boosted(1000, Clock()).Mark, HiddenMissions());
         if (catalogueVersion is { } made && made.Item1.Equals(key)) return made.Item2;
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         hash.AppendData(ClientApplicationReply());
@@ -652,9 +666,13 @@ public sealed partial class State
         foreach (var key in (string[])["items", "locale", "locations", "mission_groups", "missions", "reserves", "season", "species"])
             reply[key] = C(application[key]) ?? key switch { "locale" => JsonValue.Create("en_us"), "season" => JsonValue.Create(0), _ => new JsonArray() };
         if (Online) reply["season"] = Store.Seasons().Last().No;  // the current leaderboard season, not the recorded one
-        foreach (var sp in reply["species"]!.AsArray().OfType<JsonObject>())
-            if (sp["ethicalAmmo"] is null && Py.L(sp["id"]) is >= 0 and var id && id < ethicalAmmo.Count)
-                sp["ethicalAmmo"] = C(ethicalAmmo[(int)id]);
+        HideMissions(reply, HiddenMissions());
+        foreach (var sp in reply["species"]!.AsArray().OfType<JsonObject>())  // the facts file's list, never the recorded catalogue's (#2247); empty for a species the harvest rule has none for
+        {
+            var id = Py.L(sp["id"]) % 100;  // a non-typical id takes its typical species' list
+            if (!facts.HasSpecies(id, OfferedAddons)) sp.Remove("ethicalAmmo");  // an add-on that is not on offer
+            else sp["ethicalAmmo"] = id >= 0 && id < ethicalAmmo.Count ? C(ethicalAmmo[(int)id]) : new JsonArray();
+        }
         foreach (var dependencies in (reply["missions"] as JsonArray ?? []).OfType<JsonObject>().Select(m => m["dependencies"]).OfType<JsonArray>())  // the in-game page lists a locked mission's prerequisites from these: the ones the server ignores must not show (#1012)
             for (var i = dependencies.Count - 1; i >= 0; i--)
                 if (TryKey(dependencies[i], out _) && Beginner.Contains(Py.L(dependencies[i])))

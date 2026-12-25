@@ -158,6 +158,26 @@ public class PresentsTests : StateTestBase
     }
 
     [Fact]
+    public void APresentOfAShadowedHuntIsInItsHuntersCountAndNotInTheCommunitys()
+    {
+        state = New();
+        state.ConnectReply(ME);
+        Hb(ME, Pickup(1, 1032));
+        using (var con = state.Store.Open(ME))
+            con.Exec("UPDATE expeditions SET shadowed = 1 WHERE account_id = $a");
+        (long, long) Panel()
+        {
+            var presents = state.EventPanel(ME)!["presents"]!;
+            return ((long)presents["own"]!, (long)presents["community"]!);
+        }
+        Assert.Equal((1L, 1L), Panel());
+        state.Store.Filter(true);
+        Assert.Equal((1L, 0L), Panel());
+        state.Store.Filter(false);
+        Assert.Equal((1L, 1L), Panel());
+    }
+
+    [Fact]
     public void TestAPickupToastSpeaksTheLaunchLanguageAndStaysEnglishWithoutTexts()
     {
         state = New();
@@ -640,11 +660,11 @@ public class PresentsTests : StateTestBase
         Assert.Equal(gm, Gm(ME));
         using (var con = state.Store.Open(ME))
             Assert.Equal(1L, con.Scalar("SELECT COUNT(*) FROM event_prizes WHERE account_id = $a"));  // its row stays: a second `admin event-prizes --apply` must not pay the em$ again
-        Assert.Equal(1L, Prizes());  // the tier paid in gm$ is still recorded
+        Assert.Equal((1, 2L), (Owned(ME, 901), Prizes()));  // the beanie got here stays (#1924), so both tiers stay recorded
         Hb(ME);
         Hb(ME);
-        Assert.Equal(gm, Gm(ME));  // and is not paid again
-        Assert.Equal(2L, Prizes());
+        Assert.Equal(gm, Gm(ME));  // and neither is paid or given again
+        Assert.Equal((1, 2L), (Owned(ME, 901), Prizes()));
 
         long Prizes() { using var con = state.Store.Open(ME); return (long)con.Scalar("SELECT COUNT(*) FROM present_prizes WHERE account_id = $a")!; }
     }

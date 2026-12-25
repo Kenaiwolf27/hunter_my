@@ -81,13 +81,15 @@ public static class RestoredReads
         foreach (var r in con.Rows("SELECT stats, id FROM expeditions WHERE account_id = $a AND stats IS NOT NULL" + (withOpen ? "" : " AND json_extract(stats, '$.open') IS NOT 1") + " ORDER BY id"))
         {
             JsonObject hunt;
+            var text = recounted?.GetValueOrDefault((long)r[1]) ?? (string)r[0];
+            if (text.Length == 0) continue;  // a hunt left out
             try
             {
-                hunt = JsonNode.Parse(recounted?.GetValueOrDefault((long)r[1]) ?? (string)r[0])!.AsObject();
+                hunt = JsonNode.Parse(text)!.AsObject();
             }
             catch (JsonException e)
             {
-                Console.WriteLine($"statistics: a hunt is not counted: {e.Message}");
+                Console.WriteLine($"statistics: a hunt is not counted: {State.Printable(e.Message, int.MaxValue, '?')}");
                 continue;
             }
             distance += Py.IsNum(hunt["distance"]) ? Py.D(hunt["distance"]) : 0;

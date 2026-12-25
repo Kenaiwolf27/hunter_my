@@ -109,7 +109,7 @@ public static class ServerApp
         var telemetryFile = o.WorkDir is null ? null : Path.Combine(o.WorkDir, "telemetry.jsonl");
         if (telemetryFile is not null && crashHost is not null)
             CrashReports.TrimTelemetry(telemetryFile, crashHost, o.Game.State!.Store, Store.Now());
-        builder.Services.AddSingleton(new RequestLog(o.Console, o.WorkDir is null ? null : Path.Combine(o.WorkDir, "misses.jsonl"), telemetryFile, crashHost, o.Game.State?.Store));
+        builder.Services.AddSingleton(new RequestLog(o.Console, o.WorkDir is null ? null : Path.Combine(o.WorkDir, "misses.jsonl"), telemetryFile, crashHost, o.Game.State?.Store, o.Game.Web));
         builder.Services.AddSingleton(new SteamOpenId(o.SteamHttp ?? new HttpClient { Timeout = TimeSpan.FromSeconds(10) }));
         if (o.Game.State is { } ipState) IpBans.For(ipState, o.TrustedProxies, o.Game.Cfg, o.CloudflareHttp);  // the bans of addresses: the trusted proxies are never banned, the Cloudflare rule mirrors them (docs/server.md#network-logs)
         if (o.Game.State is { } guarded)  // the rules against a copied cookie session, and their alerts to the review channel (docs/server/sign-in.md#session-guard)
@@ -145,12 +145,17 @@ public static class ServerApp
         {
             var content = new ContentFolder(Path.Combine(o.WorkDir, "content"));
             builder.Services.AddSingleton(content);  // the content packages the launcher downloads (docs/server.md#content-packages)
-            if (o.Game.State is { } recording) recording.Content = content;  // a harvest of a client-side species records the list it was made under
+            if (o.Game.State is { } recording)
+            {
+                recording.Content = content;  // a harvest of a client-side species records the list it was made under
+                builder.Services.AddSingleton(new ContentCounts(recording));  // how the packages are read, per day
+            }
         }
         // the account's own pages (/account/) keep and delete files in the work folder; offline or without one they are off
         if (o.Game.State is { Online: true } state && o.WorkDir is not null)
         {
             state.TrophyAlert = text => Alerts.Review(o.Game.Cfg, text);
+            state.HuntPost = text => Alerts.ReviewAccepted(o.Game.Cfg, text);
             state.ListStrayTrophyPosts();  // the settings were applied before the alert existed: the posts of an older webhook that wait for a hand delete are alerted at the start
             state.ReadAlert = (account, limit) => state.Guard.Raise(account, "\U0001F6A8", "Read limit hit", fields: [("limit", limit)]);
             state.WriteAlert = (account, limit) => Alerts.Review(o.Game.Cfg, Alerts.Text("\U0001F6A6", "Write limit hit", $"review diagnostics {account}",
@@ -306,7 +311,7 @@ public static class ServerApp
                       || headers["Sec-Fetch-Mode"].Count == 0 && headers.Accept.ToString().Contains("text/html", StringComparison.OrdinalIgnoreCase) : false;
                 var outcome = signedIn.Ips.WebRequest(cookie, ip) ? SessionGuard.Outcome.Revoked
                     : signedIn.Guard.Before(new(cookie, ctx.Request.Method, ctx.Request.Path.Value ?? "", ctx.Connection.RemoteIpAddress, ctx.Request.Headers.UserAgent.ToString(), WebClient.From(ctx.Request.Headers), ip, from, network, dataEndpoint, navigation,
-                        SignIn.CookieOf(ctx.Request.Headers.Cookie.ToString(), DeviceKeys.Cookie), Data: serviceData));
+                        SignIn.CookieOf(ctx.Request.Headers.Cookie.ToString(), DeviceKeys.Cookie), Data: serviceData || ContentApi.SessionGuarded(o.Game, ctx.Request)));
                 if (outcome is SessionGuard.Outcome.Refused or SessionGuard.Outcome.Rejected)
                 {
                     // the website-session rule: the guard answers itself, the route never runs (a route that serves without a session, like the catalogue, would otherwise answer a copied cookie)
@@ -372,6 +377,22 @@ public static class ServerApp
                 }
                 catch (OperationCanceledException) { }
             }));
+        if (o.Game.State is { } reporter)  // the hunt lines of held accounts (docs/server.md#operator-holds): a loop of their own, so a slow channel or a big database never holds up the stale closes
+            app.Lifetime.ApplicationStarted.Register(() => _ = Task.Run(async () =>
+            {
+                using var tick = new PeriodicTimer(StaleSweep);
+                try
+                {
+                    while (await tick.WaitForNextTickAsync(app.Lifetime.ApplicationStopping))
+                        try { await reporter.ReportHeldHunts(); }
+                        catch (Exception e) when (e is not OperationCanceledException)  // logged, and tried again at the next tick
+                        {
+                            Console.Error.WriteLine("held hunts: " + e.Message);
+                            ErrorReports.Capture(e, "held hunts");
+                        }
+                }
+                catch (OperationCanceledException) { }
+            }));
         if (o.Game.State is { } feeder)  // the trophy shots posted to Discord (docs/server.md#trophy-feed): one a tick, 5 s, far under the channel's 30 a minute
             app.Lifetime.ApplicationStarted.Register(() => _ = Task.Run(async () =>
             {
@@ -409,6 +430,7 @@ public static class ServerApp
         // crash reports and problem reports are kept 30 days, a hunt's address 14 days, a Steam id's deletion record 24 h: purged before the server serves and once a day
         if (o.Game.State is { } kept)
         {
+            var keepDays = SeamSettings.KeepDays(o.Game.Cfg);  // read at the start, as the setting says
             void Purge()
             {
                 try { kept.Store.ClearOldIps(Store.Now()); }  // first and on its own: a failure of the others never skips the privacy rule
@@ -429,7 +451,7 @@ public static class ServerApp
                     ErrorReports.Capture(e, "purge");
                 }
             }
-            // the read counts (14 days from the day's start), the sessions' browser details (gone with the session, 30 days after its last use) and the device keys (90 days after their last use) go within the hour
+            // the read counts (14 days from the day's start), the sessions' browser details (gone with the session, 30 days after its last use), the device keys (90 days after their last use) and what is due of the anti-cheat decisions (Decisions.Purge) go within the hour
             void PurgeSessions()
             {
                 try
@@ -438,10 +460,11 @@ public static class ServerApp
                     kept.Store.PurgeReadDays(Store.Now());
                     kept.Store.PurgeDevices(Store.Now());
                     kept.Store.PurgeExpired();
+                    Decisions.Purge(kept.Store, Store.Now(), keepDays);
                 }
                 catch (Exception e) when (e is Microsoft.Data.Sqlite.SqliteException or IOException)  // retried within the hour
                 {
-                    Console.Error.WriteLine("purge of read counts, device keys and expired sessions: " + e.Message);
+                    Console.Error.WriteLine("purge of read counts, device keys, expired sessions and anti-cheat decisions: " + e.Message);
                     ErrorReports.Capture(e, "session purge");
                 }
             }

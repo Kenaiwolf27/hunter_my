@@ -31,6 +31,29 @@ public static class AdminApi
              .WithDescription("`{ref, account, handle}`, with `hunt` (the hunt's value) when `hunt` was asked. `ref` is null for an account without a Steam id. Works in every `attestation` mode and calls nothing.")
              .ProducesProblem(400).ProducesProblem(404).ProducesProblem(503);
 
+        admin.MapGet("/brought-harvests", Results<Ok<BroughtHarvest[]>, ProblemHttpResult> ([Description("The bringer's value in the anti-cheat service's calls")] string? player) =>
+            {
+                if (state is null)
+                    return NoState();
+                if (string.IsNullOrEmpty(player))
+                    return TypedResults.Problem("player is required", statusCode: 400, title: "Bad request");
+                using var con = state.Store.Open();
+                return TypedResults.Ok(Decisions.List(con, player));
+            })
+             .WithName("GetBroughtHarvests").WithSummary("The harvests one player's game brought to others")
+             .WithDescription("`[{account, handle, kill, ts, hunt, marked, hidden, decidedAt}]`, newest first: the shooter and his kill, the value of the bringer's hunt, whether that hunt is shadowed and whether the kill is left off the boards. Works in every `attestation` mode and calls nothing.")
+             .ProducesProblem(400).ProducesProblem(503);
+
+        // a picture command of the command line, run here where the pictures' locks cover it (#1863); offline servers have no uploads or claims of their own, so they are made once
+        var uploads = app.Services.GetService<Uploads>();
+        var claims = app.Services.GetService<Claims>();
+        admin.MapPost("/commands", (CommandRelay.Request request) =>
+                CommandRelay.Serve(request, state is null || workDir is null ? null : new PictureCommand.Context(state,
+                    () => uploads ??= new Uploads(state, workDir) { Pictures = PictureLinks.FromCfg(game.Cfg) },
+                    () => claims ??= new Claims(state, new Archive((string?)game.Cfg["archive_db"] ?? Path.Combine(workDir, "archive.db")), workDir) { Pictures = PictureLinks.FromCfg(game.Cfg) },
+                    game.Cfg, workDir, TextWriter.Null, TextWriter.Null), app.Lifetime.ApplicationStopping))
+             .ExcludeFromDescription();
+
         admin.MapGet("/status", () => TypedResults.Ok(new Status(
                 state is null || workDir is null ? null : Path.Combine(workDir, "state.db"),
                 game.Cfg["install_dir"] is JsonValue dir ? ArcList.ArchiveIndex((string)dir!).Count : 0,

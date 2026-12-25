@@ -18,6 +18,7 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
     string? check = mock switch { { } m when m.StartsWith("check:") => m[6..], "close:slow" or "close:denied" or "close:stuck" => "running", "leftover:wait" or "content:download" => "steam-none", "steam:wait" => "steam", "steam:none" => "steam-none", _ => null };
     readonly ManualResetEventSlim skipWait = new();
     readonly ManualResetEventSlim downloadDone = new();
+    TaskCompletionSource closingDone = new();
 
     public Task<IReadOnlyList<InstallCheck>> CheckInstallAsync() => Task.FromResult(Checks());
 
@@ -87,14 +88,15 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
         if (url.StartsWith("steam://install/") && mock == "licence:owned") installed = true; // Steam installs the game; the next look for it finds it
     }
     /// <summary>The content packages step of a start, before the launch (as the launcher's): "content:download" shows the download notice for <see cref="Pause"/>.</summary>
-    public void PrepareStart()
+    public MountedContent? PrepareStart(IReadOnlyList<string> addons)
     {
-        if (mock != "content:download") return;
+        if (mock != "content:download") return null;
         ContentDownload = new(12 << 20, 85 << 20);
         StartStateChanged?.Invoke();
         downloadDone.Wait(Pause); // ends early with FinishDownload
         ContentDownload = null;
         StartStateChanged?.Invoke();
+        return null;
     }
     public Result StartGame(GameLaunch launch)
     {
@@ -114,7 +116,7 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
             skipWait.Reset();
             WaitingForSteam = true;
             StartStateChanged?.Invoke();
-            skipWait.Wait(TimeSpan.FromSeconds(20)); // the launcher's longest wait
+            skipWait.Wait(SteamWait);
             WaitingForSteam = false;
         }
         LastStartMode = check is "steam" or "steam-none" ? "nosteam" : "steam";
@@ -132,21 +134,26 @@ public sealed class MockLauncherBridge(ILogger<MockLauncherBridge> log, string? 
     }
     public string? ClosingGame { get; private set; }
     public ContentDownload? ContentDownload { get; private set; }
-    /// <summary>The game "closes" for <see cref="Pause"/>, then the state is gone again.</summary>
+    /// <summary>The game "closes" for <see cref="Pause"/> or until <see cref="FinishClosing"/>, then the state is gone again.</summary>
     async Task Closing(string text)
     {
+        var done = closingDone = new(TaskCreationOptions.RunContinuationsAsynchronously);
         ClosingGame = text;
         StartStateChanged?.Invoke();
-        await Task.Delay(Pause);
+        await Task.WhenAny(done.Task, Task.Delay(Pause));
         ClosingGame = null;
         StartStateChanged?.Invoke();
     }
     /// <summary>How long the closing states last: long enough to look at the progress text.</summary>
     public TimeSpan Pause { get; set; } = TimeSpan.FromSeconds(10);
+    /// <summary>How long "steam:wait" waits for Steam unless the button ends it: the launcher's longest wait.</summary>
+    public TimeSpan SteamWait { get; set; } = TimeSpan.FromSeconds(20);
     public bool WaitingForSteam { get; private set; }
     public void StartWithoutSteam() => skipWait.Set();
     /// <summary>Ends the content download of <see cref="PrepareStart"/> now (a test looks at the notice for as long as it needs).</summary>
     public void FinishDownload() => downloadDone.Set();
+    /// <summary>The closing game is gone now (a test looks at the text for as long as it needs).</summary>
+    public void FinishClosing() => closingDone.TrySetResult();
     public event Action? StartStateChanged;
     public string? LastStartMode { get; private set; }
     /// <summary>No game runs here: after the old five seconds a normal hunt ("legacy" and "legacy:refused": one that proved the direct connection, so the removal of the old connection setup follows); "exit:steam|blocked|blockedchanged|denied|deniedfile|deniedmod|deniedsystem|runtime|noruntime|dll|dllfile|closed|clock|display|router|cut|timeout|crash|session|connect|launch|running|settings|graphics|mods|modsone|modslocked" ends the start within seconds for that cause instead ("noruntime": the runtimes button fails, as with no runtimes in the game folder; "dllfile": a refused start of a game with a changed steam_api.dll; "blockedchanged": app control with a changed steam_api.dll; "denied", "deniedfile", "deniedmod", "deniedsystem": access denied with no file found, a refused game file, a mod's file, one outside the game folder; "display": a closed-right-away exit after a start where the display check warned; "mods": an abort with a mod's five files in the game folder, "modsone": with d3d9.dll alone, "modslocked": the five, and their move is refused for a file in use).</summary>
