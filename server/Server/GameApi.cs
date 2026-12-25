@@ -66,6 +66,7 @@ public static class GameApi
                            + "balances, toasts); photo requests get their upload URL at once. Without player state: always "
                            + "`{\"updates\": [], \"err\": 0}`.")
           .Body<HeartbeatRequest>("application/json").Produces<HeartbeatReply>();
+        // a tutorial's only event is 26, sent here, besides GET ping: it sends no heartbeat and no disconnect, so it never looks online and no disconnect closes it
         gs.MapExactPost(game, HEARTBEAT_SCENARIO, _ => new(200, Json(), NoError, "state"))
           .WithName("HeartbeatScenario").WithSummary("A tutorial's event (the scenario finished or quit)")
           .WithDescription("Always `{\"err\": 0}`; nothing is stored.").Produces<ErrReply>();
@@ -111,11 +112,23 @@ public static class GameApi
                 && s.PhotoBytes(r.Path, knownOnly: true) is { } bytes
                     ? new(200, [("Content-Type", "image/jpeg"), ("X-Content-Type-Options", "nosniff"), ("Content-Security-Policy", "sandbox")], bytes, "state")  // a restored file is whatever its zip held: never run as a page
                     : null);
-            gs.MapGet(State.PHOTO_PREFIX + "{**name}", photo)
+            Func<HttpContext, Task<Reply>> read = async ctx =>
+            {
+                try
+                {
+                    return await photo(ctx);
+                }
+                catch (Exception e) when (e is not BadHttpRequestException)  // that one is the client's fault and keeps its 4xx
+                {
+                    await SendFailedReadAsync(ctx.Response);
+                    throw;
+                }
+            };
+            gs.MapGet(State.PHOTO_PREFIX + "{**name}", read)
               .WithName("Photo").WithSummary("A stored photo")
               .WithDescription("Photos uploaded through UploadPhoto, by account id and file name. Public: the link is the access, and the file name holds a token nobody can guess.")
               .PathParams(("name", "`<account id>/<photo id>-<photo_type>-<token>[-thumb].jpg`")).Produces(200, contentType: "image/jpeg");
-            gs.MapMethods(State.PHOTO_PREFIX + "{**name}", ["HEAD"], photo).ExcludeFromDescription();
+            gs.MapMethods(State.PHOTO_PREFIX + "{**name}", ["HEAD"], read).ExcludeFromDescription();
         }
 
         var api = Group(app, game.Api, "Web API (api_host, /v1)");
@@ -737,6 +750,16 @@ public static class GameApi
 
     const string Form = "application/x-www-form-urlencoded";
 
+    /// <summary>Sends the 500 of a picture read that threw with `no-store`: a CDN may give an error on a `.jpg` path its own browser cache time (docs/deploy.md, Cloudflare). Rethrow after it, so the failure is logged and
+    /// reported as any other. It is sent here because Kestrel drops the headers of a response that has not started when an exception leaves.</summary>
+    internal static Task SendFailedReadAsync(HttpResponse response)
+    {
+        response.StatusCode = StatusCodes.Status500InternalServerError;
+        response.Headers.CacheControl = "no-store";
+        response.ContentLength = 0;
+        return response.CompleteAsync();
+    }
+
     static RouteGroupBuilder Group(WebApplication app, string host, string tag) =>
         app.MapGroup("/").RequireHost(host).WithGroupName("game").WithTags(tag);
 
@@ -882,7 +905,8 @@ public static class GameApi
         : new(outcome.Status, [("Content-Type", "application/json"), .. Cors(r.Header)], Py.DumpBytes(new JsonObject { ["error"] = outcome.Error }), "state");
 
     /// <summary>The old launcher's own calls to the game server, answered without any recording: nothing in them is
-    /// read but their success. The Steam ticket of `token` is not checked (checking it needs a Steam Web API key, which the server does not have).</summary>
+    /// read but their success. The Steam ticket of `token` is not checked, so it proves nothing about who calls. Checking one takes a Steam Web API key: Valve asks for the game publisher's, and one of its pages also allows
+    /// an ordinary key on the public host, rate limited.</summary>
     static Reply? LauncherCall(Req r)
     {
         if (r.Path.Length <= ProtocolLiterals.LauncherBase.Length + 1) return null;

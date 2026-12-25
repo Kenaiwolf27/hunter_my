@@ -765,6 +765,7 @@ public sealed partial class State
                 // the weapons each objective that names one accepts, one list per objective (empty for the others): beside `objectives`, as `objectives_done` is
                 ["objective_weapons"] = new JsonArray([.. missions[id].Objectives.Select(o => (JsonNode?)new JsonArray([.. WeaponsOnPage(o.Rule).Select(n => (JsonNode?)n)]))]),
                 ["needs"] = new JsonArray([.. missions[id].Dependencies.Where(n => !(rows.TryGetValue(n, out var done) && done.State == 3)).Select(n => (JsonNode?)(missions.TryGetValue(n, out var dep) ? T($"m{n}.title", dep.Title) : $"#{n}"))]),
+                // single hunt: as the next hunt will start the mission, with no objective done, because the start of a hunt forgets what such a mission had done
                 ["placed"] = new JsonArray([.. (r.State == 2 ? OpenNamedAnimals(missions[id], missions[id].SingleExpedition ? [] : r.Done) : []).Select(a => reserves.GetValueOrDefault(a.Animal.Reserve)).OfType<string>().Distinct().Select(n => (JsonNode?)n)]),
                 ["reward"] = string.Join(", ", RewardLines(d["rewards"], EventOfMission(id), r.State != 3).Select(l => l.Text)),
                 ["reserve"] = First(d["reserves"], i => reserves.GetValueOrDefault(i)), ["species"] = First(d["species"], i => Named(species, i)),
@@ -877,7 +878,9 @@ public sealed partial class State
     /// says (Kill, Take, Shoot or Harvest), but those of a single-player mission (<see cref="Hand.Harvester"/>, #2000); the shooter's missions get none (`picked` of <see cref="MissionEvent"/>). They are judged on the shooter's hits and the animal's score as the shooter's are. The animal is the shooter's spawn of it, else, when the
     /// shooter's events have none, the harvester's `e7` (the shooter's own missions then know no gender, coat or weight; the harvester's do). Not on an objective with a sequence (within a time, one
     /// after another, the same shot, different animals): it counts the harvester's own harvests, which this is not. The objectives it finishes are `kept` (<see cref="Mark"/>): the harvester's stored
-    /// events have no harvest that meets them. update 15 goes into `updates`, the toasts into `pending`.</summary>
+    /// events have no harvest that meets them. update 15 goes into `updates`, the toasts into `pending`.
+    /// The harvester gets them because the community uses this for mentoring: one player shoots, another harvests and gets the objective (#1041, #2000). Picks made before #2000 can't be credited later:
+    /// no lasting record says who picked up an animal (the trophy shot deletes its `harvest_links` row).</summary>
     void HarvesterEvent(Db con, Db theirs, JsonObject e3, JsonObject e7, long shot, long eventId, JsonArray updates)
     {
         if (missions.Count == 0 || Flagged(theirs, shot))
