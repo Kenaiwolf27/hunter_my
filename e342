@@ -1233,7 +1233,8 @@ def radar(mem, interval=1.0, limit=40):
             # dynamicky limit: vyska okna - fixne riadky - TOP sekcie
             # fixne: 3 hlavicka + 1 blank + 1 TOP hdr + (2 + rare riadky ak su)
             _term_h = _win_lines()
-            _overhead = 5 + len(best) + (2 + len(best_coat) if best_coat else 0)
+            _BEST_CAP, _COAT_CAP = 10, 10  
+            _overhead = 5 + min(len(best), _BEST_CAP) + (2 + min(len(best_coat), _COAT_CAP) if best_coat else 0)
             _dyn = max(5, _term_h - _overhead - len(rare_rows))
             _lim = min(limit, _dyn)
 
@@ -1264,7 +1265,7 @@ def radar(mem, interval=1.0, limit=40):
                            f"{score:>13}  ({x:.0f}, {y:.0f}, {z:.0f})  0x{e:08X}{mark}{C_RESET if rc else ''}")
             out.append(" ")
             out.append(_bold("               //////////////////////////// TOP \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\"))
-            for key, (w, dist, e, sid, smin, smax, x, y, z, d, deg, st, spname, gender, coat) in sorted(best.items(), key=lambda kv: -kv[1][0]):
+            for key, (w, dist, e, sid, smin, smax, x, y, z, d, deg, st, spname, gender, coat) in sorted(best.items(), key=lambda kv: -kv[1][0])[:_BEST_CAP]:
                 nm = disp_name(sid, spname, gender, coat)
                 score = f"{smin:.0f}-{smax:.0f}" if smin and smax else "-"
                 mark = ""
@@ -1283,7 +1284,7 @@ def radar(mem, interval=1.0, limit=40):
                 out.append(f"{rc}{nm[:36]:<36} {dist_s} {d:>2} {deg:3.0f}° {st_s:>10} {w_s:>13} {score:>11}  ({x:.0f}, {y:.0f}, {z:.0f})  0x{e:X}{mark}{C_RESET if rc else ''}")
 
             if best_coat:
-                for _cl, (dist, e, sid, x, y, z, d, deg, st, spname, gender, coat) in sorted(best_coat.items(), key=lambda kv: kv[1][0]):
+                for _cl, (dist, e, sid, x, y, z, d, deg, st, spname, gender, coat) in sorted(best_coat.items(), key=lambda kv: kv[1][0])[:_COAT_CAP]:
                     nm = f"{disp_name(sid, spname, gender, None)} !{_cl}"
                     st_s = st if isinstance(st, str) else ("-" if st is None else (ST_NAME.get(st) or str(st)))
                     dist_s = "  off" if dist > 1e8 else f"{dist:4.0f}m"
