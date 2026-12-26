@@ -494,56 +494,102 @@ COAT_BASE_GENDER = {
     100: {1: 'Female_Deer_DIF.dds'},                         # Whitetail NT
 }
 
+_LIVE_TAB_CACHE = {}   # sd_addr -> [(name, weight), ...]  
+  
+def live_coat_table(mem, pe, gender=None):  
+    """Ziva tabulka kozuchov z facts objektu entity:  
+    pe+0x121C -> facts; facts+4 -> sd; sd+0x290/+0x294 = vector zaznamov 0x20  
+    (std::string meno @+0x00, flag @+0x18, vaha @+0x1C).  
+    Vrati [(name, weight), ...] v poradi zaznamov, alebo None.  
+    Toto je TA ISTA tabulka, nad ktorou bezi FUN_0065a1e0 — obsahuje  
+    aj event kozuchy (xmas_fox_*), ktore v .arc chybaju."""  
+    facts = mem.u32(pe + 0x121C)  
+    if not facts or not (0x10000 < facts < 0x7FFF0000):  
+        return None  
+    sd = mem.u32(facts + 4)  
+    if not sd or not (0x10000 < sd < 0x7FFF0000):  
+        return None  
+    if sd in _LIVE_TAB_CACHE:  
+        return _LIVE_TAB_CACHE[sd]  
+    beg, end = mem.u32(sd + 0x290), mem.u32(sd + 0x294)  
+    if not beg or not end or end <= beg or (end - beg) % 0x20 or (end - beg) > 0x20 * 64:  
+        return None  
+    out = []  
+    for a in range(beg, end, 0x20):  
+        name = read_std_string(mem, a)  
+        w = mem.u32(a + 0x1C)  
+        if name is None or w is None:  
+            return None  
+        out.append((name, w))  
+    _LIVE_TAB_CACHE[sd] = out  
+    return out  
+  
 def predict_coat(mem, pe, sid, tables, gender=None):
-    """Vrati (coat_name, rare, src_arc) predikciu zo seedu pe+0x1228,
-    alebo (None, False, None). src_arc = archiv, z ktoreho tabulka pochadza.
-    Archivove poradie: najvyssi index vyhrava (FUN_00aab830).
-    gender (0=male,1=female) vybera base texturu pre species v COAT_BASE_GENDER."""
-    if not pe or not tables:
-        return None, False, None
-    seed = mem.u32(pe + 0x1228)
-    if seed is None:
-        return None, False, None
-    key = None
-    if sid in COAT_BASE_GENDER and gender is not None:
-        key = COAT_BASE_GENDER[sid].get(gender)
-    if not key:
-        key = COAT_BASE.get(sid)
-    if not key:
-        return None, False, None
-    grp, src = None, None
-    # FUN_00aab830: lookup iteruje archivy od posledne mountnuteho ->
-    # vyhrava najvyssi index (pc11 > pc10 > ... > pc0)
-    for arc in sorted(tables, key=lambda a: int(''.join(c for c in a if c.isdigit()) or 0), reverse=True):
-        t = tables.get(arc, {}).get(key)
-        if t:
-            grp, src = t, arc
-            break
-    if not grp:
-        return None, False, None
-    tab, imap = grp['w'], grp['i']
-    # FUN_00840730: seed < 0 -> indexovy rezim (forced/event kozuch):
-    # vyberie sa zaznam s record+0x20 == abs(signed_seed)-1
-    if seed & 0x80000000:
-        want = (0x100000000 - seed) - 1
-        pick = imap.get(str(want))
-        if pick is None:
-            return None, False, src
-        return pick, True, src   # forced pick = vzdy oznacit
-    total = sum(tab.values())
-    if total <= 0:
-        return None, False, None
-    rand = ((seed * 0x343FD + 0x269EC3) >> 16) & 0x7FFF
-    r = rand % total
-    acc = 0
-    pick, pick_w = None, 0
-    for name, w in tab.items():
-        acc += w
-        if r < acc:
-            pick, pick_w = name, w
-            break
-    if pick is None:
-        return None, False, None
+    if not pe:  
+        return None, False, None  
+    seed = mem.u32(pe + 0x1228)  
+    if seed is None:  
+        return None, False, None  
+    # 1) ziva tabulka z entity — replika FUN_0065a1e0, obsahuje event kozuchy  
+    live = live_coat_table(mem, pe, gender)  
+    if live:  
+        src = 'live'  
+        # FUN_00840730: seed < 0 -> indexovy rezim: zaznam c. abs(seed)-1  
+        if seed & 0x80000000:  
+            want = (0x100000000 - seed) - 1  
+            if 0 <= want < len(live):  
+                return live[want][0], True, src  
+            return None, False, src  
+        total = sum(w for _, w in live)  
+        if total <= 0:  
+            return None, False, src  
+        rand = ((seed * 0x343FD + 0x269EC3) >> 16) & 0x7FFF  
+        r = rand % total  
+        acc = 0  
+        for name, w in live:  
+            acc += w  
+            if r < acc:  
+                return name, (w / total <= 0.01), src  
+        return None, False, src  
+    # 2) fallback: archivove tabulky (entita bez facts — napr. este nespawnovana)  
+    if not tables:  
+        return None, False, None  
+    key = None  
+    if sid in COAT_BASE_GENDER and gender is not None:  
+        key = COAT_BASE_GENDER[sid].get(gender)  
+    if not key:  
+        key = COAT_BASE.get(sid)  
+    if not key:  
+        return None, False, None  
+    grp, src = None, None  
+    for arc in sorted(tables, key=lambda a: int(''.join(c for c in a if c.isdigit()) or 0), reverse=True):  
+        t = tables.get(arc, {}).get(key)  
+        if t:  
+            grp, src = t, arc  
+            break  
+    if not grp:  
+        return None, False, None  
+    tab, imap = grp['w'], grp['i']  
+    if seed & 0x80000000:  
+        want = (0x100000000 - seed) - 1  
+        pick = imap.get(str(want))  
+        if pick is None:  
+            return None, False, src  
+        return pick, True, src  
+    total = sum(tab.values())  
+    if total <= 0:  
+        return None, False, None  
+    rand = ((seed * 0x343FD + 0x269EC3) >> 16) & 0x7FFF  
+    r = rand % total  
+    acc = 0  
+    pick, pick_w = None, 0  
+    for name, w in tab.items():  
+        acc += w  
+        if r < acc:  
+            pick, pick_w = name, w  
+            break  
+    if pick is None:  
+        return None, False, None  
     return pick, (pick_w / total <= 0.01), src
 
 def read_std_string(mem, addr):
