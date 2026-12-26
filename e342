@@ -1210,7 +1210,7 @@ def radar(mem, interval=1.0, limit=40):
             n_hidden = len(rows_all) - len(rows)  
             # rare/xmas entity idú vždy — aj keď sú ďaleko, mimo limitu  
             # alebo v HIDE stave (despawn16 xmas reindeer = stále rare kus)  
-            rare_rows = [r for r in rows_all if r[1] in rare_set]  
+            rare_rows = sorted([r for r in rows_all if r[1] in rare_set])[:15]  
   
             # TOP sekcie najprv — ich pocet riadkov urci, kolko zostane na hlavnu tabulku  
             best = {}  
@@ -1232,10 +1232,7 @@ def radar(mem, interval=1.0, limit=40):
   
             # dynamicky limit: vyska okna - fixne riadky - TOP sekcie  
             # fixne: 3 hlavicka + 1 blank + 1 TOP hdr + (2 + rare riadky ak su)  
-            try:  
-                _term_h = os.get_terminal_size().lines  
-            except OSError:  
-                _term_h = 60  
+            _term_h = _win_lines()
             _overhead = 5 + len(best) + (2 + len(best_coat) if best_coat else 0)  
             _dyn = max(5, _term_h - _overhead - len(rare_rows))  
             _lim = min(limit, _dyn)  
