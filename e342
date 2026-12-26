@@ -882,6 +882,12 @@ def coat_label(coat):
         if _re.fullmatch(r't\d+', lbl):
             return lbl, False                    # neidentifikovany tset
         return lbl, lbl.lower() in RARE_COATS    # ! len pre wiki rare meno
+    # rare substring v live mene (xmas_fox_tset12_hearth -> hearth)
+    # hranice na '_' — 'blue' nesmie chytit 'bluetick', 'grey' nesmie 'greywolf'
+    for r in RARE_COATS:
+        rn = r.replace(' ', '_')
+        if _re.search(r'(?:^|_)' + _re.escape(rn) + r'(?:_|$)', c):
+            return r, True
     m = _re.search(r'tset(\d+)', c)
     if m:
         return f"t{m.group(1)}", False
