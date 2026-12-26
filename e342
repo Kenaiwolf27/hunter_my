@@ -1077,7 +1077,7 @@ def radar(mem, interval=1.0, limit=40):
     pvt = pool_vtable(mem, pe_map)
     if pvt != VTABLE_POOL:
         print(f"pool vtable: {pvt:#x} (konstanta {VTABLE_POOL:#x} — exe rebuild?)")
-    set_console_size(130, 60)
+    set_console_size(130, 500)
     print(f"--- live radar, {len(ents)} entities via chain, refresh {interval}s, Ctrl+C to exit ---")
     sp_cache = {}
     for pe, grp in pe_map.values():
@@ -1228,11 +1228,7 @@ def radar(mem, interval=1.0, limit=40):
             # dynamicky limit: vyska okna - fixne riadky - TOP sekcie
             # fixne: 3 hlavicka + 1 blank + 1 TOP hdr + (2 + rare riadky ak su)
             _term_h = _win_lines()
-            _BEST_CAP, _COAT_CAP = 10, 10  
-            _overhead = 5 + min(len(best), _BEST_CAP) + (2 + min(len(best_coat), _COAT_CAP) if best_coat else 0)
-            _dyn = max(5, _term_h - _overhead - len(rare_rows))
-            _lim = min(limit, _dyn)
-
+            _lim = 30
             shown = sorted(rare_rows + [r for r in rows if r[1] not in rare_set], key=lambda r: r[0])[:_lim]
             out = [_bold(f"=== player ({px:.0f}, {py:.0f}, {pz:.0f}) | {len(shown)} shown | {n_hidden} hidden | {len(rows_all)} total | {time.strftime('%H:%M:%S')} ==="),
                    f"coat: pred={_n_pred} none={_n_none}",
