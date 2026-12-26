@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 # radar.py — read-only radar pre theHunter (lokálny server experiment)
 # Číta pamäť klienta cez ReadProcessMemory. Nič nezapisuje.
+##!/usr/bin/env python3
+# radar.py — read-only radar pre theHunter (lokálny server experiment)
+# Číta pamäť klienta cez ReadProcessMemory. Nič nezapisuje.
 # Adresy platia len pre exe SHA256 26fa3b67... (Steam build od novembra 2026).
 
 import ctypes, struct, math, time, sys, hashlib, os
@@ -1956,3 +1959,43 @@ if __name__ == '__main__':
     except ValueError:
         print("usage: radar.py [interval_s] [row_count]"); sys.exit(1)
     radar(mem, max(0.1, iv), max(1, lm))
+class Mem:
+    d  
+for e, (pe, grp) in pm.items():  
+    sid = m.u32(e + 0x1B4)  
+    if sid != sid_want:  
+        continue  
+    w = m.f32(e + 0xF8)  
+    if w is None or abs(w - w_want) > tol:  
+        continue  
+    hits.append((e, pe, grp, w))  
+  
+if not hits:  
+    print(f"ziadna entita sid={sid_want} s weight~{w_want}±{tol} najdena")  
+    sys.exit(0)  
+  
+for e, pe, grp, w in hits:  
+    print(f"\n=== e=0x{e:X} pe=0x{pe:X} grp=0x{grp:X} weight={w:.4f} ===")  
+    smin = m.f32(e + 0x140)  
+    smax = m.f32(e + 0x13C)  
+    spotted = m.u32(e + 0x130)  
+    state = m.u32(e + 0xCE0)  
+   
+    print(f"  pool: spawned=0x{m.u32(pe+0x1230):X}" if t), ("WorkingSetSize", ctypes.c_size_t),
+                        ("QuotaPeakPagedPoolUsage", ctypes.c_size_t), ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                        ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t), ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                        ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t)]
+        snap = kernel32.CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0)
+        e = PROCESSENTRY32(); e.dwSize = ctypes.sizeof(e)
+        best_pid, best_mem = None, 0
+        ok = kernel32.Process32First(snap, ctypes.byref(e))
+        while ok:
+            if e.szExeFile.decode(errors='ignore').lower() == name.lower():
+                h = kernel32.OpenProcess(PROCESS_QUERY_INFORMATION, False, e.th32ProcessID)
+    x, y, z = m.f32(e + 0x238), m.f32(e + 0x23C), m.f32(e + 0x240)  
+    print(f"  pos=({x}, {y}, {z})  state=0x{state:X}  spotted={spotted}")  
+    print(f"  score_min={smin}  score_max={smax}") 
+  
+    facts = m.u32(pe + 0x121C)  
+    sd = ight)={f1c}")  
+  
