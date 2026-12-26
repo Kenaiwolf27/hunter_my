@@ -27,27 +27,51 @@ def check_exe(path):
 # ---------- pamäť ----------
 
 class Mem:
-    def __init__(self, exe_name="theHunter.exe"):
-        self.pid = self._find_pid(exe_name)
-        self.h = kernel32.OpenProcess(PROCESS_VM_READ | PROCESS_QUERY_INFORMATION, False, self.pid)
-        if not self.h:
-            raise SystemExit(f"OpenProcess failed (run as admin?) err={ctypes.get_last_error()}")
-        self.base = self._module_base(exe_name)
-        print(f"pid={self.pid} base=0x{self.base:X}")
-
-    def _find_pid(self, name):
-        """PID procesu `name` s najväčším working setom — theHunter.exe beží
-        vo viacerých inštanciách (launcher ~50MB, hra ~1.7GB)."""
-        TH32CS_SNAPPROCESS = 0x2
-        class PROCESSENTRY32(ctypes.Structure):
-            _fields_ = [("dwSize", wintypes.DWORD), ("cntUsage", wintypes.DWORD),
-                        ("th32ProcessID", wintypes.DWORD), ("th32DefaultHeapID", ctypes.POINTER(ctypes.c_ulong)),
-                        ("th32ModuleID", wintypes.DWORD), ("cntThreads", wintypes.DWORD),
-                        ("th32ParentProcessID", wintypes.DWORD), ("pcPriClassBase", ctypes.c_long),
-                        ("dwFlags", wintypes.DWORD), ("szExeFile", ctypes.c_char * 260)]
-        class PROCESS_MEMORY_COUNTERS(ctypes.Structure):
-            _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD),
-                        ("PeakWorkingSetSize", ctypes.c_size_t), ("WorkingSetSize", ctypes.c_size_t),
+    d  
+for e, (pe, grp) in pm.items():  
+    sid = m.u32(e + 0x1B4)  
+    if sid != sid_want:  
+        continue  
+    w = m.f32(e + 0xF8)  
+    if w is None or abs(w - w_want) > tol:  
+        continue  
+    hits.append((e, pe, grp, w))  
+  
+if not hits:  
+    print(f"ziadna entita sid={sid_want} s weight~{w_want}±{tol} najdena")  
+    sys.exit(0)  
+  
+for e, pe, grp, w in hits:  
+    print(f"\n=== e=0x{e:X} pe=0x{pe:X} grp=0x{grp:X} weight={w:.4f} ===")  
+    smin = m.f32(e + 0x140)  
+    smax = m.f32(e + 0x13C)  
+    spotted = m.u32(e + 0x130)  
+    state = m.u32(e + 0xCE0)  
+    x, y, z = m.f32(e + 0x238), m.f32(e + 0x23C), m.f32(e + 0x240)  
+    print(f"  pos=({x}, {y}, {z})  state=0x{state:X}  spotted={spotted}")  
+    print(f"  score_min={smin}  score_max={smax}") 
+  
+    facts = m.u32(pe + 0x121C)  
+    sd = m.u32(facts + 4) if facts else None  
+    print(f"  facts=0x{facts:X}  sd=0x{sd:X}" if facts and sd else "  facts/sd: nedostupne")  
+  
+    tab = live_coat_table(m, pe)  
+    if tab is None:  
+        print("  live_coat_table: None")  
+    else:  
+        beg = m.u32(sd + 0x290)  
+        print(f"  tabulka @0x{beg:X}, {len(tab)} zaznamov — surovy dump kazdeho 0x20 bloku:")  
+        for i, (name, w_rec) in enumerate(tab):  
+            a = beg + i * 0x20  
+            raw = m.read(a, 0x20)  
+            # vypis vsetkych 32-bit poli v zazname, nielen name+weight,  
+            # aby bolo vidiet ci existuje nejake tretie pole (napr. +0x00-0x18 je std::string, skusme co je za 0x1C)  
+            f14 = struct.unpack_from('<I', raw, 0x14)[0]  
+            f18 = struct.unpack_from('<I', raw, 0x18)[0]  
+            f1c = struct.unpack_from('<I', raw, 0x1C)[0]  
+            print(f"    [{i:2d}] {name:<40} +0x14={f14:#010x} +0x18={f18:#010x} +0x1C(weight)={f1c}")  
+  
+    print(f"  pool: spawned=0x{m.u32(pe+0x1230):X}" if t), ("WorkingSetSize", ctypes.c_size_t),
                         ("QuotaPeakPagedPoolUsage", ctypes.c_size_t), ("QuotaPagedPoolUsage", ctypes.c_size_t),
                         ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t), ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
                         ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t)]
@@ -86,15 +110,51 @@ class Mem:
             out = bytearray(buf.raw[:n.value])
             pos = n.value
             while pos < size:
-                b2 = ctypes.create_string_buffer(size - pos)
-                n2 = ctypes.c_size_t()
-                if not kernel32.ReadProcessMemory(self.h, ctypes.c_void_p(addr + pos), b2, size - pos, ctypes.byref(n2)) or n2.value == 0:
-                    break
-                out += b2.raw[:n2.value]
-                pos += n2.value
-            return bytes(out)
-        return buf.raw
-
+                b2 = ctypes.  
+for e, (pe, grp) in pm.items():  
+    sid = m.u32(e + 0x1B4)  
+    if sid != sid_want:  
+        continue  
+    w = m.f32(e + 0xF8)  
+    if w is None or abs(w - w_want) > tol:  
+        continue  
+    hits.append((e, pe, grp, w))  
+  
+if not hits:  
+    print(f"ziadna entita sid={sid_want} s weight~{w_want}±{tol} najdena")  
+    sys.exit(0)  
+  
+for e, pe, grp, w in hits:  
+    print(f"\n=== e=0x{e:X} pe=0x{pe:X} grp=0x{grp:X} weight={w:.4f} ===")  
+    smin = m.f32(e + 0x140)  
+    smax = m.f32(e + 0x13C)  
+    spotted = m.u32(e + 0x130)  
+    state = m.u32(e + 0xCE0)  
+    x, y, z = m.f32(e + 0x238), m.f32(e + 0x23C), m.f32(e + 0x240)  
+    print(f"  pos=({x}, {y}, {z})  state=0x{state:X}  spotted={spotted}")  
+    print(f"  score_min={smin}  score_max={smax}") 
+  
+    facts = m.u32(pe + 0x121C)  
+    sd = m.u32(facts + 4) if facts else None  
+    print(f"  facts=0x{facts:X}  sd=0x{sd:X}" if facts and sd else "  facts/sd: nedostupne")  
+  
+    tab = live_coat_table(m, pe)  
+    if tab is None:  
+        print("  live_coat_table: None")  
+    else:  
+        beg = m.u32(sd + 0x290)  
+        print(f"  tabulka @0x{beg:X}, {len(tab)} zaznamov — surovy dump kazdeho 0x20 bloku:")  
+        for i, (name, w_rec) in enumerate(tab):  
+            a = beg + i * 0x20  
+            raw = m.read(a, 0x20)  
+            # vypis vsetkych 32-bit poli v zazname, nielen name+weight,  
+            # aby bolo vidiet ci existuje nejake tretie pole (napr. +0x00-0x18 je std::string, skusme co je za 0x1C)  
+            f14 = struct.unpack_from('<I', raw, 0x14)[0]  
+            f18 = struct.unpack_from('<I', raw, 0x18)[0]  
+            f1c = struct.unpack_from('<I', raw, 0x1C)[0]  
+            print(f"    [{i:2d}] {name:<40} +0x14={f14:#010x} +0x18={f18:#010x} +0x1C(weight)={f1c}")  
+  
+    print(f"  pool: spawned=0x{m.u32(pe+0x1230):X}" if 
     def u32(self, addr):
         b = self.read(addr, 4); return struct.unpack('<I', b)[0] if b and len(b) == 4 else None
     def f32(self, addr):
@@ -409,16 +469,214 @@ COAT_NAMES = {
     'female_deer_dif': 'female_deer_dif',   # Whitetail deer female_deer_dif
     'female_deer_dif_tset2': 't2',   # Whitetail deer t2
     'female_deer_dif_tset3': 't3',   # Whitetail deer t3
-    'female_deer_dif_tset5': 't5',   # Whitetail deer t5
-    'female_deer_dif_tset6': 't6',   # Whitetail deer t6
-    'deer_dif': 'deer_dif',   # Whitetail deer deer_dif
-    'deer_dif_tset2': 't2',   # Whitetail deer t2
-    'deer_dif_tset3': 't3',   # Whitetail deer t3
-    'deer_dif_tset4': 't4',   # Whitetail deer t4
-    'deer_dif_tset5': 't5',   # Whitetail deer t5
-    'deer_dif_tset6': 't6',   # Whitetail deer t6
-    'deer_female_tset57': 't57',   # Whitetail deer t57
-    'deer_tset57': 't57',   # Whitetail deer t57
+    'female_dee = 0x2C       # sub+0x2C/+0x30 = vector pool entít
+
+SPECIES = {
+    0: "Whitetail deer", 1: "Mule deer", 2: "Turkey", 3: "Roosevelt elk",
+    4: "Coyote", 5: "Feral hog", 6: "Blacktail deer", 7: "Pheasant",
+    8: "Moose", 9: "Black bear", 10: "Wild boar", 11: "Roe deer",
+    12: "Red deer", 13: "Brown bear", 14: "Red fox", 15: "Mallard",
+    16: "Canada goose", 17: "Cottontail rabbit", 18: "Reindeer",
+    19: "Alpine ibex", 20: "European rabbit", 21: "Red kangaroo",
+    22: "Labrador Retriever", 32: "Bluetick Coonhound", 48: "German Pointer",
+    23: "Arctic fox", 24: "Bison", 25: "Snowshoe hare", 26: "Sitka deer",
+    27: "Northern pintail", 28: "American black duck", 29: "Gadwall",
+    30: "Polar bear", 31: "Werewolf", 33: "Willow ptarmigan",
+    34: "Rock ptarmigan", 35: "White-tailed ptarmigan", 36: "Grey wolf",
+    37: "Grizzly bear", 38: "Rocky Mountain elk", 39: "Bighorn sheep",
+    40: "Feral goat", 41: "Dall sheep", 42: "Water buffalo", 43: "Bobcat",
+    44: "Rusa deer", 45: "Sambar deer", 46: "Banteng", 47: "Magpie goose",
+    49: "Eurasian lynx", 50: "Werewolf", 51: "Snow goose", 52: "Puma",
+    53: "Roe-bit", 54: "Axis deer", 55: "Fallow deer",
+    56: "Tyrannosaurus rex", 57: "Wood grouse", 58: "Wendigo",
+    62: "Xmas Reindeer",
+    100: "Whitetail deer NT", 101: "Mule deer NT", 106: "Blacktail deer NT",
+}
+
+TOP_WEIGHT = {
+    0: 100.0, 1: 140.0, 2: 10.0, 3: 500.0, 4: 26.256013, 5: 205.0,
+    6: 95.0, 7: 3.0, 8: 619.3, 9: 290.0, 10: 240.0, 11: 35.0,
+    12: 240.0, 13: 490.0, 14: 14.08, 15: 1.565852, 16: 8.95,
+    17: 1.926660, 18: 185.0, 19: 120.0, 20: 2.324218, 21: 87.152,
+    23: 7.138002, 24: 910.0, 25: 1.977956, 26: 90.0, 27: 1.3155,
+    28: 1.471124, 29: 1.327330, 30: 600.0, 33: 0.8082,
+    34: 0.622318, 35: 0.462042, 36: 90.0, 37: 360.0, 38: 340.0,
+    39: 120.0, 40: 70.0, 41: 110.0, 42: 1200.0, 43: 30.0,
+    44: 160.0, 45: 550.0, 46: 900.0, 47: 3.952070, 49: 45.0,
+    51: 4.428746, 52: 105.0, 54: 110.0, 55: 95,
+    62: 185.0,
+    100: 100.0, 101: 140.0, 106: 95.0,
+}
+
+ST_NAME = {
+    0: "0", 1: "still", 2: "idle", 3: "feeding!",
+    4: "walking", 5: "runing", 6: "fleeing", 7: "dead!",
+    8: "sleep!", 9: "alert!", 10: "trotting", 11: "harvested",
+    12: "flying!", 13: "desp13", 14: "14",
+    15: "burrow!", 16: "desp16", 17: "17", 18: "kennel!",
+    20: "fly20",
+}
+
+HIDE = {
+    "16:13",                     # Canada goose : despawn13
+    "18:16",                     # Reindeer : despawn16
+    "62:16",                     # Xmas Reindeer : despawn16
+}
+
+# ---------- farby riadkov podľa skupiny druhu ----------
+# ANSI 256-color na čiernom pozadí:
+#   M = jasný, sýty odtieň (plná saturácia, čitateľný na čiernom)
+#   F = ten istý tón stmavený (~50 % čiernej), nekričí ale drží skupinu
+# vynechané prechodové farby (teal/olivová) — skupina je zrejmá na prvý pohľad
+SID_COLOR = {
+    # jelene a parožnaté — čisté zelené (M jasné, F tmavé)
+    0:  (46,  28),    # Whitetail deer
+    1:  (40,  22),    # Mule deer
+    3:  (34,  22),    # Roosevelt elk
+    6:  (40,  28),    # Blacktail deer
+    8:  (34,  22),    # Moose
+    11: (46,  34),    # Roe deer
+    12: (82,  34),    # Red deer
+    18: (118, 64),    # Reindeer
+    19: (76,  28),    # Alpine ibex
+    26: (112, 64),    # Sitka deer
+    38: (46,  28),    # Rocky Mountain elk
+    39: (70,  22),    # Bighorn sheep
+    40: (70,  22),    # Feral goat
+    41: (70,  22),    # Dall sheep
+    44: (118, 70),    # Rusa deer
+    45: (118, 70),    # Sambar deer
+    46: (118, 70),    # Banteng
+    54: (154, 76),    # Axis deer
+    55: (154, 76),    # Fallow deer
+    62: (120, 77),    # Xmas Reindeer
+    100:(46,  28), 101:(40, 22), 106:(40, 28),   # NT varianty
+    # medvede a veľké šelmy — oranžovo-hnedé
+    9:  (172, 94),    # Black bear
+    13: (208, 130),   # Brown bear
+    30: (214, 136),   # Polar bear
+    37: (208, 94),    # Grizzly bear
+    36: (166, 52),    # Grey wolf
+    43: (209, 130),   # Bobcat
+    49: (215, 136),   # Eurasian lynx
+    52: (203, 94),    # Puma
+    31: (216, 166),   # Werewolf
+    50: (216, 166),   # Werewolf
+    58: (210, 130),   # Wendigo
+    56: (210, 130),   # T-rex
+    # malá zver — žlté (bez olivových prechodov)
+    4:  (226, 178),   # Coyote
+    5:  (220, 136),   # Feral hog
+    10: (220, 136),   # Wild boar
+    14: (214, 172),   # Red fox
+    17: (227, 184),   # Cottontail rabbit
+    20: (227, 184),   # European rabbit
+    21: (221, 178),   # Red kangaroo
+    23: (229, 186),   # Arctic fox
+    24: (215, 142),   # Bison
+    25: (228, 185),   # Snowshoe hare
+    42: (215, 142),   # Water buffalo
+    # vtáctvo — čisté modré (žiadny teal/cyan)
+    2:  (27,  18),    # Turkey
+    7:  (33,  19),    # Pheasant
+    15: (39,  20),    # Mallard
+    16: (45,  21),    # Canada goose
+    27: (63,  25),    # Northern pintail
+    28: (69,  26),    # American black duck
+    29: (75,  26),    # Gadwall
+    33: (111, 54),    # Willow ptarmigan
+    34: (105, 55),    # Rock ptarmigan
+    35: (117, 60),    # White-tailed ptarmigan
+    47: (81,  61),    # Magpie goose
+    51: (153, 90),    # Snow goose
+    57: (74,  24),    # Wood grouse
+    # psy — tlmená šedá, nepriťahuje pozornosť (~50 % viditeľnosť)
+    22: (245, 237),   # Labrador Retriever
+    32: (246, 238),   # Bluetick Coonhound
+    48: (247, 239),   # German Pointer
+}
+
+def row_color(sid, spname, gender=None):
+    """ANSI farba riadku: skupina druhu, F = svetlejší odtieň.
+    gender z pe+0x1230 (0=male, 1=female); fallback na textúru."""
+    if not ANSI_OK:
+        return ""
+    pair = SID_COLOR.get(sid)
+    if pair is None:
+        return "\x1b[97m"   # neznámy druh — bright whit
+    if gender is not None:
+        female = bool(gender)
+    else:
+        s = (spname or "").lower()
+        female = ('_female' in s or s.startswith('fem_') or s.endswith('_doe'))
+    return f"\x1b[38;5;{pair[1] if female else pair[0]}m"
+
+C_RESET = "\x1b[0m"
+C_BOLD  = "\x1b[97m"   # bright white — conhost nerenderuje \x1b[1m ako bold
+
+def _bold(s):
+    return f"{C_BOLD}{s}{C_RESET}" if ANSI_OK else s
+
+class COORD(ctypes.Structure):
+    _fields_ = [("X", ctypes.c_short), ("Y", ctypes.c_short)]
+
+class SMALL_RECT(ctypes.Structure):
+    _fields_ = [("Left", ctypes.c_short), ("Top", ctypes.c_short),
+                ("Right", ctypes.c_short), ("Bottom", ctypes.c_short)]
+
+def set_console_size(cols=130, lines=60):
+    """Nastaví veľkosť okna konzoly — najprv buffer, potom okno."""
+    if not ANSI_OK:
+        return
+    h = kernel32.GetStdHandle(-11)
+    kernel32.SetConsoleScreenBufferSize(h, COORD(cols, lines))
+    r = SMALL_RECT(0, 0, cols - 1, lines - 1)
+    kernel32.SetConsoleWindowInfo(h, True, ctypes.byref(r))
+
+# ---------- species z group objektu ----------
+
+import re as _re
+_DDS_RE2 = _re.compile(rb'([a-zA-Z0-9]+(?:_[a-zA-Z0-9]+)*?)(?:_tset\d*|_DIF|_dif)(?:\.dds)?\x00')
+
+_LIVE_TAB_CACHE = {}   # sd_addr -> [(name, weight), ...]
+
+def live_coat_table(mem, pe, gender=None):
+    """Ziva tabulka kozuchov z facts objektu entity:
+    pe+0x121C -> facts; facts+4 -> sd; sd+0x290/+0x294 = vector zaznamov 0x20
+    (std::string meno @+0x00, flag @+0x18, vaha @+0x1C).
+    Vrati [(name, weight), ...] v poradi zaznamov, alebo None.
+    Toto je TA ISTA tabulka, nad ktorou bezi FUN_0065a1e0 — obsahuje
+    aj event kozuchy (xmas_fox_*), ktore v .arc chybaju."""
+    facts = mem.u32(pe + 0x121C)
+    if not facts or not (0x10000 < facts < 0x7FFF0000):
+        return None
+    sd = mem.u32(facts + 4)
+    if not sd or not (0x10000 < sd < 0x7FFF0000):
+        return None
+    if sd in _LIVE_TAB_CACHE:
+        return _LIVE_TAB_CACHE[sd]
+    beg, end = mem.u32(sd + 0x290), mem.u32(sd + 0x294)
+    if not beg or not end or end <= beg or (end - beg) % 0x20 or (end - beg) > 0x20 * 64:
+        return None
+    out = []
+    for a in range(beg, end, 0x20):
+        name = read_std_string(mem, a)
+        w = mem.u32(a + 0x1C)
+        if name is None or w is None:
+            return None
+        out.append((name, w))
+    _LIVE_TAB_CACHE[sd] = out
+    return out
+
+def predict_coat(mem, pe, gender=None):
+    if not pe:
+        return None, False, None
+    seed = mem.u32(pe + 0x1228)
+    if seed is None:
+        return None, False, None
+    # 1) ziva tabulka z entity — replika FUN_0065a1e0, obsahuje event kozuchy
+    live = live_coat_table(mem, pe, gender)
+    if live:
     # === Mule deer (sid 1) ===
     '001_crea_muledeer_dif': '001_crea_muledeer_dif',   # Mule deer 001_crea_muledeer_dif
     '001_crea_muledeer_tset2': 't2',   # Mule deer t2
@@ -493,20 +751,214 @@ COAT_NAMES = {
     'blocktail_deer_tset64': 't64',   # Blacktail deer t64
     'blocktail_deer_tset65': 't65',   # Blacktail deer t65
     # === Pheasant (sid 7) ===
-    'pheasant_female_dif': 'pheasant_female_dif',   # Pheasant pheasant_female_dif
-    'pheasant_female_tset16': 't16',   # Pheasant t16
-    'pheasant_female_tset3': 't3',   # Pheasant t3
-    'pheasant_female_tset4': 't4',   # Pheasant t4
-    'pheasant_female_tset78': 't78',   # Pheasant t78
-    'pheasant_male_dif': 'pheasant_male_dif',   # Pheasant pheasant_male_dif
-    'pheasant_male_tset16': 't16',   # Pheasant t16
-    'pheasant_male_tset3': 't3',   # Pheasant t3
-    'pheasant_male_tset4': 't4',   # Pheasant t4
-    'pheasant_male_tset78': 't78',   # Pheasant t78
-    # === Moose (sid 8) ===
-    'moose_female_dif': 'moose_female_dif',   # Moose moose_female_dif
-    'moose_female_tset2': 't2',   # Moose t2
-    'moose_female_tset33': 't33',   # Moose t33
+    'pheasant_female_ = 0x2C       # sub+0x2C/+0x30 = vector pool entít
+
+SPECIES = {
+    0: "Whitetail deer", 1: "Mule deer", 2: "Turkey", 3: "Roosevelt elk",
+    4: "Coyote", 5: "Feral hog", 6: "Blacktail deer", 7: "Pheasant",
+    8: "Moose", 9: "Black bear", 10: "Wild boar", 11: "Roe deer",
+    12: "Red deer", 13: "Brown bear", 14: "Red fox", 15: "Mallard",
+    16: "Canada goose", 17: "Cottontail rabbit", 18: "Reindeer",
+    19: "Alpine ibex", 20: "European rabbit", 21: "Red kangaroo",
+    22: "Labrador Retriever", 32: "Bluetick Coonhound", 48: "German Pointer",
+    23: "Arctic fox", 24: "Bison", 25: "Snowshoe hare", 26: "Sitka deer",
+    27: "Northern pintail", 28: "American black duck", 29: "Gadwall",
+    30: "Polar bear", 31: "Werewolf", 33: "Willow ptarmigan",
+    34: "Rock ptarmigan", 35: "White-tailed ptarmigan", 36: "Grey wolf",
+    37: "Grizzly bear", 38: "Rocky Mountain elk", 39: "Bighorn sheep",
+    40: "Feral goat", 41: "Dall sheep", 42: "Water buffalo", 43: "Bobcat",
+    44: "Rusa deer", 45: "Sambar deer", 46: "Banteng", 47: "Magpie goose",
+    49: "Eurasian lynx", 50: "Werewolf", 51: "Snow goose", 52: "Puma",
+    53: "Roe-bit", 54: "Axis deer", 55: "Fallow deer",
+    56: "Tyrannosaurus rex", 57: "Wood grouse", 58: "Wendigo",
+    62: "Xmas Reindeer",
+    100: "Whitetail deer NT", 101: "Mule deer NT", 106: "Blacktail deer NT",
+}
+
+TOP_WEIGHT = {
+    0: 100.0, 1: 140.0, 2: 10.0, 3: 500.0, 4: 26.256013, 5: 205.0,
+    6: 95.0, 7: 3.0, 8: 619.3, 9: 290.0, 10: 240.0, 11: 35.0,
+    12: 240.0, 13: 490.0, 14: 14.08, 15: 1.565852, 16: 8.95,
+    17: 1.926660, 18: 185.0, 19: 120.0, 20: 2.324218, 21: 87.152,
+    23: 7.138002, 24: 910.0, 25: 1.977956, 26: 90.0, 27: 1.3155,
+    28: 1.471124, 29: 1.327330, 30: 600.0, 33: 0.8082,
+    34: 0.622318, 35: 0.462042, 36: 90.0, 37: 360.0, 38: 340.0,
+    39: 120.0, 40: 70.0, 41: 110.0, 42: 1200.0, 43: 30.0,
+    44: 160.0, 45: 550.0, 46: 900.0, 47: 3.952070, 49: 45.0,
+    51: 4.428746, 52: 105.0, 54: 110.0, 55: 95,
+    62: 185.0,
+    100: 100.0, 101: 140.0, 106: 95.0,
+}
+
+ST_NAME = {
+    0: "0", 1: "still", 2: "idle", 3: "feeding!",
+    4: "walking", 5: "runing", 6: "fleeing", 7: "dead!",
+    8: "sleep!", 9: "alert!", 10: "trotting", 11: "harvested",
+    12: "flying!", 13: "desp13", 14: "14",
+    15: "burrow!", 16: "desp16", 17: "17", 18: "kennel!",
+    20: "fly20",
+}
+
+HIDE = {
+    "16:13",                     # Canada goose : despawn13
+    "18:16",                     # Reindeer : despawn16
+    "62:16",                     # Xmas Reindeer : despawn16
+}
+
+# ---------- farby riadkov podľa skupiny druhu ----------
+# ANSI 256-color na čiernom pozadí:
+#   M = jasný, sýty odtieň (plná saturácia, čitateľný na čiernom)
+#   F = ten istý tón stmavený (~50 % čiernej), nekričí ale drží skupinu
+# vynechané prechodové farby (teal/olivová) — skupina je zrejmá na prvý pohľad
+SID_COLOR = {
+    # jelene a parožnaté — čisté zelené (M jasné, F tmavé)
+    0:  (46,  28),    # Whitetail deer
+    1:  (40,  22),    # Mule deer
+    3:  (34,  22),    # Roosevelt elk
+    6:  (40,  28),    # Blacktail deer
+    8:  (34,  22),    # Moose
+    11: (46,  34),    # Roe deer
+    12: (82,  34),    # Red deer
+    18: (118, 64),    # Reindeer
+    19: (76,  28),    # Alpine ibex
+    26: (112, 64),    # Sitka deer
+    38: (46,  28),    # Rocky Mountain elk
+    39: (70,  22),    # Bighorn sheep
+    40: (70,  22),    # Feral goat
+    41: (70,  22),    # Dall sheep
+    44: (118, 70),    # Rusa deer
+    45: (118, 70),    # Sambar deer
+    46: (118, 70),    # Banteng
+    54: (154, 76),    # Axis deer
+    55: (154, 76),    # Fallow deer
+    62: (120, 77),    # Xmas Reindeer
+    100:(46,  28), 101:(40, 22), 106:(40, 28),   # NT varianty
+    # medvede a veľké šelmy — oranžovo-hnedé
+    9:  (172, 94),    # Black bear
+    13: (208, 130),   # Brown bear
+    30: (214, 136),   # Polar bear
+    37: (208, 94),    # Grizzly bear
+    36: (166, 52),    # Grey wolf
+    43: (209, 130),   # Bobcat
+    49: (215, 136),   # Eurasian lynx
+    52: (203, 94),    # Puma
+    31: (216, 166),   # Werewolf
+    50: (216, 166),   # Werewolf
+    58: (210, 130),   # Wendigo
+    56: (210, 130),   # T-rex
+    # malá zver — žlté (bez olivových prechodov)
+    4:  (226, 178),   # Coyote
+    5:  (220, 136),   # Feral hog
+    10: (220, 136),   # Wild boar
+    14: (214, 172),   # Red fox
+    17: (227, 184),   # Cottontail rabbit
+    20: (227, 184),   # European rabbit
+    21: (221, 178),   # Red kangaroo
+    23: (229, 186),   # Arctic fox
+    24: (215, 142),   # Bison
+    25: (228, 185),   # Snowshoe hare
+    42: (215, 142),   # Water buffalo
+    # vtáctvo — čisté modré (žiadny teal/cyan)
+    2:  (27,  18),    # Turkey
+    7:  (33,  19),    # Pheasant
+    15: (39,  20),    # Mallard
+    16: (45,  21),    # Canada goose
+    27: (63,  25),    # Northern pintail
+    28: (69,  26),    # American black duck
+    29: (75,  26),    # Gadwall
+    33: (111, 54),    # Willow ptarmigan
+    34: (105, 55),    # Rock ptarmigan
+    35: (117, 60),    # White-tailed ptarmigan
+    47: (81,  61),    # Magpie goose
+    51: (153, 90),    # Snow goose
+    57: (74,  24),    # Wood grouse
+    # psy — tlmená šedá, nepriťahuje pozornosť (~50 % viditeľnosť)
+    22: (245, 237),   # Labrador Retriever
+    32: (246, 238),   # Bluetick Coonhound
+    48: (247, 239),   # German Pointer
+}
+
+def row_color(sid, spname, gender=None):
+    """ANSI farba riadku: skupina druhu, F = svetlejší odtieň.
+    gender z pe+0x1230 (0=male, 1=female); fallback na textúru."""
+    if not ANSI_OK:
+        return ""
+    pair = SID_COLOR.get(sid)
+    if pair is None:
+        return "\x1b[97m"   # neznámy druh — bright whit
+    if gender is not None:
+        female = bool(gender)
+    else:
+        s = (spname or "").lower()
+        female = ('_female' in s or s.startswith('fem_') or s.endswith('_doe'))
+    return f"\x1b[38;5;{pair[1] if female else pair[0]}m"
+
+C_RESET = "\x1b[0m"
+C_BOLD  = "\x1b[97m"   # bright white — conhost nerenderuje \x1b[1m ako bold
+
+def _bold(s):
+    return f"{C_BOLD}{s}{C_RESET}" if ANSI_OK else s
+
+class COORD(ctypes.Structure):
+    _fields_ = [("X", ctypes.c_short), ("Y", ctypes.c_short)]
+
+class SMALL_RECT(ctypes.Structure):
+    _fields_ = [("Left", ctypes.c_short), ("Top", ctypes.c_short),
+                ("Right", ctypes.c_short), ("Bottom", ctypes.c_short)]
+
+def set_console_size(cols=130, lines=60):
+    """Nastaví veľkosť okna konzoly — najprv buffer, potom okno."""
+    if not ANSI_OK:
+        return
+    h = kernel32.GetStdHandle(-11)
+    kernel32.SetConsoleScreenBufferSize(h, COORD(cols, lines))
+    r = SMALL_RECT(0, 0, cols - 1, lines - 1)
+    kernel32.SetConsoleWindowInfo(h, True, ctypes.byref(r))
+
+# ---------- species z group objektu ----------
+
+import re as _re
+_DDS_RE2 = _re.compile(rb'([a-zA-Z0-9]+(?:_[a-zA-Z0-9]+)*?)(?:_tset\d*|_DIF|_dif)(?:\.dds)?\x00')
+
+_LIVE_TAB_CACHE = {}   # sd_addr -> [(name, weight), ...]
+
+def live_coat_table(mem, pe, gender=None):
+    """Ziva tabulka kozuchov z facts objektu entity:
+    pe+0x121C -> facts; facts+4 -> sd; sd+0x290/+0x294 = vector zaznamov 0x20
+    (std::string meno @+0x00, flag @+0x18, vaha @+0x1C).
+    Vrati [(name, weight), ...] v poradi zaznamov, alebo None.
+    Toto je TA ISTA tabulka, nad ktorou bezi FUN_0065a1e0 — obsahuje
+    aj event kozuchy (xmas_fox_*), ktore v .arc chybaju."""
+    facts = mem.u32(pe + 0x121C)
+    if not facts or not (0x10000 < facts < 0x7FFF0000):
+        return None
+    sd = mem.u32(facts + 4)
+    if not sd or not (0x10000 < sd < 0x7FFF0000):
+        return None
+    if sd in _LIVE_TAB_CACHE:
+        return _LIVE_TAB_CACHE[sd]
+    beg, end = mem.u32(sd + 0x290), mem.u32(sd + 0x294)
+    if not beg or not end or end <= beg or (end - beg) % 0x20 or (end - beg) > 0x20 * 64:
+        return None
+    out = []
+    for a in range(beg, end, 0x20):
+        name = read_std_string(mem, a)
+        w = mem.u32(a + 0x1C)
+        if name is None or w is None:
+            return None
+        out.append((name, w))
+    _LIVE_TAB_CACHE[sd] = out
+    return out
+
+def predict_coat(mem, pe, gender=None):
+    if not pe:
+        return None, False, None
+    seed = mem.u32(pe + 0x1228)
+    if seed is None:
+        return None, False, None
+    # 1) ziva tabulka z entity — replika FUN_0065a1e0, obsahuje event kozuchy
+    live = live_coat_table(mem, pe, gender)
+    if live:
     'moose_female_tset3': 'Light',   # Moose Light (F)
     'moose_female_tset5': 't5',   # Moose t5
     'moose_female_tset6': 't6',   # Moose t6
