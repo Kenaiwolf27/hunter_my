@@ -1078,10 +1078,7 @@ def radar(mem, interval=1.0, limit=40):
     if pvt != VTABLE_POOL:
         print(f"pool vtable: {pvt:#x} (konstanta {VTABLE_POOL:#x} — exe rebuild?)")
     set_console_size(130, 60)  
-    try:  
-        _term_h = os.get_terminal_size().lines  
-    except OSError:  
-        _term_h = 60  
+    _term_h = _win_lines()
     # fixne riadky mimo hlavnej tabulky: 3 hlavicka + 1 blank + 1 TOP hdr  
     # + ~14 TOP per species + ~8 TOP rare coats + rezerva  
     dyn_limit = max(10, _term_h - 28)  
@@ -1269,8 +1266,8 @@ def radar(mem, interval=1.0, limit=40):
                 out.append(f"{rc}{name[:50]:<50} {dist:4.0f}m {d:>3} {deg:3.0f}° {st_s:>10} {w or 0:6.1f} "  
                            f"{score:>13}  ({x:.0f}, {y:.0f}, {z:.0f})  0x{e:08X}{mark}{C_RESET if rc else ''}")  
             out.append(" ")  
-            out.append(_bold("               //////////////////////////// TOP per species \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\"))  
-            for key, (w, dist, e, sid, smin, smax, x, y, z, d, deg, st, spname, gender, coat) in sorted(best.items(), key=lambda kv: -kv[1][0]):  
+            out.append(_bold("               //////////////////////////// TOP \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\"))  
+            for key, (w, dist, e, sid, smin, smax, x, y, z, d, deg, st, spname, gender, coat) in sorted(best.items(), key=lambda kv: -kv[1][0]):
                 nm = disp_name(sid, spname, gender, coat)  
                 score = f"{smin:.0f}-{smax:.0f}" if smin and smax else "-"  
                 mark = ""  
@@ -1289,16 +1286,15 @@ def radar(mem, interval=1.0, limit=40):
                 out.append(f"{rc}{nm[:36]:<36} {dist_s} {d:>2} {deg:3.0f}° {st_s:>10} {w_s:>13} {score:>11}  ({x:.0f}, {y:.0f}, {z:.0f})  0x{e:X}{mark}{C_RESET if rc else ''}")  
   
             if best_coat:  
-                out.append(" ")  
-                out.append(_bold("               //////////////////////////// TOP rare coats \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\"))  
-                for _cl, (dist, e, sid, x, y, z, d, deg, st, spname, gender, coat) in sorted(best_coat.items(), key=lambda kv: kv[1][0]):  
+                for _cl, (dist, e, sid, x, y, z, d, deg, st, spname, gender, coat) in sorted(best_coat.items(), key=lambda kv: kv[1][0]):
                     nm = f"{disp_name(sid, spname, gender, None)} !{_cl}"  
                     st_s = st if isinstance(st, str) else ("-" if st is None else (ST_NAME.get(st) or str(st)))  
                     dist_s = "  off" if dist > 1e8 else f"{dist:4.0f}m"  
                     rc = row_color(sid, spname, gender)  
                     out.append(f"{rc}{nm[:36]:<36} {dist_s} {d:>2} {deg:3.0f}° {st_s:>10}  ({x:.0f}, {y:.0f}, {z:.0f})  0x{e:X}{C_RESET if rc else ''}")
 
-            if ANSI_OK:
+            out = out[:max(10, _term_h - 1)]  
+            if ANSI_OK:  
                 nlines = max(len(out), prev_len)
                 if prev_len:
                     sys.stdout.write(f"\x1b[{prev_len}A")
@@ -1319,8 +1315,28 @@ def radar(mem, interval=1.0, limit=40):
             sys.stdout.flush()
         _restore_console()
 
-# ---------- main ----------
-
+def _win_lines():  
+    """Výška VIDITEĽNÉHO okna konzoly (srWindow), nie bufferu."""  
+    try:  
+        class _COORD(ctypes.Structure):  
+            _fields_ = [("X", ctypes.c_short), ("Y", ctypes.c_short)]  
+        class _RECT(ctypes.Structure):  
+            _fields_ = [("Left", ctypes.c_short), ("Top", ctypes.c_short),  
+                        ("Right", ctypes.c_short), ("Bottom", ctypes.c_short)]  
+        class _CSBI(ctypes.Structure):  
+            _fields_ = [("dwSize", _COORD), ("dwCursorPosition", _COORD),  
+                        ("wAttributes", ctypes.c_ushort), ("srWindow", _RECT),  
+                        ("dwMaximumWindowSize", _COORD)]  
+        info = _CSBI()  
+        h = kernel32.GetStdHandle(-11)  
+        if kernel32.GetConsoleScreenBufferInfo(h, ctypes.byref(info)):  
+            return info.srWindow.Bottom - info.srWindow.Top + 1  
+    except Exception:  
+        pass  
+    return 60  
+  
+# ---------- main ----------  
+  
 ANSI_OK = False
 _ORIG_CONSOLE_MODE = None
 _STDOUT_HANDLE = None
