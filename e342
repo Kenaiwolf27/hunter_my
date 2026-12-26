@@ -1078,7 +1078,6 @@ def radar(mem, interval=1.0, limit=40):
     if pvt != VTABLE_POOL:
         print(f"pool vtable: {pvt:#x} (konstanta {VTABLE_POOL:#x} — exe rebuild?)")
     set_console_size(130, 60)
-    limit = min(limit, dyn_limit)
     print(f"--- live radar, {len(ents)} entities via chain, refresh {interval}s, Ctrl+C to exit ---")
     sp_cache = {}
     for pe, grp in pe_map.values():
