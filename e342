@@ -289,7 +289,7 @@ class SMALL_RECT(ctypes.Structure):
     _fields_ = [("Left", ctypes.c_short), ("Top", ctypes.c_short),
                 ("Right", ctypes.c_short), ("Bottom", ctypes.c_short)]
 
-def set_console_size(cols=140, lines=60):
+def set_console_size(cols=130, lines=60):
     """Nastaví veľkosť okna konzoly — najprv buffer, potom okno."""
     if not ANSI_OK:
         return
@@ -1077,7 +1077,15 @@ def radar(mem, interval=1.0, limit=40):
     pvt = pool_vtable(mem, pe_map)
     if pvt != VTABLE_POOL:
         print(f"pool vtable: {pvt:#x} (konstanta {VTABLE_POOL:#x} — exe rebuild?)")
-    set_console_size(140, 60)
+    set_console_size(130, 60)  
+    try:  
+        _term_h = os.get_terminal_size().lines  
+    except OSError:  
+        _term_h = 60  
+    # fixne riadky mimo hlavnej tabulky: 3 hlavicka + 1 blank + 1 TOP hdr  
+    # + ~14 TOP per species + ~8 TOP rare coats + rezerva  
+    dyn_limit = max(10, _term_h - 28)  
+    limit = min(limit, dyn_limit)
     print(f"--- live radar, {len(ents)} entities via chain, refresh {interval}s, Ctrl+C to exit ---")
     sp_cache = {}
     for pe, grp in pe_map.values():
@@ -1202,80 +1210,92 @@ def radar(mem, interval=1.0, limit=40):
             rows.sort()
             rows_all.sort()
 
-            n_hidden = len(rows_all) - len(rows)
-            # rare/xmas entity idú vždy — aj keď sú ďaleko, mimo limitu
-            # alebo v HIDE stave (despawn16 xmas reindeer = stále rare kus)
-            rare_rows = [r for r in rows_all if r[1] in rare_set]
-            shown = rare_rows + [r for r in rows if r[1] not in rare_set][:limit]
-            out = [_bold(f"=== player ({px:.0f}, {py:.0f}, {pz:.0f}) | {len(shown)} shown | {n_hidden} hidden | {len(rows_all)} total | {time.strftime('%H:%M:%S')} ==="),
-                   f"coat: pred={_n_pred} none={_n_none}",
-                   _bold(f"{'species':<50} {'dist':>5}  {'dir':>7} {'state':>10} {'weight':>6} {'score':>13}  position")]
-            for dist, e, sid, w, smin, smax, state, x, y, z, d, deg, st, spname, fl, still20, gender, coat, spotted in shown:
-                if isinstance(coat, tuple):
-                    coat = coat[0]
-                name = disp_name(sid, spname, gender, coat)
-                if e in rare_set and '!' not in name:
-                    name = name.replace(' t', ' !t', 1) if ' t' in name else name + ' !'
-                score = f"{smin:.0f}-{smax:.0f}" if (smin and smax) else ("0" if spotted else "-")
-                mark = ""
-                if sid >= 100:
-                    mark = " <<< NT"
-                elif sid in TOP_WEIGHT and (w or 0) >= TOP_WEIGHT[sid]:
-                    mark = " <<< TOP"
-                st_s = st if isinstance(st, str) else ("-" if st is None else (ST_NAME.get(st) or (str(st) if st <= 1000 else "?")))
-                _now = time.time()
-                if spotted and not spot_seen.get(e):
-                    spot_time[e] = _now          # edge 0->1
-                spot_seen[e] = spotted
-                fresh = spotted and (_now - spot_time.get(e, 0)) < 5.0
-                rc = "\x1b[91m" if fresh else row_color(sid, spname, gender)
-                out.append(f"{rc}{name[:50]:<50} {dist:4.0f}m {d:>3} {deg:3.0f}° {st_s:>10} {w or 0:6.1f} "
-                           f"{score:>13}  ({x:.0f}, {y:.0f}, {z:.0f})  0x{e:08X}{mark}{C_RESET if rc else ''}")
-            best = {}
-            for dist, e, sid, w, smin, smax, state, x, y, z, d, deg, st, spname, fl, still20, gender, coat, spotted in rows_all:
-                if isinstance(sid, int) and sid in (22, 32, 48):
-                    continue
-                if spname and any(k in spname.lower() for k in ('pointer', 'labrador', 'dog', 'shepherd', 'hound')):
-                    continue
-                key = sid if isinstance(sid, int) else spname
-                if key not in best or (w or 0) > best[key][0]:
-                    best[key] = (w or 0, dist, e, sid, smin, smax, x, y, z, d, deg, st, spname, gender, coat)
-            out.append(" ")
-            out.append(_bold("               //////////////////////////// TOP per species \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\"))
-            for key, (w, dist, e, sid, smin, smax, x, y, z, d, deg, st, spname, gender, coat) in sorted(best.items(), key=lambda kv: -kv[1][0]):
-                nm = disp_name(sid, spname, gender, coat)
-                score = f"{smin:.0f}-{smax:.0f}" if smin and smax else "-"
-                mark = ""
-                if isinstance(sid, int) and sid >= 100:
-                    mark = " <<< NT"
-                elif isinstance(sid, int) and sid in TOP_WEIGHT and w >= TOP_WEIGHT[sid]:
-                    mark = " <<< TOP"
-                # rozdiel oproti TOP_WEIGHT v %: záporné = chýba na TOP, kladné = nad
-                if isinstance(sid, int) and sid in TOP_WEIGHT:
-                    w_s = f"{w:6.1f}{(w / TOP_WEIGHT[sid] - 1) * 100:+.1f}%"
-                else:
-                    w_s = f"{w:6.1f}kg"
-                st_s = st if isinstance(st, str) else ("-" if st is None else (ST_NAME.get(st) or (str(st) if st <= 1000 else "?")))
-                dist_s = "  off" if dist > 1e8 else f"{dist:4.0f}m"
-                rc = row_color(sid, spname, gender)
-                out.append(f"{rc}{nm[:36]:<36} {dist_s} {d:>2} {deg:3.0f}° {st_s:>10} {w_s:>13} {score:>11}  ({x:.0f}, {y:.0f}, {z:.0f})  0x{e:X}{mark}{C_RESET if rc else ''}")
-
-            # TOP rare coats — pre kazdy pomenovany rare kozuch najblizsia entita
-            best_coat = {}
-            for dist, e, sid, w, smin, smax, state, x, y, z, d, deg, st, spname, fl, still20, gender, coat, spotted in rows_all:
-                _cl, _cr = coat_label(coat)
-                if not _cr:
-                    continue
-                if _cl not in best_coat or dist < best_coat[_cl][0]:
-                    best_coat[_cl] = (dist, e, sid, x, y, z, d, deg, st, spname, gender, coat)
-            if best_coat:
-                out.append(" ")
-                out.append(_bold("               //////////////////////////// TOP rare coats \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\"))
-                for _cl, (dist, e, sid, x, y, z, d, deg, st, spname, gender, coat) in sorted(best_coat.items(), key=lambda kv: kv[1][0]):
-                    nm = f"{disp_name(sid, spname, gender, None)} !{_cl}"
-                    st_s = st if isinstance(st, str) else ("-" if st is None else (ST_NAME.get(st) or str(st)))
-                    dist_s = "  off" if dist > 1e8 else f"{dist:4.0f}m"
-                    rc = row_color(sid, spname, gender)
+            n_hidden = len(rows_all) - len(rows)  
+            # rare/xmas entity idú vždy — aj keď sú ďaleko, mimo limitu  
+            # alebo v HIDE stave (despawn16 xmas reindeer = stále rare kus)  
+            rare_rows = [r for r in rows_all if r[1] in rare_set]  
+  
+            # TOP sekcie najprv — ich pocet riadkov urci, kolko zostane na hlavnu tabulku  
+            best = {}  
+            for dist, e, sid, w, smin, smax, state, x, y, z, d, deg, st, spname, fl, still20, gender, coat, spotted in rows_all:  
+                if isinstance(sid, int) and sid in (22, 32, 48):  
+                    continue  
+                if spname and any(k in spname.lower() for k in ('pointer', 'labrador', 'dog', 'shepherd', 'hound')):  
+                    continue  
+                key = sid if isinstance(sid, int) else spname  
+                if key not in best or (w or 0) > best[key][0]:  
+                    best[key] = (w or 0, dist, e, sid, smin, smax, x, y, z, d, deg, st, spname, gender, coat)  
+            best_coat = {}  
+            for dist, e, sid, w, smin, smax, state, x, y, z, d, deg, st, spname, fl, still20, gender, coat, spotted in rows_all:  
+                _cl, _cr = coat_label(coat)  
+                if not _cr:  
+                    continue  
+                if _cl not in best_coat or dist < best_coat[_cl][0]:  
+                    best_coat[_cl] = (dist, e, sid, x, y, z, d, deg, st, spname, gender, coat)  
+  
+            # dynamicky limit: vyska okna - fixne riadky - TOP sekcie  
+            # fixne: 3 hlavicka + 1 blank + 1 TOP hdr + (2 + rare riadky ak su)  
+            try:  
+                _term_h = os.get_terminal_size().lines  
+            except OSError:  
+                _term_h = 60  
+            _overhead = 5 + len(best) + (2 + len(best_coat) if best_coat else 0)  
+            _dyn = max(5, _term_h - _overhead - len(rare_rows))  
+            _lim = min(limit, _dyn)  
+  
+            shown = rare_rows + [r for r in rows if r[1] not in rare_set][:_lim]  
+            out = [_bold(f"=== player ({px:.0f}, {py:.0f}, {pz:.0f}) | {len(shown)} shown | {n_hidden} hidden | {len(rows_all)} total | {time.strftime('%H:%M:%S')} ==="),  
+                   f"coat: pred={_n_pred} none={_n_none}",  
+                   _bold(f"{'species':<50} {'dist':>5}  {'dir':>7} {'state':>10} {'weight':>6} {'score':>13}  position")]  
+            for dist, e, sid, w, smin, smax, state, x, y, z, d, deg, st, spname, fl, still20, gender, coat, spotted in shown:  
+                if isinstance(coat, tuple):  
+                    coat = coat[0]  
+                name = disp_name(sid, spname, gender, coat)  
+                if e in rare_set and '!' not in name:  
+                    name = name.replace(' t', ' !t', 1) if ' t' in name else name + ' !'  
+                score = f"{smin:.0f}-{smax:.0f}" if (smin and smax) else ("0" if spotted else "-")  
+                mark = ""  
+                if sid >= 100:  
+                    mark = " <<< NT"  
+                elif sid in TOP_WEIGHT and (w or 0) >= TOP_WEIGHT[sid]:  
+                    mark = " <<< TOP"  
+                st_s = st if isinstance(st, str) else ("-" if st is None else (ST_NAME.get(st) or (str(st) if st <= 1000 else "?")))  
+                _now = time.time()  
+                if spotted and not spot_seen.get(e):  
+                    spot_time[e] = _now          # edge 0->1  
+                spot_seen[e] = spotted  
+                fresh = spotted and (_now - spot_time.get(e, 0)) < 5.0  
+                rc = "\x1b[91m" if fresh else row_color(sid, spname, gender)  
+                out.append(f"{rc}{name[:50]:<50} {dist:4.0f}m {d:>3} {deg:3.0f}° {st_s:>10} {w or 0:6.1f} "  
+                           f"{score:>13}  ({x:.0f}, {y:.0f}, {z:.0f})  0x{e:08X}{mark}{C_RESET if rc else ''}")  
+            out.append(" ")  
+            out.append(_bold("               //////////////////////////// TOP per species \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\"))  
+            for key, (w, dist, e, sid, smin, smax, x, y, z, d, deg, st, spname, gender, coat) in sorted(best.items(), key=lambda kv: -kv[1][0]):  
+                nm = disp_name(sid, spname, gender, coat)  
+                score = f"{smin:.0f}-{smax:.0f}" if smin and smax else "-"  
+                mark = ""  
+                if isinstance(sid, int) and sid >= 100:  
+                    mark = " <<< NT"  
+                elif isinstance(sid, int) and sid in TOP_WEIGHT and w >= TOP_WEIGHT[sid]:  
+                    mark = " <<< TOP"  
+                # rozdiel oproti TOP_WEIGHT v %: záporné = chýba na TOP, kladné = nad  
+                if isinstance(sid, int) and sid in TOP_WEIGHT:  
+                    w_s = f"{w:6.1f}{(w / TOP_WEIGHT[sid] - 1) * 100:+.1f}%"  
+                else:  
+                    w_s = f"{w:6.1f}kg"  
+                st_s = st if isinstance(st, str) else ("-" if st is None else (ST_NAME.get(st) or (str(st) if st <= 1000 else "?")))  
+                dist_s = "  off" if dist > 1e8 else f"{dist:4.0f}m"  
+                rc = row_color(sid, spname, gender)  
+                out.append(f"{rc}{nm[:36]:<36} {dist_s} {d:>2} {deg:3.0f}° {st_s:>10} {w_s:>13} {score:>11}  ({x:.0f}, {y:.0f}, {z:.0f})  0x{e:X}{mark}{C_RESET if rc else ''}")  
+  
+            if best_coat:  
+                out.append(" ")  
+                out.append(_bold("               //////////////////////////// TOP rare coats \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\"))  
+                for _cl, (dist, e, sid, x, y, z, d, deg, st, spname, gender, coat) in sorted(best_coat.items(), key=lambda kv: kv[1][0]):  
+                    nm = f"{disp_name(sid, spname, gender, None)} !{_cl}"  
+                    st_s = st if isinstance(st, str) else ("-" if st is None else (ST_NAME.get(st) or str(st)))  
+                    dist_s = "  off" if dist > 1e8 else f"{dist:4.0f}m"  
+                    rc = row_color(sid, spname, gender)  
                     out.append(f"{rc}{nm[:36]:<36} {dist_s} {d:>2} {deg:3.0f}° {st_s:>10}  ({x:.0f}, {y:.0f}, {z:.0f})  0x{e:X}{C_RESET if rc else ''}")
 
             if ANSI_OK:
@@ -1324,12 +1344,12 @@ if __name__ == '__main__':
     _enable_ansi()
     if len(sys.argv) > 1 and sys.argv[1] == '--exe':
         if len(sys.argv) < 3:
-            print("usage: radar3e.py --exe <path_to_exe>"); sys.exit(1)
+            print("usage: radar.py --exe <path_to_exe>"); sys.exit(1)
         check_exe(sys.argv[2]); sys.exit(0)
     mem = Mem()
     try:
         iv = float(sys.argv[1]) if len(sys.argv) > 1 else 1.0
         lm = int(sys.argv[2]) if len(sys.argv) > 2 else 40
     except ValueError:
-        print("usage: radar3e.py [interval_s] [row_count]"); sys.exit(1)
+        print("usage: radar.py [interval_s] [row_count]"); sys.exit(1)
     radar(mem, max(0.1, iv), max(1, lm))
