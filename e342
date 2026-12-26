@@ -1078,10 +1078,6 @@ def radar(mem, interval=1.0, limit=40):
     if pvt != VTABLE_POOL:
         print(f"pool vtable: {pvt:#x} (konstanta {VTABLE_POOL:#x} — exe rebuild?)")
     set_console_size(130, 60)
-    _term_h = _win_lines()
-    # fixne riadky mimo hlavnej tabulky: 3 hlavicka + 1 blank + 1 TOP hdr
-    # + ~14 TOP per species + ~8 TOP rare coats + rezerva
-    dyn_limit = max(10, _term_h - 28)
     limit = min(limit, dyn_limit)
     print(f"--- live radar, {len(ents)} entities via chain, refresh {interval}s, Ctrl+C to exit ---")
     sp_cache = {}
