@@ -110,13 +110,10 @@ OFF_A_SMIN     = 0x0140   # min score
 OFF_A_SPOTTED  = 0x0130   # u8 spotted flag (0->1 pri spotnuti cez dalekohlad)
 OFF_A_SPECIES  = 0x01B4   # u32 species ID
 OFF_A_STATE    = 0x0CE0   # state flags
-OFF_A_ST       = 0x0D28   # stav (u32)
-
 
 # pool entita (CAnimal, vt 0x1738D4C runtime) = radar_entita - 0x11B0
 # POZOR: v pamäti procesu sú RUNTIME adresy = Ghidra + 0x8D0000
 # (image base 0x400000 vs runtime base 0xCD0000)
-VTABLE_ANIMAL  = 0x1768E14   # runtime; probe overené
 VTABLE_POOL    = 0x1768d4c   # runtime (base+0xA68D4C) — fallback, primárne sa
                              # odvodzuje z pe_map v pool_vtable()
 _POOL_VT = None
@@ -1093,10 +1090,7 @@ def radar(mem, interval=1.0, limit=40):
     for pe, grp in pe_map.values():
         if grp and grp not in sp_cache:
             sp_cache[grp] = species_from_grp(mem, grp)
-    pos_hist = {}   # e -> (x, y, z, t_last_move)
-    moved16 = set() # entity, ktoré sa niekedy pohli v stave 16
     rare_set = set()  # entity s xmas/vzácnou textúrou — vždy zobrazené
-    GHOST_LOG = "ghost_log.txt"
     p = None
     prev_len = 0
     cycle = 0
@@ -1152,7 +1146,6 @@ def radar(mem, interval=1.0, limit=40):
                     _n_info += 1   # pocet entit s citatelnym variants vektorom
                 _pc, _pr, _src = predict_coat(mem, pe, gender) if pe else (None, False, None)
                 coat = (_pc, _src) if _pc else None
-                pred_rare = _pr
                 if _pc:
                     _n_pred += 1
                 else:
@@ -1210,22 +1203,7 @@ def radar(mem, interval=1.0, limit=40):
                 state = struct.unpack_from('<I', buf, OFF_A_STATE)[0]
                 dist  = math.dist((px, py, pz), (x, y, z))
                 d, deg = compass(x - px, z - pz)
-                # sledovanie pohybu — entita, ktorá sa nepohla >20s a je spooked = duch?
-                _hp = pos_hist.get(e)
-                if _hp is None or math.dist(_hp[:3], (x, y, z)) > 1.0:
-                    # entita sa pohla — ak mala stav 16, je to protipríklad
-                    # hypotézy "duch = stav 16"; zaloguj a označ blikaním
-                    if st == 16 and _hp is not None:
-                        moved16.add(e)
-                        try:
-                            with open(GHOST_LOG, "a", encoding="utf-8") as _f:
-                                _f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')}  "
-                                         f"{disp_name(sid, spname)} 0x{e:08X} sa pohol v stave 16! "
-                                         f"pos=({x:.0f},{y:.0f},{z:.0f}) dist={dist:.0f}m\n")
-                        except OSError:
-                            pass
-                    pos_hist[e] = (x, y, z, time.time())
-                still20 = (time.time() - pos_hist[e][3]) > 20.0
+                still20 = False
                 row = (dist, e, sid, w, smin, smax, state, x, y, z, d, deg, st, spname, fl, still20, gender, coat, spotted)
                 rows_all.append(row)
                 if f"{sid}:{st}" not in HIDE:
@@ -1254,23 +1232,6 @@ def radar(mem, interval=1.0, limit=40):
                     mark = " <<< NT"
                 elif sid in TOP_WEIGHT and (w or 0) >= TOP_WEIGHT[sid]:
                     mark = " <<< TOP"
-                # GHOST?: pool flags==0 (nespawnutá) + simulovaný stav + blízko.
-                # fl=None (neplatné pe) -> žiadny marker, nie falošný.
-                if (mark == "" and fl == 0 and dist < 300
-                        and isinstance(st, int) and st not in (0, 7, 11)):
-                    mark = " <<< GHOST?"
-                # GHOST? (pomocná heuristika): spooked + nehybná >20s — funguje
-                # aj tam, kde pe validácia zlyhá (fl=None) a flags sa nedá čítať.
-                if mark == "" and st == 16 and still20:
-                    mark = " <<< GHOST?"
-                # entita, ktorá sa niekedy pohla v stave 16 -> marker bliká
-                # (2x za sekundu) — len kým je stále v stave 16; po prechode
-                # do iného stavu (15=despawn) sa z moved16 vyhodí
-                if e in moved16:
-                    if st == 16:
-                        mark = " <<< GHOST?" if int(time.time() * 2) % 2 == 0 else ""
-                    else:
-                        moved16.discard(e)
                 st_s = st if isinstance(st, str) else ("-" if st is None else (ST_NAME.get(st) or (str(st) if st <= 1000 else "?")))
                 _now = time.time()
                 if spotted and not spot_seen.get(e):
@@ -1373,12 +1334,12 @@ if __name__ == '__main__':
     _enable_ansi()
     if len(sys.argv) > 1 and sys.argv[1] == '--exe':
         if len(sys.argv) < 3:
-            print("usage: radar3a.py --exe <path_to_exe>"); sys.exit(1)
+            print("usage: radar3e.py --exe <path_to_exe>"); sys.exit(1)
         check_exe(sys.argv[2]); sys.exit(0)
     mem = Mem()
     try:
         iv = float(sys.argv[1]) if len(sys.argv) > 1 else 1.0
         lm = int(sys.argv[2]) if len(sys.argv) > 2 else 40
     except ValueError:
-        print("usage: radar3a.py [interval_s] [row_count]"); sys.exit(1)
+        print("usage: radar3e.py [interval_s] [row_count]"); sys.exit(1)
     radar(mem, max(0.1, iv), max(1, lm))
