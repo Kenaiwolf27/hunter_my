@@ -3,7 +3,7 @@
 # Číta pamäť klienta cez ReadProcessMemory. Nič nezapisuje.
 # Adresy platia len pre exe SHA256 26fa3b67... (Steam build od novembra 2026).
 
-import ctypes, struct, math, time, sys, hashlib, os, glob, json, bisect
+import ctypes, struct, math, time, sys, hashlib, os
 from ctypes import wintypes
 
 PROCESS_VM_READ = 0x0010
@@ -306,194 +306,6 @@ def set_console_size(cols=140, lines=60):
 import re as _re
 _DDS_RE2 = _re.compile(rb'([a-zA-Z0-9]+(?:_[a-zA-Z0-9]+)*?)(?:_tset\d*|_DIF|_dif)(?:\.dds)?\x00')
 
-# ---------- coat prediction: vahove tabulky z .arc + LCG pick ----------
-# Replikacia FUN_00840870: rand=(seed*0x343FD+0x269EC3)>>16&0x7FFF;
-# r=rand%sum(vah); kumulativny pick. seed = pe+0x1228.
-# Tabulky: {replaced_texture: {new_texture: vaha}} — z weights3.py logiky.
-
-ARC_DIR = r'C:\Program Files (x86)\Steam\steamapps\common\theHunter\game\archives'
-WEIGHTS_CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'weights.json')
-CHUNK = 64 * 1024 * 1024
-_PAT  = b'\x39\x59\x20\x84\x01'   # jenkins("weight") + type u32
-_MARK = b'\xe0\x6e\xd8\xfe\x03'   # marker + type string
-_RTEX = b'\x10\x98\x1a\x17\x03'   # jenkins("replaced_texture") + type string
-_IDX  = b'\x1d\x2e\xc2\xd0\x01'   # index pole zaznamu (record+0x20) + type u32
-
-def _scan_arc_weights():
-    out = {}
-    for path in sorted(glob.glob(os.path.join(ARC_DIR, '*.arc'))):
-        hits = []   # (offset, weight, new_name)
-        olds = []   # (offset, old_name)
-        idxs = []   # (offset, index) — record+0x20, index-pick rezim
-        off = 0
-        with open(path, 'rb') as f:
-            prev = b''
-            while True:
-                buf = f.read(CHUNK)
-                if not buf:
-                    break
-                data = prev + buf
-                start = 0
-                while True:
-                    p = data.find(_PAT, start)
-                    if p < 0:
-                        break
-                    w = struct.unpack_from('<I', data, p + 5)[0]
-                    q = data.find(_MARK, p + 9, p + 96)
-                    if q >= 0:
-                        ln = struct.unpack_from('<H', data, q + 5)[0]
-                        name = data[q + 7:q + 7 + ln]
-                        if name and all(32 <= c < 127 for c in name):
-                            hits.append((off - len(prev) + p, w, name.decode()))
-                    start = p + 1
-                start = 0
-                while True:
-                    p = data.find(_RTEX, start)
-                    if p < 0:
-                        break
-                    ln = struct.unpack_from('<H', data, p + 5)[0]
-                    name = data[p + 7:p + 7 + ln]
-                    if name and all(32 <= c < 127 for c in name):
-                        olds.append((off - len(prev) + p, name.decode()))
-                    start = p + 1
-                start = 0
-                while True:
-                    p = data.find(_IDX, start)
-                    if p < 0:
-                        break
-                    idxs.append((off - len(prev) + p, struct.unpack_from('<I', data, p + 5)[0]))
-                    start = p + 1
-                prev = buf[-256:]
-                off += len(buf)
-        # kazdy weight par patri k najblizsiemu predchadzajucemu replaced_texture
-        hits.sort()
-        olds.sort()
-        idxs.sort()
-        groups = {}
-        for o, w, name in hits:
-            i = bisect.bisect_right(olds, (o, '\xff')) - 1
-            if i < 0:
-                continue
-            g = groups.setdefault(olds[i][1], {'w': {}, 'i': {}})
-            g['w'][name] = w
-            # index zaznamu = najblizsi _IDX pred weightom (v ramci zaznamu)
-            j = bisect.bisect_right(idxs, (o, 0xFFFFFFFF)) - 1
-            if j >= 0 and o - idxs[j][0] < 96:
-                g['i'][str(idxs[j][1])] = name
-        out[os.path.basename(path)] = groups
-    return out
-
-def load_coat_tables():
-    """Cache: resken len ak sa .arc zmenili, inak nacita weights.json."""
-    arcs = sorted(glob.glob(os.path.join(ARC_DIR, '*.arc')))
-    stamp = {os.path.basename(a): os.path.getmtime(a) for a in arcs}
-    if os.path.exists(WEIGHTS_CACHE):
-        try:
-            cached = json.load(open(WEIGHTS_CACHE))
-            if cached.get('stamp') == stamp:
-                return cached['tables']
-        except Exception:
-            pass
-    tables = _scan_arc_weights()
-    try:
-        json.dump({'stamp': stamp, 'tables': tables}, open(WEIGHTS_CACHE, 'w'))
-    except OSError:
-        pass
-    return tables
-
-# sid -> replaced_texture kluc (sid podla SPECIES dictu, kluce overene v weights.json)
-COAT_BASE = {
-    0:  'deer_dif.dds',                        # Whitetail deer (odhad — overit)
-    1:  '001_CREA_Muledeer_dif.dds',           # Mule deer
-    2:  '001_crea_turkey_male_dif.dds',        # Turkey
-    3:  'roosevelt_elk_dif.dds',               # Roosevelt elk
-    4:  'CoyoteMale_DIF.dds',                  # Coyote
-    5:  'feral_hog_dif.dds',                   # Feral hog
-    6:  '001_CREA_Blacktail_dif.dds',          # Blacktail deer
-    7:  'pheasant_male_DIF.dds',               # Pheasant
-    8:  'moose_male_dif.dds',                  # Moose (male aj female — jedna skupina)
-    9:  'black_bear_01_DIF.dds',               # Black bear
-    10: 'wild_boar_dif.dds',                   # Wild boar
-    11: 'roe_deer_male_DIF.dds',               # Roe deer
-    12: 'red_deer_DIF.dds',                    # Red deer
-    14: 'red_fox_DIF.dds',                     # Red fox
-    15: 'mallard_male_dif.dds',                # Mallard
-    16: 'canada_goose_tset0_dif.dds',          # Canada goose
-    17: 'rabbit_dif.dds',                      # Cottontail rabbit
-    18: 'reindeer_01_DIF.dds',                 # Reindeer
-    19: 'alpine_ibex_01_dif.dds',              # Alpine ibex
-    20: 'rabbit_european_dif.dds',             # European rabbit
-    21: 'red_kangaroo_DIF.dds',                # Red kangaroo
-    22: 'Dog_Labrador_Retriever_01_DIF.dds',   # Labrador Retriever
-    23: 'Arctic_fox_DIF.dds',                  # Arctic fox
-    24: 'bison_dif.dds',                       # Bison
-    25: 'snowshoehare_DIF.dds',                # Snowshoe hare (POZOR: case-mismatch
-                                             # bug v hre — pick je uniformny, nie
-                                             # vahovy; predikcia tu nemusi sediet)
-    26: 'Sitka_Blacktailed_Deer_DIF.dds',      # Sitka deer
-    27: 'Northern_Pintail_male_tset0_DIF.dds', # Northern pintail
-    28: 'American_Black_Duck_male_dif.dds',    # American black duck
-    29: 'gadwall_male_tset0_dif.dds',          # Gadwall
-    30: 'Polar_Bear_01_DIF.dds',               # Polar bear
-    31: 'werewolf_tset0_dif.dds',              # Werewolf
-    32: 'dog_coonhound_bluetick_male_dif.dds', # Bluetick Coonhound
-    33: 'ptarmiganwillow_male_DIF.dds',        # Willow ptarmigan
-    34: 'ptarmiganrock_male_DIF.dds',          # Rock ptarmigan
-    35: 'ptarmiganwhitetailed_male_DIF.dds',   # White-tailed ptarmigan
-    36: 'Wolf_gray_01_DIF.dds',                # Grey wolf
-    37: 'grizzly_bear_dif.dds',                # Grizzly bear
-    38: 'rocky_mountains_elk_DIF.dds',         # Rocky Mountain elk
-    39: 'BHS_DIF.dds',                         # Bighorn sheep
-    40: 'goat_male_DIF.dds',                   # Feral goat
-    41: 'dall_sheep_male_dif.dds',             # Dall sheep
-    42: 'water_buffalo_male_tset0_dif.dds',    # Water buffalo
-    43: 'bobcat_dif.dds',                      # Bobcat
-    44: 'rusa_deer_tset0_DIF.dds',             # Rusa deer
-    45: 'sambar_deer_tset0_DIF.dds',           # Sambar deer
-    46: 'banteng_male_dif.dds',                # Banteng
-    47: 'magpie_goose_tset0_DIF.dds',          # Magpie goose
-    48: 'german_pointer_male_tset0_dif.dds',   # German Pointer
-    49: 'lynx_eurasian_male_tset0_dif.dds',    # Eurasian lynx
-    50: 'werewolf_tset0_dif.dds',              # Werewolf (variant sid)
-    51: 'snow_goose_tset0_DIF.dds',            # Snow goose
-    52: 'puma_tset0_dif.dds',                  # Puma
-    54: 'axis_deer_female_tset0_dif.dds',      # Axis deer (len female kluc znamy)
-    55: 'fallow_deer_female_tset0_dif.dds',    # Fallow deer (len female kluc znamy)
-    57: 'capercaillie_male_body_dif.dds',      # Wood grouse (= capercaillie)
-    58: 'werewolf_halloween_2024_dif.dds',     # Wendigo (halloween model)
-    62: 'reindeer_01_DIF.dds',                 # Xmas Reindeer -> base 18
-    100: 'deer_dif.dds',                       # Whitetail deer NT (odhad)
-    101: '001_CREA_Muledeer_dif.dds',          # Mule deer NT
-    106: '001_CREA_Blacktail_dif.dds',         # Blacktail deer NT
-}
-
-# species s gender-zavislou base texturou: sid -> {0: male_key, 1: female_key}
-COAT_BASE_GENDER = {
-    0:  {1: 'Female_Deer_DIF.dds'},                          # Whitetail (male kluc neznamy)
-    1:  {1: '001_crea_muledeer_dif.dds'},                    # Mule deer
-    2:  {1: '002_CREA_Turkey_female_dif.dds'},               # Turkey
-    6:  {1: '001_CREA_Blacktail_doe_dif.dds'},               # Blacktail deer
-    7:  {1: 'pheasant_female_DIF.dds'},                      # Pheasant
-    10: {1: 'wild_boar_female_dif.dds'},                     # Wild boar
-    11: {1: 'roe_deer_female_DIF.dds'},                      # Roe deer
-    15: {1: 'mallard_female_dif.dds'},                       # Mallard
-    21: {1: 'red_kangaroo_female_DIF.dds'},                  # Red kangaroo
-    26: {1: 'Sitka_Blacktailed_Deer_female_DIF.dds'},        # Sitka deer
-    27: {1: 'Northern_Pintail_Female_tset0_DIF.dds'},        # Northern pintail
-    28: {1: 'American_Black_Duck_female_dif.dds'},           # American black duck
-    32: {1: 'dog_coonhound_bluetick_female_dif.dds'},        # Bluetick Coonhound
-    33: {1: 'ptarmiganwillow_female_DIF.dds'},               # Willow ptarmigan
-    34: {1: 'ptarmiganrock_female_DIF.dds'},                 # Rock ptarmigan
-    35: {1: 'ptarmiganwhitetailed_female_DIF.dds'},          # White-tailed ptarmigan
-    39: {1: 'BHS_Female_DIF.dds'},                           # Bighorn sheep
-    40: {1: 'goat_female_DIF.dds'},                          # Feral goat
-    42: {1: 'water_buffalo_female_tset0_dif.dds'},           # Water buffalo
-    48: {1: 'german_pointer_female_tset0_dif.dds'},          # German Pointer
-    55: {0: 'fallow_deer_male_tset0_dif.dds'},               # Fallow deer male
-    57: {1: 'capercaillie_female_body_dif.dds'},             # Wood grouse
-    100: {1: 'Female_Deer_DIF.dds'},                         # Whitetail NT
-}
-
 _LIVE_TAB_CACHE = {}   # sd_addr -> [(name, weight), ...]
 
 def live_coat_table(mem, pe, gender=None):
@@ -524,7 +336,7 @@ def live_coat_table(mem, pe, gender=None):
     _LIVE_TAB_CACHE[sd] = out
     return out
 
-def predict_coat(mem, pe, sid, tables, gender=None):
+def predict_coat(mem, pe, gender=None):
     if not pe:
         return None, False, None
     seed = mem.u32(pe + 0x1228)
@@ -551,46 +363,7 @@ def predict_coat(mem, pe, sid, tables, gender=None):
             if r < acc:
                 return name, (w / total <= 0.01), src
         return None, False, src
-    # 2) fallback: archivove tabulky (entita bez facts — napr. este nespawnovana)
-    if not tables:
-        return None, False, None
-    key = None
-    if sid in COAT_BASE_GENDER and gender is not None:
-        key = COAT_BASE_GENDER[sid].get(gender)
-    if not key:
-        key = COAT_BASE.get(sid)
-    if not key:
-        return None, False, None
-    grp, src = None, None
-    for arc in sorted(tables, key=lambda a: int(''.join(c for c in a if c.isdigit()) or 0), reverse=True):
-        t = tables.get(arc, {}).get(key)
-        if t:
-            grp, src = t, arc
-            break
-    if not grp:
-        return None, False, None
-    tab, imap = grp['w'], grp['i']
-    if seed & 0x80000000:
-        want = (0x100000000 - seed) - 1
-        pick = imap.get(str(want))
-        if pick is None:
-            return None, False, src
-        return pick, True, src
-    total = sum(tab.values())
-    if total <= 0:
-        return None, False, None
-    rand = ((seed * 0x343FD + 0x269EC3) >> 16) & 0x7FFF
-    r = rand % total
-    acc = 0
-    pick, pick_w = None, 0
-    for name, w in tab.items():
-        acc += w
-        if r < acc:
-            pick, pick_w = name, w
-            break
-    if pick is None:
-        return None, False, None
-    return pick, (pick_w / total <= 0.01), src
+    return None, False, None
 
 def read_std_string(mem, addr):
     """MSVC std::string: cap<16 -> inline buf, inak ptr. Vráti str alebo None."""
@@ -615,28 +388,11 @@ def read_std_string(mem, addr):
         return None
 
 def coat_info(mem, pe):
-    """Z pool entity (pe) vráti (gender, coat_name):
-    gender = pe+0x1230 (0=male, 1=female — overené na .cdoll menách);
-    coat   = variants[pe+0x1358] zo species+0x290 (male) / +0x2A0 (female),
-             záznamy 0x20 (std::string). species = *(*(pe+0x121C)+4).
-    Vráti (None, None) ak chain nesedí."""
+    """gender = pe+0x1230 (0=male, 1=female). Variant sa necita —
+    index sa zapisuje az pri renderi; kozuch riesi predict_coat."""
     if not pe:
         return None, None
-    facts = mem.u32(pe + 0x121C)
-    if not facts or not (0x10000 < facts < 0x7FFF0000):
-        return None, None
-    species = mem.u32(facts + 4)
-    if not species or not (0x10000 < species < 0x7FFF0000):
-        return None, None
-    gender = mem.u32(pe + 0x1230)
-    voff = 0x2A0 if gender else 0x290
-    vb, ve = mem.u32(species + voff), mem.u32(species + voff + 4)
-    coat = None
-    if vb and ve and vb < ve and (ve - vb) % 0x20 == 0 and (ve - vb) <= 0x20 * 40:
-        idx = mem.u32(pe + 0x1358)
-        if idx is not None and 0 <= idx < (ve - vb) // 0x20:
-            coat = read_std_string(mem, vb + idx * 0x20)
-    return gender, coat
+    return mem.u32(pe + 0x1230), None
 
 # Wiki rare fur mena (z facts.json textures + MissionConditions.CoatNames).
 # ! sa zobrazi len ked label patri do tohto zoznamu — nie podla vahy.
@@ -1331,8 +1087,6 @@ def radar(mem, interval=1.0, limit=40):
     for pe, grp in pe_map.values():
         if grp and grp not in sp_cache:
             sp_cache[grp] = species_from_grp(mem, grp)
-    coat_tables = load_coat_tables()
-    print(f"coat tables: {sum(len(g) for g in coat_tables.values())} skupin z {len(coat_tables)} archivov")
     pos_hist = {}   # e -> (x, y, z, t_last_move)
     moved16 = set() # entity, ktoré sa niekedy pohli v stave 16
     rare_set = set()  # entity s xmas/vzácnou textúrou — vždy zobrazené
@@ -1390,7 +1144,7 @@ def radar(mem, interval=1.0, limit=40):
                 gender, _ci = coat_info(mem, pe)   # len gender; _ci = variant string (ci je variants vektor citatelny)
                 if _ci is not None:
                     _n_info += 1   # pocet entit s citatelnym variants vektorom
-                _pc, _pr, _src = predict_coat(mem, pe, sid, coat_tables, gender) if pe else (None, False, None)
+                _pc, _pr, _src = predict_coat(mem, pe, gender) if pe else (None, False, None)
                 coat = (_pc, _src) if _pc else None
                 pred_rare = _pr
                 if _pc:
@@ -1484,7 +1238,7 @@ def radar(mem, interval=1.0, limit=40):
             for dist, e, sid, w, smin, smax, state, x, y, z, d, deg, st, spname, fl, still20, gender, coat, spotted in shown:
                 src_tag = ''
                 if isinstance(coat, tuple):
-                    coat, src_tag = coat[0], f"[{coat[1].replace('.arc','')}]"
+                    coat, src_tag = coat[0], f"[{coat[1]}]"
                 name = disp_name(sid, spname, gender, coat) + (' ' + src_tag if src_tag else '')
                 if e in rare_set and '!' not in name:
                     name = name.replace(' t', ' !t', 1) if ' t' in name else name + ' !'
