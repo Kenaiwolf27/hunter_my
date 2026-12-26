@@ -29,12 +29,14 @@ for k in new:
 # kluce na konci — skopirujes CELY obsah priamo cez povodny slovnik v radar.py,
 # ziadne porovnavanie/zlucovanie dvoch zoznamov rucne
 with open('coats_dump.txt', 'w', encoding='utf-8') as f:
-    f.write('COAT_NAMES = {\n')
-    for k in sorted(existing):
-        f.write(f"    '{k}': '{existing[k]}',\n")
-    if new:
-        f.write('\n    # --- nove z tejto session ---\n')
-        for k in new:
-            f.write(f"    '{k}': '',\n")
+    f.write('COAT_NAMES = {\n')  
+    for k in sorted(existing):  
+        sp = ', '.join(sorted(found.get(k, ())))  
+        f.write(f"    '{k}': '{existing[k]}'," + (f"   # {sp}\n" if sp else "\n"))
+    if new:  
+        f.write('\n    # --- nove z tejto session ---\n')  
+        for k in new:  
+            sp = ', '.join(sorted(found.get(k, ())))  
+            f.write(f"    '{k}': ''," + (f"   # {sp}\n" if sp else "\n"))
     f.write('}\n')
 print(f'{len(found)} textur v hre, {len(new)} novych, {len(existing)} celkom -> coats_dump.txt')
