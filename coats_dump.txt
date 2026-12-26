@@ -1,399 +1,175 @@
 COAT_NAMES = {
-    '001_crea_blacktail_dif': '001_crea_blacktail_dif',
-    '001_crea_blacktail_tset2': 't2',
-    '001_crea_blacktail_tset3': 't3',
-    '001_crea_blacktail_tset4': 't4',
-    '001_crea_blacktail_tset5': 't5',
-    '001_crea_blacktail_tset6': 't6',
-    '001_crea_muledeer_dif': '001_crea_muledeer_dif',
-    '001_crea_muledeer_tset2': 't2',
-    '001_crea_muledeer_tset3': 't3',
-    '001_crea_muledeer_tset34': 't34',
-    '001_crea_muledeer_tset5': 't5',
-    '001_crea_muledeer_tset6': 't6',
-    '001_crea_turkey_female_tset50': 't50',
-    '001_crea_turkey_female_tset51': 't51',
-    '001_crea_turkey_female_tset52': 't52',
-    '001_crea_turkey_female_tset53': 't53',
-    '001_crea_turkey_male_tset50': 't50',
-    '001_crea_turkey_male_tset51': 't51',
-    '001_crea_turkey_male_tset52': 't52',
-    '001_crea_turkey_male_tset53': 't53',
-    'alpine_ibex_01_dif': 'alpine_ibex_01_dif',
-    'alpine_ibex_tset2': 't2',
-    'alpine_ibex_tset3': 't3',
-    'alpine_ibex_tset32': 't32',
-    'american_black_duck_female_tset0': 't0',
-    'american_black_duck_female_tset15': 't15',
-    'american_black_duck_female_tset3': 't3',
-    'american_black_duck_male_tset0': 't0',
-    'american_black_duck_male_tset15': 't15',
-    'american_black_duck_male_tset3': 't3',
-    'arctic_fox_dif': 'arctic_fox_dif',
-    'arctic_fox_tset23': 't23',
-    'arctic_fox_tset72': 't72',
-    'axis_deer_female_tset0': 't0',
-    'axis_deer_female_tset2': 't2',
-    'axis_deer_female_tset29': 't29',
-    'axis_deer_female_tset4': 't4',
-    'axis_deer_female_tset5': 't5',
-    'bhs_dif': 'bhs_dif',
-    'bhs_female_dif': 'bhs_female_dif',
-    'bhs_tset2': 't2',
-    'bhs_tset32': 't32',
-    'bhs_tset33': 't33',
-    'black_bear_01_dif': 'black_bear_01_dif',
-    'black_bear_male_dif': 'black_bear_male_dif',
-    'black_bear_male_patch_dif': 'black_bear_male_patch_dif',
-    'black_bear_male_tset10': 't10',
-    'black_bear_male_tset7': 't7',
-    'black_bear_male_tset8': 't8',
-    'black_bear_male_tset9': 't9',
-    'black_bear_tset55': 't55',
-    'blacktail_deer_male_tset75': 't75',
-    'blocktail_deer_dif': 'blocktail_deer_dif',
-    'blocktail_deer_tset62': 't62',
-    'blocktail_deer_tset63': 't63',
-    'blocktail_deer_tset64': 't64',
-    'blocktail_deer_tset65': 't65',
-    'brown_bear_dif': 'brown_bear_dif',
-    'brown_bear_dif.dds': '',   # NOVE: Brown bear
-    'brown_bear_tset10': 't10',
-    'brown_bear_tset10_dif.dds': '',   # NOVE: Brown bear
-    'brown_bear_tset11': 't11',
-    'brown_bear_tset11_dif.dds': '',   # NOVE: Brown bear
-    'brown_bear_tset14': 't14',
-    'brown_bear_tset14_dif.dds': '',   # NOVE: Brown bear
-    'brown_bear_tset2': 't2',
-    'brown_bear_tset2_dif.dds': '',   # NOVE: Brown bear
-    'brown_bear_tset3': 't3',
-    'brown_bear_tset3_dif.dds': '',   # NOVE: Brown bear
-    'canada_goose_tset0': 't0',
-    'canada_goose_tset12': 't12',
-    'canada_goose_tset15': 't15',
-    'canada_goose_tset19': 't19',
-    'canada_goose_tset4': 't4',
-    'capercaillie_female_body_dif': 'capercaillie_female_body_dif',
-    'capercaillie_female_tset2': 't2',
-    'capercaillie_female_tset49': 't49',
-    'capercaillie_male_body_dif': 'capercaillie_male_body_dif',
-    'capercaillie_male_body_dif.dds': '',   # NOVE: Wood grouse
-    'capercaillie_male_tset2': 't2',
-    'capercaillie_male_tset2_dif.dds': '',   # NOVE: Wood grouse
-    'capercaillie_male_tset49': 't49',
-    'capercaillie_male_tset49_dif.dds': '',   # NOVE: Wood grouse
-    'cottontail_rabbit_tset54': 't54',
-    'coyote_tset74': 't74',
-    'coyote_tset76': 't76',
-    'coyotemale_dif': 'coyotemale_dif',
-    'coyotemale_tset14': 't14',
-    'coyotemale_tset2': 't2',
-    'coyotemale_tset3': 't3',
-    'coyotemale_tset4': 't4',
-    'coyotemale_tset42': 't42',
-    'coyotemale_tset5': 't5',
-    'deer_dif': 'deer_dif',
-    'deer_dif_tset2': 't2',
-    'deer_dif_tset3': 't3',
-    'deer_dif_tset4': 't4',
-    'deer_dif_tset5': 't5',
-    'deer_dif_tset6': 't6',
-    'deer_female_tset57': 't57',
-    'deer_tset57': 't57',
-    'dog_coonhound_bluetick_female_dif': ' ',
-    'dog_coonhound_bluetick_male_dif': ' ',
-    'dog_coonhound_bluetick_male_dif.dds': '',   # NOVE: Bluetick Coonhound
-    'dog_german_pointer_female_tset0': ' ',
-    'dog_german_pointer_tset0': ' ',
-    'dog_labrador_retriever_01_dif': '',
-    'dog_labrador_retriever_01_dif.dds': '',   # NOVE: Labrador Retriever
-    'eurasian_lynx_tset14': 't14',
-    'eurasian_lynx_tset14_dif': '',   # NOVE: Eurasian lynx
-    'fallow_deer_female_tset0': 't0',
-    'fallow_deer_female_tset16': 't16',
-    'fallow_deer_female_tset30': 't30',
-    'fallow_deer_female_tset4': 't4',
-    'fallow_deer_female_tset5': 't5',
-    'female_deer_dif': 'female_deer_dif',
-    'female_deer_dif_tset2': 't2',
-    'female_deer_dif_tset3': 't3',
-    'female_deer_dif_tset5': 't5',
-    'female_deer_dif_tset6': 't6',
-    'feral_hog_dif': 'feral_hog_dif',
-    'feral_hog_female_tset5': 't5',
-    'feral_hog_tset11': 't11',
-    'feral_hog_tset2': 't2',
-    'feral_hog_tset3': 't3',
-    'feral_hog_tset35': 't35',
-    'feral_hog_tset36': 't36',
-    'feral_hog_tset37': 't37',
-    'feral_hog_tset38': 't38',
-    'feral_hog_tset39': 't39',
-    'feral_hog_tset4': 't4',
-    'feral_hog_tset40': 't40',
-    'feral_hog_tset41': 't41',
-    'feral_hog_tset45': 't45',
-    'feral_hog_tset79': 't79',
-    'feral_hog_tset80': 't80',
-    'feral_hog_tset81': 't81',
-    'feral_hog_tset82': 't82',
-    'german_pointer_male_tset0_dif.dds': '',   # NOVE: German Pointer
-    'goat_female_dif': 'goat_female_dif',
-    'goat_female_long_dif': 'goat_female_long_dif',
-    'goat_female_long_tset1': 't1',
-    'goat_female_long_tset12': 't12',
-    'goat_female_long_tset2': 't2',
-    'goat_female_long_tset4': 't4',
-    'goat_female_long_tset46': 't46',
-    'goat_female_long_tset5': 't5',
-    'goat_female_tset1': 't1',
-    'goat_female_tset12': 't12',
-    'goat_female_tset2': 't2',
-    'goat_female_tset4': 't4',
-    'goat_female_tset5': 't5',
-    'goat_male_dif': 'goat_male_dif',
-    'goat_male_long_dif': 'goat_male_long_dif',
-    'goat_male_long_tset1': 't1',
-    'goat_male_long_tset12': 't12',
-    'goat_male_long_tset2': 't2',
-    'goat_male_long_tset4': 't4',
-    'goat_male_long_tset46': 't46',
-    'goat_male_long_tset5': 't5',
-    'goat_male_tset1': 't1',
-    'goat_male_tset12': 't12',
-    'goat_male_tset2': 't2',
-    'goat_male_tset4': 't4',
-    'goat_male_tset5': 't5',
-    'grizzly_bear_dif': 'grizzly_bear_dif',
-    'grizzly_bear_tset2': 't2',
-    'grizzly_bear_tset3': 't3',
-    'grizzly_bear_tset7': 't7',
-    'lynx_eurasian_female_tset0': 't0',
-    'lynx_eurasian_female_tset1': 't1',
-    'lynx_eurasian_male_tset0': 't0',
-    'lynx_eurasian_male_tset0_dif': '',   # NOVE: Eurasian lynx
-    'lynx_eurasian_male_tset1': 't1',
-    'lynx_eurasian_male_tset1_dif': '',   # NOVE: Eurasian lynx
-    'lynx_eurasian_tset2': 't2',
-    'lynx_eurasian_tset2_dif': '',   # NOVE: Eurasian lynx
-    'lynx_eurasian_uncommon_tset3': 'grey',
-    'lynx_eurasian_uncommon_tset3_dif': '',   # NOVE: Eurasian lynx
-    'lynx_eurasian_uncommon_tset4': 't4',
-    'lynx_eurasian_uncommon_tset4_dif': '',   # NOVE: Eurasian lynx
-    'magpie_goose_tset0': 't0',
-    'magpie_goose_tset1': 't1',
-    'magpie_goose_tset2': 't2',
-    'magpie_goose_tset4': 't4',
-    'mallard_female_tset0': 't0',
-    'mallard_female_tset16': 't16',
-    'mallard_female_tset17': 't17',
-    'mallard_female_tset3': 't3',
-    'mallard_male_tset0': 't0',
-    'mallard_male_tset15': 't15',
-    'mallard_male_tset17': 't17',
-    'mallard_male_tset3': 't3',
-    'moose_female_dif': 'moose_female_dif',
-    'moose_female_tset2': 't2',
-    'moose_female_tset3': 'Light',
-    'moose_female_tset33': 't33',
-    'moose_female_tset5': 't5',
-    'moose_female_tset6': 't6',
-    'moose_halloween_2024_body_dif': 'moose_halloween_2024_body_dif',   # Moose
-    'moose_male_dif': 'moose_male_dif',
+    # === Whitetail deer (sid 0) ===
+    'female_deer_dif': 'female_deer_dif',   # Whitetail deer female_deer_dif
+    'female_deer_dif_tset2': 't2',   # Whitetail deer t2
+    'female_deer_dif_tset3': 't3',   # Whitetail deer t3
+    'female_deer_dif_tset5': 't5',   # Whitetail deer t5
+    'female_deer_dif_tset6': 't6',   # Whitetail deer t6
+    'deer_dif': 'deer_dif',   # Whitetail deer deer_dif
+    'deer_dif_tset2': 't2',   # Whitetail deer t2
+    'deer_dif_tset3': 't3',   # Whitetail deer t3
+    'deer_dif_tset4': 't4',   # Whitetail deer t4
+    'deer_dif_tset5': 't5',   # Whitetail deer t5
+    'deer_dif_tset6': 't6',   # Whitetail deer t6
+    'deer_female_tset57': 't57',   # Whitetail deer t57
+    'deer_tset57': 't57',   # Whitetail deer t57
+    # === Mule deer (sid 1) ===
+    '001_crea_muledeer_dif': '001_crea_muledeer_dif',   # Mule deer 001_crea_muledeer_dif
+    '001_crea_muledeer_tset2': 't2',   # Mule deer t2
+    '001_crea_muledeer_tset34': 't34',   # Mule deer t34
+    '001_crea_muledeer_tset3': 't3',   # Mule deer t3
+    '001_crea_muledeer_tset5': 't5',   # Mule deer t5
+    '001_crea_muledeer_tset6': 't6',   # Mule deer t6
+    'mule_deer_male_tset77': 't77',   # Mule deer t77
+    # === Turkey (sid 2) ===
+    '001_crea_turkey_female_tset50': 't50',   # Turkey t50
+    '001_crea_turkey_female_tset51': 't51',   # Turkey t51
+    '001_crea_turkey_female_tset52': 't52',   # Turkey t52
+    '001_crea_turkey_female_tset53': 't53',   # Turkey t53
+    '001_crea_turkey_male_tset50': 't50',   # Turkey t50
+    '001_crea_turkey_male_tset51': 't51',   # Turkey t51
+    '001_crea_turkey_male_tset52': 't52',   # Turkey t52
+    '001_crea_turkey_male_tset53': 't53',   # Turkey t53
+    'turkey_dif': 'turkey_dif',   # Turkey turkey_dif
+    'turkey_tset12': 't12',   # Turkey t12
+    'turkey_tset16': 't16',   # Turkey t16
+    'turkey_tset3': 't3',   # Turkey t3
+    'turkey_tset4': 't4',   # Turkey t4
+    'turkey_female_tset59': 't59',   # Turkey t59
+    'turkey_tset59': 't59',   # Turkey t59
+    # === Roosevelt elk (sid 3) ===
+    'roosevelt_elk': 'roosevelt_elk',   # Roosevelt elk roosevelt_elk
+    'roosevelt_elk_tset2': 't2',   # Roosevelt elk t2
+    'roosevelt_elk_tset3': 't3',   # Roosevelt elk t3
+    'roosevelt_elk_tset5': 't5',   # Roosevelt elk t5
+    'roosevelt_elk_tset56': 't56',   # Roosevelt elk t56
+    'roosevelt_elk_tset6': 't6',   # Roosevelt elk t6
+    # === Coyote (sid 4) ===
+    'coyotemale_dif': 'coyotemale_dif',   # Coyote coyotemale_dif
+    'coyotemale_tset14': 't14',   # Coyote t14
+    'coyotemale_tset2': 't2',   # Coyote t2
+    'coyotemale_tset3': 't3',   # Coyote t3
+    'coyotemale_tset42': 't42',   # Coyote t42
+    'coyotemale_tset4': 't4',   # Coyote t4
+    'coyotemale_tset5': 't5',   # Coyote t5
+    'coyote_tset74': 't74',   # Coyote t74
+    'coyote_tset76': 't76',   # Coyote t76
+    # === Feral hog (sid 5) ===
+    'feral_hog_dif': 'feral_hog_dif',   # Feral hog feral_hog_dif
+    'feral_hog_female_tset5': 't5',   # Feral hog t5
+    'feral_hog_tset11': 't11',   # Feral hog t11
+    'feral_hog_tset2': 't2',   # Feral hog t2
+    'feral_hog_tset35': 't35',   # Feral hog t35
+    'feral_hog_tset36': 't36',   # Feral hog t36
+    'feral_hog_tset37': 't37',   # Feral hog t37
+    'feral_hog_tset38': 't38',   # Feral hog t38
+    'feral_hog_tset39': 't39',   # Feral hog t39
+    'feral_hog_tset3': 't3',   # Feral hog t3
+    'feral_hog_tset40': 't40',   # Feral hog t40
+    'feral_hog_tset41': 't41',   # Feral hog t41
+    'feral_hog_tset45': 't45',   # Feral hog t45
+    'feral_hog_tset4': 't4',   # Feral hog t4
+    'feral_hog_tset79': 't79',   # Feral hog t79
+    'feral_hog_tset80': 't80',   # Feral hog t80
+    'feral_hog_tset81': 't81',   # Feral hog t81
+    'feral_hog_tset82': 't82',   # Feral hog t82
+    # === Blacktail deer (sid 6) ===
+    '001_crea_blacktail_tset2': 't2',   # Blacktail deer t2
+    '001_crea_blacktail_tset3': 't3',   # Blacktail deer t3
+    '001_crea_blacktail_tset4': 't4',   # Blacktail deer t4
+    '001_crea_blacktail_tset5': 't5',   # Blacktail deer t5
+    '001_crea_blacktail_tset6': 't6',   # Blacktail deer t6
+    '001_crea_blacktail_dif': '001_crea_blacktail_dif',   # Blacktail deer 001_crea_blacktail_dif
+    'blacktail_deer_male_tset75': 't75',   # Blacktail deer t75
+    'blocktail_deer_dif': 'blocktail_deer_dif',   # Blacktail deer blocktail_deer_dif
+    'blocktail_deer_tset62': 't62',   # Blacktail deer t62
+    'blocktail_deer_tset63': 't63',   # Blacktail deer t63
+    'blocktail_deer_tset64': 't64',   # Blacktail deer t64
+    'blocktail_deer_tset65': 't65',   # Blacktail deer t65
+    # === Pheasant (sid 7) ===
+    'pheasant_female_dif': 'pheasant_female_dif',   # Pheasant pheasant_female_dif
+    'pheasant_female_tset16': 't16',   # Pheasant t16
+    'pheasant_female_tset3': 't3',   # Pheasant t3
+    'pheasant_female_tset4': 't4',   # Pheasant t4
+    'pheasant_female_tset78': 't78',   # Pheasant t78
+    'pheasant_male_dif': 'pheasant_male_dif',   # Pheasant pheasant_male_dif
+    'pheasant_male_tset16': 't16',   # Pheasant t16
+    'pheasant_male_tset3': 't3',   # Pheasant t3
+    'pheasant_male_tset4': 't4',   # Pheasant t4
+    'pheasant_male_tset78': 't78',   # Pheasant t78
+    # === Moose (sid 8) ===
+    'moose_female_dif': 'moose_female_dif',   # Moose moose_female_dif
+    'moose_female_tset2': 't2',   # Moose t2
+    'moose_female_tset33': 't33',   # Moose t33
+    'moose_female_tset3': 'Light',   # Moose Light (F)
+    'moose_female_tset5': 't5',   # Moose t5
+    'moose_female_tset6': 't6',   # Moose t6
+    'moose_halloween_2024_body_dif': 'moose_halloween_2024_body_dif',   # Moose moose_halloween_2024_body_dif
+    'moose_male_dif': 'moose_male_dif',   # Moose moose_male_dif
+    'moose_male_tset2': 't2',   # Moose t2
+    'moose_male_tset33': 't33',   # Moose t33
+    'moose_male_tset3': 't3',   # Moose t3
+    'moose_male_tset5': 't5',   # Moose t5
+    'moose_male_tset6': 't6',   # Moose t6
     'moose_male_dif.dds': '',   # NOVE: Moose
-    'moose_male_tset2': 't2',
     'moose_male_tset2_dif.dds': '',   # NOVE: Moose
-    'moose_male_tset3': 't3',
-    'moose_male_tset33': 't33',
     'moose_male_tset33_dif.dds': '',   # NOVE: Moose
     'moose_male_tset3_dif.dds': '',   # NOVE: Moose
-    'moose_male_tset5': 't5',
     'moose_male_tset5_dif.dds': '',   # NOVE: Moose
-    'moose_male_tset6': 't6',
     'moose_male_tset6_dif.dds': '',   # NOVE: Moose
-    'mule_deer_male_tset77': 't77',
-    'pheasant_female_dif': 'pheasant_female_dif',
-    'pheasant_female_tset16': 't16',
-    'pheasant_female_tset3': 't3',
-    'pheasant_female_tset4': 't4',
-    'pheasant_female_tset78': 't78',
-    'pheasant_male_dif': 'pheasant_male_dif',
-    'pheasant_male_tset16': 't16',
-    'pheasant_male_tset3': 't3',
-    'pheasant_male_tset4': 't4',
-    'pheasant_male_tset78': 't78',
-    'pintail_female_tset0': 't0',
-    'pintail_female_tset16': 't16',
-    'pintail_male_tset0': 't0',
-    'pintail_male_tset15': 't15',
-    'pintail_male_tset16': 't16',
-    'polar_bear_01_dif': 'polar_bear_01_dif',
-    'polar_bear_halloween_2024': 'polar_bear_halloween_2024',
-    'ptarmiganrock_female_dif': 'ptarmiganrock_female_dif',
-    'ptarmiganrock_male_dif': 'ptarmiganrock_male_dif',
-    'ptarmiganwhitetailed_female_dif': 'ptarmiganwhitetailed_female_dif',
-    'ptarmiganwhitetailed_female_tset1': 't1',
-    'ptarmiganwhitetailed_female_tset2': 't2',
-    'ptarmiganwhitetailed_male_dif': 'ptarmiganwhitetailed_male_dif',
-    'ptarmiganwhitetailed_male_tset1': 't1',
-    'ptarmiganwhitetailed_male_tset2': 't2',
-    'ptarmiganwillow_female_dif': 'ptarmiganwillow_female_dif',
-    'ptarmiganwillow_female_tset1': 't1',
-    'ptarmiganwillow_female_tset2': 't2',
-    'ptarmiganwillow_male_dif': 'ptarmiganwillow_male_dif',   # Willow ptarmigan
-    'ptarmiganwillow_male_tset1': 't1',
-    'ptarmiganwillow_male_tset1_dif': '',   # NOVE: Willow ptarmigan
-    'ptarmiganwillow_male_tset2': 't2',
-    'ptarmiganwillow_male_tset2_dif': '',   # NOVE: Willow ptarmigan
-    'puma_tset0': 't0',
-    'puma_tset12': 't12',
-    'puma_tset2': 't2',
-    'puma_tset27': 't27',
-    'puma_tset4': 't4',
-    'rabbit_dif': 'rabbit_dif',
-    'rabbit_european_dif': 'rabbit_european_dif',
-    'rabbit_european_tset16': 't16',
-    'rabbit_european_tset2': 't2',
-    'rabbit_european_tset4': 't4',
-    'rabbit_european_tset44': 't44',
-    'rabbit_tset14': 't14',
-    'rabbit_tset16': 't16',
-    'rabbit_tset2': 't2',
-    'rabbit_tset4': 't4',
-    'red_deer_dif': 'red_deer_dif',
-    'red_deer_tset3': 't3',
-    'red_deer_tset5': 't5',
-    'red_deer_tset6': 't6',
-    'red_fox_dif': 'red_fox_dif',   # Red fox
-    'red_fox_tset12': 'hearth',
-    'red_fox_tset12_dif': '',   # NOVE: Red fox
-    'red_fox_tset13': 't13',
-    'red_fox_tset13_dif': '',   # NOVE: Red fox
-    'red_fox_tset3': 't3',
-    'red_fox_tset3_dif': '',   # NOVE: Red fox
-    'red_fox_tset47': 't47',
-    'red_fox_tset47_dif': '',   # NOVE: Red fox
-    'red_fox_tset5': 't5',
-    'red_fox_tset5_dif': '',   # NOVE: Red fox
-    'red_kangaroo_dif': 'red_kangaroo_dif',
-    'red_kangaroo_female_dif': 'red_kangaroo_female_dif',
-    'red_kangaroo_tset14': 't14',
-    'red_kangaroo_tset3': 't3',
-    'red_kangaroo_tset48': 't48',
-    'reindeer_01_dif': 'reindeer_01_dif',   # Xmas Reindeer
-    'reindeer_tset14': 't14',
-    'reindeer_tset17': 't17',
-    'reindeer_tset17_dif': '',   # NOVE: Xmas Reindeer
-    'reindeer_tset3': 't3',
-    'reindeer_tset3_dif': '',   # NOVE: Xmas Reindeer
-    'reindeer_tset6': 't6',
-    'reindeer_tset6_dif': '',   # NOVE: Xmas Reindeer
-    'rocky_mountains_elk_dif': 'rocky_mountains_elk_dif',
-    'rocky_mountains_elk_tset14': 't14',
-    'rocky_mountains_elk_tset16': 't16',
-    'rocky_mountains_elk_tset2': 't2',
-    'rocky_mountains_elk_tset4': 't4',
-    'rocky_mountains_elk_tset5': 't5',
-    'rocky_mountains_elk_tset6': 't6',
-    'roe_deer_female_dif': 'roe_deer_female_dif',
-    'roe_deer_female_tset3': 't3',
-    'roe_deer_female_tset5': 't5',
-    'roe_deer_female_tset6': 't6',
-    'roe_deer_male_dif': 'roe_deer_male_dif',   # Roe deer
-    'roe_deer_male_tset3': 't3',
-    'roe_deer_male_tset3_dif': '',   # NOVE: Roe deer
-    'roe_deer_male_tset5': 't5',
-    'roe_deer_male_tset5_dif': '',   # NOVE: Roe deer
-    'roe_deer_male_tset6': 't6',
-    'roe_deer_male_tset6_dif': '',   # NOVE: Roe deer
-    'roosevelt_elk': 'roosevelt_elk',
-    'roosevelt_elk_tset2': 't2',
-    'roosevelt_elk_tset3': 't3',
-    'roosevelt_elk_tset5': 't5',
-    'roosevelt_elk_tset56': 't56',
-    'roosevelt_elk_tset6': 't6',
-    'rrabbit_european_tset2': 't2',
-    'rusa_deer_tset0': 't0',
-    'rusa_deer_tset1': 't1',
-    'rusa_deer_tset2': 't2',
-    'rusa_deer_tset3': 't3',
-    'rusa_deer_tset4': 't4',
-    'rusa_deer_tset5': 't5',
-    'sambar_deer_tset0': 't0',
-    'sambar_deer_tset1': 't1',
-    'sambar_deer_tset2': 't2',
-    'sambar_deer_tset3': 't3',
-    'sambar_deer_tset4': 't4',
-    'sambar_deer_tset5': 't5',
-    'sitka_blacktailed_deer_dif': 'sitka_blacktailed_deer_dif',
-    'sitka_blacktailed_deer_female_dif': 'sitka_blacktailed_deer_female_dif',
-    'sitka_blacktailed_deer_female_tset2': 't2',
-    'sitka_blacktailed_deer_female_tset3': 't3',
-    'sitka_blacktailed_deer_female_tset4': 't4',
-    'sitka_blacktailed_deer_tset2': 't2',
-    'sitka_blacktailed_deer_tset3': 't3',
-    'sitka_blacktailed_deer_tset4': 't4',
-    'sitka_deer_female_halloween_2024': 'sitka_deer_female_halloween_2024',
-    'sitka_deer_halloween_2024_dif': 'sitka_deer_halloween_2024_dif',
-    'snow_goose_halloween_2024_dif': 'snow_goose_halloween_2024_dif',
-    'snow_goose_tset0': 't0',
-    'snow_goose_tset2': 't2',
-    'snow_goose_tset23': 't23',
-    'snow_goose_tset4': 't4',
-    'snowshoe_hare_hallowen_2024_dif': 'snowshoe_hare_hallowen_2024_dif',
-    'snowshoehare_albino_dif': 'snowshoehare_albino_dif',
-    'snowshoehare_dif': 'snowshoehare_dif',
-    'super_wild_boar_dif': 'super_wild_boar_dif',
-    'turkey_dif': 'turkey_dif',
-    'turkey_female_tset59': 't59',
-    'turkey_tset12': 't12',
-    'turkey_tset16': 't16',
-    'turkey_tset3': 't3',
-    'turkey_tset4': 't4',
-    'turkey_tset59': 't59',
-    'water_buffalo_female_tset0': 't0',
-    'water_buffalo_female_tset1': 't1',
-    'water_buffalo_female_tset12': 't12',
-    'water_buffalo_female_tset2': 't2',
-    'water_buffalo_female_tset3': 't3',
-    'water_buffalo_male_tset0': 't0',
-    'water_buffalo_male_tset1': 't1',
-    'water_buffalo_male_tset12': 't12',
-    'water_buffalo_male_tset2': 't2',
-    'water_buffalo_male_tset3': 't3',
-    'water_buffalo_tset5': 't5',
-    'wendigo_ghost_dif': 'wendigo_ghost_dif',
-    'werewolf_tset0': 't0',
-    'werewolf_tset2': 't2',
-    'werewolf_tset31': 't31',
-    'werewolf_tset60': 't60',
-    'werewolf_tset66': 't66',
-    'wild_boar_dif': 'wild_boar_dif',
-    'wild_boar_female_dif': 'wild_boar_female_dif',
-    'wild_boar_female_tset2': 't2',
-    'wild_boar_female_tset3': 't3',
-    'wild_boar_female_tset4': 't4',
-    'wild_boar_female_tset5': 't5',
-    'wild_boar_tset2': 't2',
-    'wild_boar_tset3': 't3',
-    'wild_boar_tset4': 't4',
-    'wild_boar_tset5': 't5',
-    'wolf_gray_01_dif': 'wolf_gray_01_dif',
-    'wolf_gray_tset1': 't1',
-    'wolf_gray_tset16': 't16',
-    'wolf_gray_tset2': 't2',
-    'wolf_gray_tset3': 't3',
-    'wolf_gray_tset4': 't4',
-    'wolf_gray_tset42': 't42',
-    'xmas_coat_frost_dif': '',   # NOVE: Xmas Reindeer
-    'xmas_coat_midnight_dif': '',   # NOVE: Xmas Reindeer
-    'xmas_coat_nordic_dif': '',   # NOVE: Xmas Reindeer
-    'xmas_coat_nose_albino_dif': '',   # NOVE: Xmas Reindeer
-    'xmas_coat_nose_leucistic_dif': '',   # NOVE: Xmas Reindeer
-    'xmas_coat_nose_piebald_dif': '',   # NOVE: Xmas Reindeer
     'xmas_coat_rime_male_dif': '',   # NOVE: Moose
-    'xmas_coat_royal_dif': '',   # NOVE: Xmas Reindeer
+    # === Black bear (sid 9) ===
+    'black_bear_01_dif': 'black_bear_01_dif',   # Black bear black_bear_01_dif
+    'black_bear_male_dif': 'black_bear_male_dif',   # Black bear black_bear_male_dif
+    'black_bear_male_patch_dif': 'black_bear_male_patch_dif',   # Black bear black_bear_male_patch_dif
+    'black_bear_male_tset10': 't10',   # Black bear t10
+    'black_bear_male_tset7': 't7',   # Black bear t7
+    'black_bear_male_tset8': 't8',   # Black bear t8
+    'black_bear_male_tset8': 't8',   # Black bear t8
+    'black_bear_male_tset9': 't9',   # Black bear t9
+    'black_bear_tset55': 't55',   # Black bear t55
+    # === Wild boar (sid 10) ===
+    'super_wild_boar_dif': 'super_wild_boar_dif',   # Wild boar super_wild_boar_dif
+    'wild_boar_dif': 'wild_boar_dif',   # Wild boar wild_boar_dif
+    'wild_boar_female_dif': 'wild_boar_female_dif',   # Wild boar wild_boar_female_dif
+    'wild_boar_female_tset2': 't2',   # Wild boar t2
+    'wild_boar_female_tset3': 't3',   # Wild boar t3
+    'wild_boar_female_tset4': 't4',   # Wild boar t4
+    'wild_boar_female_tset5': 't5',   # Wild boar t5
+    'wild_boar_tset2': 't2',   # Wild boar t2
+    'wild_boar_tset3': 't3',   # Wild boar t3
+    'wild_boar_tset4': 't4',   # Wild boar t4
+    'wild_boar_tset5': 't5',   # Wild boar t5
+    # === Roe deer (sid 11) ===
+    'roe_deer_female_dif': 'roe_deer_female_dif',   # Roe deer roe_deer_female_dif
+    'roe_deer_female_tset3': 't3',   # Roe deer t3
+    'roe_deer_female_tset5': 't5',   # Roe deer t5
+    'roe_deer_female_tset6': 't6',   # Roe deer t6
+    'roe_deer_male_dif': 'roe_deer_male_dif',   # Roe deer roe_deer_male_dif
+    'roe_deer_male_tset3': 't3',   # Roe deer t3
+    'roe_deer_male_tset5': 't5',   # Roe deer t5
+    'roe_deer_male_tset6': 't6',   # Roe deer t6
+    'roe_deer_male_tset3_dif': '',   # NOVE: Roe deer
+    'roe_deer_male_tset5_dif': '',   # NOVE: Roe deer
+    'roe_deer_male_tset6_dif': '',   # NOVE: Roe deer
     'xmas_coat_snowy_spruce_dif': '',   # NOVE: Roe deer
+    # === Red deer (sid 12) ===
+    'red_deer_dif': 'red_deer_dif',   # Red deer red_deer_dif
+    'red_deer_tset3': 't3',   # Red deer t3
+    'red_deer_tset5': 't5',   # Red deer t5
+    'red_deer_tset6': 't6',   # Red deer t6
+    # === Red fox (sid 14) ===
+    'red_fox_dif': 'red_fox_dif',   # Red fox red_fox_dif
+    'red_fox_tset12': 'hearth',   # Red fox hearth
+    'red_fox_tset13': 't13',   # Red fox t13
+    'red_fox_tset3': 't3',   # Red fox t3
+    'red_fox_tset47': 't47',   # Red fox t47
+    'red_fox_tset5': 't5',   # Red fox t5
+    'red_fox_tset12_dif': '',   # NOVE: Red fox
+    'red_fox_tset13_dif': '',   # NOVE: Red fox
+    'red_fox_tset3_dif': '',   # NOVE: Red fox
+    'red_fox_tset47_dif': '',   # NOVE: Red fox
+    'red_fox_tset5_dif': '',   # NOVE: Red fox
     'xmas_fox_evergreen_dif': '',   # NOVE: Red fox
     'xmas_fox_hearth_dif': '',   # NOVE: Red fox
     'xmas_fox_solstice_dif': '',   # NOVE: Red fox
@@ -408,7 +184,334 @@ COAT_NAMES = {
     'xmas_fox_tset5_evergreen_dif': '',   # NOVE: Red fox
     'xmas_fox_tset5_hearth_dif': '',   # NOVE: Red fox
     'xmas_fox_tset5_solstice_dif': '',   # NOVE: Red fox
+    # === Mallard (sid 15) ===
+    'mallard_female_tset0': 't0',   # Mallard t0
+    'mallard_female_tset16': 't16',   # Mallard t16
+    'mallard_female_tset17': 't17',   # Mallard t17
+    'mallard_female_tset3': 't3',   # Mallard t3
+    'mallard_male_tset0': 't0',   # Mallard t0
+    'mallard_male_tset15': 't15',   # Mallard t15
+    'mallard_male_tset17': 't17',   # Mallard t17
+    'mallard_male_tset3': 't3',   # Mallard t3
+    # === Canada goose (sid 16) ===
+    'canada_goose_tset0': 't0',   # Canada goose t0
+    'canada_goose_tset12': 't12',   # Canada goose t12
+    'canada_goose_tset15': 't15',   # Canada goose t15
+    'canada_goose_tset19': 't19',   # Canada goose t19
+    'canada_goose_tset4': 't4',   # Canada goose t4
+    # === Cottontail rabbit (sid 17) ===
+    'cottontail_rabbit_tset54': 't54',   # Cottontail rabbit t54
+    'rabbit_dif': 'rabbit_dif',   # Cottontail rabbit rabbit_dif
+    'rabbit_tset14': 't14',   # Cottontail rabbit t14
+    'rabbit_tset16': 't16',   # Cottontail rabbit t16
+    'rabbit_tset2': 't2',   # Cottontail rabbit t2
+    'rabbit_tset4': 't4',   # Cottontail rabbit t4
+    # === Reindeer (sid 18) ===
+    'reindeer_01_dif': 'reindeer_01_dif',   # Reindeer reindeer_01_dif
+    'reindeer_tset14': 't14',   # Reindeer t14
+    'reindeer_tset17': 't17',   # Reindeer t17
+    'reindeer_tset3': 't3',   # Reindeer t3
+    'reindeer_tset6': 't6',   # Reindeer t6
+    # === Alpine ibex (sid 19) ===
+    'alpine_ibex_01_dif': 'alpine_ibex_01_dif',   # Alpine ibex alpine_ibex_01_dif
+    'alpine_ibex_tset2': 't2',   # Alpine ibex t2
+    'alpine_ibex_tset32': 't32',   # Alpine ibex t32
+    'alpine_ibex_tset3': 't3',   # Alpine ibex t3
+    # === European rabbit (sid 20) ===
+    'rabbit_european_dif': 'rabbit_european_dif',   # European rabbit rabbit_european_dif
+    'rabbit_european_tset16': 't16',   # European rabbit t16
+    'rabbit_european_tset2': 't2',   # European rabbit t2
+    'rabbit_european_tset44': 't44',   # European rabbit t44
+    'rabbit_european_tset4': 't4',   # European rabbit t4
+    'rrabbit_european_tset2': 't2',   # European rabbit t2
+    # === Red kangaroo (sid 21) ===
+    'red_kangaroo_dif': 'red_kangaroo_dif',   # Red kangaroo red_kangaroo_dif
+    'red_kangaroo_female_dif': 'red_kangaroo_female_dif',   # Red kangaroo red_kangaroo_female_dif
+    'red_kangaroo_tset14': 't14',   # Red kangaroo t14
+    'red_kangaroo_tset3': 't3',   # Red kangaroo t3
+    'red_kangaroo_tset48': 't48',   # Red kangaroo t48
+    # === Labrador Retriever (sid 22) ===
+    'dog_labrador_retriever_01_dif': '',   # Labrador Retriever
+    'dog_labrador_retriever_01_dif.dds': '',   # NOVE: Labrador Retriever
+    # === Arctic fox (sid 23) ===
+    'arctic_fox_dif': 'arctic_fox_dif',   # Arctic fox arctic_fox_dif
+    'arctic_fox_tset23': 't23',   # Arctic fox t23
+    'arctic_fox_tset23': 't23',   # Arctic fox t23
+    'arctic_fox_tset72': 't72',   # Arctic fox t72
+    # === Bison (sid 24) ===
+    # === Snowshoe hare (sid 25) ===
+    'snowshoe_hare_hallowen_2024_dif': 'snowshoe_hare_hallowen_2024_dif',   # Snowshoe hare snowshoe_hare_hallowen_2024_dif
+    'snowshoehare_dif': 'snowshoehare_dif',   # Snowshoe hare snowshoehare_dif
+    'snowshoehare_albino_dif': 'snowshoehare_albino_dif',   # Snowshoe hare snowshoehare_albino_dif
+    # === Sitka deer (sid 26) ===
+    'sitka_blacktailed_deer_dif': 'sitka_blacktailed_deer_dif',   # Sitka deer sitka_blacktailed_deer_dif
+    'sitka_blacktailed_deer_female_dif': 'sitka_blacktailed_deer_female_dif',   # Sitka deer sitka_blacktailed_deer_female_dif
+    'sitka_blacktailed_deer_female_tset2': 't2',   # Sitka deer t2
+    'sitka_blacktailed_deer_female_tset3': 't3',   # Sitka deer t3
+    'sitka_blacktailed_deer_female_tset4': 't4',   # Sitka deer t4
+    'sitka_blacktailed_deer_tset2': 't2',   # Sitka deer t2
+    'sitka_blacktailed_deer_tset3': 't3',   # Sitka deer t3
+    'sitka_blacktailed_deer_tset4': 't4',   # Sitka deer t4
+    'sitka_deer_female_halloween_2024': 'sitka_deer_female_halloween_2024',   # Sitka deer sitka_deer_female_halloween_2024
+    'sitka_deer_halloween_2024_dif': 'sitka_deer_halloween_2024_dif',   # Sitka deer sitka_deer_halloween_2024_dif
+    # === Northern pintail (sid 27) ===
+    'pintail_female_tset0': 't0',   # Northern pintail t0
+    'pintail_female_tset16': 't16',   # Northern pintail t16
+    'pintail_male_tset0': 't0',   # Northern pintail t0
+    'pintail_male_tset15': 't15',   # Northern pintail t15
+    'pintail_male_tset16': 't16',   # Northern pintail t16
+    # === American black duck (sid 28) ===
+    'american_black_duck_female_tset0': 't0',   # American black duck t0
+    'american_black_duck_female_tset15': 't15',   # American black duck t15
+    'american_black_duck_female_tset3': 't3',   # American black duck t3
+    'american_black_duck_male_tset0': 't0',   # American black duck t0
+    'american_black_duck_male_tset15': 't15',   # American black duck t15
+    'american_black_duck_male_tset3': 't3',   # American black duck t3
+    # === Gadwall (sid 29) ===
+    # === Polar bear (sid 30) ===
+    'polar_bear_01_dif': 'polar_bear_01_dif',   # Polar bear polar_bear_01_dif
+    'polar_bear_halloween_2024': 'polar_bear_halloween_2024',   # Polar bear polar_bear_halloween_2024
+    # === Werewolf (sid 31) ===
+    'werewolf_tset0': 't0',   # Werewolf t0
+    'werewolf_tset2': 't2',   # Werewolf t2
+    'werewolf_tset31': 't31',   # Werewolf t31
+    'werewolf_tset60': 't60',   # Werewolf t60
+    'werewolf_tset66': 't66',   # Werewolf t66
+    # === Bluetick Coonhound (sid 32) ===
+    'dog_coonhound_bluetick_female_dif': ' ',   # Bluetick Coonhound
+    'dog_coonhound_bluetick_male_dif': ' ',   # Bluetick Coonhound
+    'dog_coonhound_bluetick_male_dif.dds': '',   # NOVE: Bluetick Coonhound
+    # === Willow ptarmigan (sid 33) ===
+    'ptarmiganwillow_female_dif': 'ptarmiganwillow_female_dif',   # Willow ptarmigan ptarmiganwillow_female_dif
+    'ptarmiganwillow_female_tset1': 't1',   # Willow ptarmigan t1
+    'ptarmiganwillow_female_tset2': 't2',   # Willow ptarmigan t2
+    'ptarmiganwillow_male_dif': 'ptarmiganwillow_male_dif',   # Willow ptarmigan ptarmiganwillow_male_dif
+    'ptarmiganwillow_male_tset1': 't1',   # Willow ptarmigan t1
+    'ptarmiganwillow_male_tset2': 't2',   # Willow ptarmigan t2
+    'ptarmiganwillow_male_tset1_dif': '',   # NOVE: Willow ptarmigan
+    'ptarmiganwillow_male_tset2_dif': '',   # NOVE: Willow ptarmigan
+    # === Rock ptarmigan (sid 34) ===
+    'ptarmiganrock_female_dif': 'ptarmiganrock_female_dif',   # Rock ptarmigan ptarmiganrock_female_dif
+    'ptarmiganrock_male_dif': 'ptarmiganrock_male_dif',   # Rock ptarmigan ptarmiganrock_male_dif
+    # === White-tailed ptarmigan (sid 35) ===
+    'ptarmiganwhitetailed_female_dif': 'ptarmiganwhitetailed_female_dif',   # White-tailed ptarmigan ptarmiganwhitetailed_female_dif
+    'ptarmiganwhitetailed_female_tset1': 't1',   # White-tailed ptarmigan t1
+    'ptarmiganwhitetailed_female_tset2': 't2',   # White-tailed ptarmigan t2
+    'ptarmiganwhitetailed_male_dif': 'ptarmiganwhitetailed_male_dif',   # White-tailed ptarmigan ptarmiganwhitetailed_male_dif
+    'ptarmiganwhitetailed_male_tset1': 't1',   # White-tailed ptarmigan t1
+    'ptarmiganwhitetailed_male_tset2': 't2',   # White-tailed ptarmigan t2
+    # === Grey wolf (sid 36) ===
+    'wolf_gray_01_dif': 'wolf_gray_01_dif',   # Grey wolf wolf_gray_01_dif
+    'wolf_gray_tset16': 't16',   # Grey wolf t16
+    'wolf_gray_tset1': 't1',   # Grey wolf t1
+    'wolf_gray_tset2': 't2',   # Grey wolf t2
+    'wolf_gray_tset3': 't3',   # Grey wolf t3
+    'wolf_gray_tset42': 't42',   # Grey wolf t42
+    'wolf_gray_tset4': 't4',   # Grey wolf t4
+    # === Grizzly bear (sid 37) ===
+    'brown_bear_dif': 'brown_bear_dif',   # Grizzly bear brown_bear_dif
+    'brown_bear_tset10': 't10',   # Grizzly bear t10
+    'brown_bear_tset11': 't11',   # Grizzly bear t11
+    'brown_bear_tset14': 't14',   # Grizzly bear t14
+    'brown_bear_tset2': 't2',   # Grizzly bear t2
+    'brown_bear_tset3': 't3',   # Grizzly bear t3
+    'grizzly_bear_dif': 'grizzly_bear_dif',   # Grizzly bear grizzly_bear_dif
+    'grizzly_bear_tset2': 't2',   # Grizzly bear t2
+    'grizzly_bear_tset3': 't3',   # Grizzly bear t3
+    'grizzly_bear_tset7': 't7',   # Grizzly bear t7
+    # === Rocky Mountain elk (sid 38) ===
+    'rocky_mountains_elk_dif': 'rocky_mountains_elk_dif',   # Rocky Mountain elk rocky_mountains_elk_dif
+    'rocky_mountains_elk_tset14': 't14',   # Rocky Mountain elk t14
+    'rocky_mountains_elk_tset16': 't16',   # Rocky Mountain elk t16
+    'rocky_mountains_elk_tset2': 't2',   # Rocky Mountain elk t2
+    'rocky_mountains_elk_tset4': 't4',   # Rocky Mountain elk t4
+    'rocky_mountains_elk_tset5': 't5',   # Rocky Mountain elk t5
+    'rocky_mountains_elk_tset6': 't6',   # Rocky Mountain elk t6
+    # === Bighorn sheep (sid 39) ===
+    'bhs_dif': 'bhs_dif',   # Bighorn sheep bhs_dif
+    'bhs_female_dif': 'bhs_female_dif',   # Bighorn sheep bhs_female_dif
+    'bhs_tset2': 't2',   # Bighorn sheep t2
+    'bhs_tset32': 't32',   # Bighorn sheep t32
+    'bhs_tset33': 't33',   # Bighorn sheep t33
+    # === Feral goat (sid 40) ===
+    'goat_female_dif': 'goat_female_dif',   # Feral goat goat_female_dif
+    'goat_female_long_dif': 'goat_female_long_dif',   # Feral goat goat_female_long_dif
+    'goat_female_long_tset12': 't12',   # Feral goat t12
+    'goat_female_long_tset1': 't1',   # Feral goat t1
+    'goat_female_long_tset2': 't2',   # Feral goat t2
+    'goat_female_long_tset46': 't46',   # Feral goat t46
+    'goat_female_long_tset4': 't4',   # Feral goat t4
+    'goat_female_long_tset5': 't5',   # Feral goat t5
+    'goat_female_long_tset5': 't5',   # Feral goat t5
+    'goat_female_tset12': 't12',   # Feral goat t12
+    'goat_female_tset1': 't1',   # Feral goat t1
+    'goat_female_tset2': 't2',   # Feral goat t2
+    'goat_female_tset4': 't4',   # Feral goat t4
+    'goat_female_tset5': 't5',   # Feral goat t5
+    'goat_female_tset5': 't5',   # Feral goat t5
+    'goat_male_dif': 'goat_male_dif',   # Feral goat goat_male_dif
+    'goat_male_long_dif': 'goat_male_long_dif',   # Feral goat goat_male_long_dif
+    'goat_male_long_tset12': 't12',   # Feral goat t12
+    'goat_male_long_tset1': 't1',   # Feral goat t1
+    'goat_male_long_tset2': 't2',   # Feral goat t2
+    'goat_male_long_tset46': 't46',   # Feral goat t46
+    'goat_male_long_tset4': 't4',   # Feral goat t4
+    'goat_male_long_tset5': 't5',   # Feral goat t5
+    'goat_male_long_tset5': 't5',   # Feral goat t5
+    'goat_male_tset12': 't12',   # Feral goat t12
+    'goat_male_tset1': 't1',   # Feral goat t1
+    'goat_male_tset2': 't2',   # Feral goat t2
+    'goat_male_tset4': 't4',   # Feral goat t4
+    'goat_male_tset5': 't5',   # Feral goat t5
+    'goat_male_tset5': 't5',   # Feral goat t5
+    # === Dall sheep (sid 41) ===
+    # === Water buffalo (sid 42) ===
+    'water_buffalo_female_tset0': 't0',   # Water buffalo t0
+    'water_buffalo_female_tset12': 't12',   # Water buffalo t12
+    'water_buffalo_female_tset1': 't1',   # Water buffalo t1
+    'water_buffalo_female_tset2': 't2',   # Water buffalo t2
+    'water_buffalo_female_tset3': 't3',   # Water buffalo t3
+    'water_buffalo_male_tset0': 't0',   # Water buffalo t0
+    'water_buffalo_male_tset12': 't12',   # Water buffalo t12
+    'water_buffalo_male_tset1': 't1',   # Water buffalo t1
+    'water_buffalo_male_tset2': 't2',   # Water buffalo t2
+    'water_buffalo_male_tset3': 't3',   # Water buffalo t3
+    'water_buffalo_tset5': 't5',   # Water buffalo t5
+    # === Bobcat (sid 43) ===
+    # === Rusa deer (sid 44) ===
+    'rusa_deer_tset0': 't0',   # Rusa deer t0
+    'rusa_deer_tset1': 't1',   # Rusa deer t1
+    'rusa_deer_tset2': 't2',   # Rusa deer t2
+    'rusa_deer_tset3': 't3',   # Rusa deer t3
+    'rusa_deer_tset4': 't4',   # Rusa deer t4
+    'rusa_deer_tset5': 't5',   # Rusa deer t5
+    # === Sambar deer (sid 45) ===
+    'sambar_deer_tset0': 't0',   # Sambar deer t0
+    'sambar_deer_tset1': 't1',   # Sambar deer t1
+    'sambar_deer_tset2': 't2',   # Sambar deer t2
+    'sambar_deer_tset3': 't3',   # Sambar deer t3
+    'sambar_deer_tset4': 't4',   # Sambar deer t4
+    'sambar_deer_tset5': 't5',   # Sambar deer t5
+    # === Banteng (sid 46) ===
+    # === Magpie goose (sid 47) ===
+    'magpie_goose_tset0': 't0',   # Magpie goose t0
+    'magpie_goose_tset1': 't1',   # Magpie goose t1
+    'magpie_goose_tset2': 't2',   # Magpie goose t2
+    'magpie_goose_tset4': 't4',   # Magpie goose t4
+    # === German Pointer (sid 48) ===
+    'dog_german_pointer_female_tset0': ' ',   # German Pointer
+    'dog_german_pointer_tset0': ' ',   # German Pointer
+    'german_pointer_male_tset0_dif.dds': '',   # NOVE: German Pointer
+    # === Eurasian lynx (sid 49) ===
+    'eurasian_lynx_tset14': 't14',   # Eurasian lynx t14
+    'lynx_eurasian_female_tset0': 't0',   # Eurasian lynx t0
+    'lynx_eurasian_female_tset1': 't1',   # Eurasian lynx t1
+    'lynx_eurasian_male_tset0': 't0',   # Eurasian lynx t0
+    'lynx_eurasian_male_tset1': 't1',   # Eurasian lynx t1
+    'lynx_eurasian_tset2': 't2',   # Eurasian lynx t2
+    'lynx_eurasian_uncommon_tset3': 'grey',   # Eurasian lynx grey
+    'lynx_eurasian_uncommon_tset4': 't4',   # Eurasian lynx t4
+    'eurasian_lynx_tset14_dif': '',   # NOVE: Eurasian lynx
+    'lynx_eurasian_male_tset0_dif': '',   # NOVE: Eurasian lynx
+    'lynx_eurasian_male_tset1_dif': '',   # NOVE: Eurasian lynx
+    'lynx_eurasian_tset2_dif': '',   # NOVE: Eurasian lynx
+    'lynx_eurasian_uncommon_tset3_dif': '',   # NOVE: Eurasian lynx
+    'lynx_eurasian_uncommon_tset4_dif': '',   # NOVE: Eurasian lynx
     'xmas_lynx_yule_tset2_dif': '',   # NOVE: Eurasian lynx
     'xmas_lynx_yule_uncommon_tset3_dif': '',   # NOVE: Eurasian lynx
     'xmas_lynx_yule_uncommon_tset4_dif': '',   # NOVE: Eurasian lynx
+    # === Werewolf (sid 50) ===
+    'werewolf_tset0': 't0',   # Werewolf t0
+    'werewolf_tset2': 't2',   # Werewolf t2
+    'werewolf_tset31': 't31',   # Werewolf t31
+    'werewolf_tset60': 't60',   # Werewolf t60
+    'werewolf_tset66': 't66',   # Werewolf t66
+    # === Snow goose (sid 51) ===
+    'snow_goose_halloween_2024_dif': 'snow_goose_halloween_2024_dif',   # Snow goose snow_goose_halloween_2024_dif
+    'snow_goose_tset0': 't0',   # Snow goose t0
+    'snow_goose_tset23': 't23',   # Snow goose t23
+    'snow_goose_tset2': 't2',   # Snow goose t2
+    'snow_goose_tset4': 't4',   # Snow goose t4
+    # === Puma (sid 52) ===
+    'puma_tset0': 't0',   # Puma t0
+    'puma_tset12': 't12',   # Puma t12
+    'puma_tset27': 't27',   # Puma t27
+    'puma_tset2': 't2',   # Puma t2
+    'puma_tset4': 't4',   # Puma t4
+    # === Axis deer (sid 54) ===
+    'axis_deer_female_tset0': 't0',   # Axis deer t0
+    'axis_deer_female_tset29': 't29',   # Axis deer t29
+    'axis_deer_female_tset2': 't2',   # Axis deer t2
+    'axis_deer_female_tset4': 't4',   # Axis deer t4
+    'axis_deer_female_tset5': 't5',   # Axis deer t5
+    # === Fallow deer (sid 55) ===
+    'fallow_deer_female_tset0': 't0',   # Fallow deer t0
+    'fallow_deer_female_tset16': 't16',   # Fallow deer t16
+    'fallow_deer_female_tset30': 't30',   # Fallow deer t30
+    'fallow_deer_female_tset4': 't4',   # Fallow deer t4
+    'fallow_deer_female_tset5': 't5',   # Fallow deer t5
+    # === Wood grouse (sid 57) ===
+    'capercaillie_female_body_dif': 'capercaillie_female_body_dif',   # Wood grouse capercaillie_female_body_dif
+    'capercaillie_female_tset2': 't2',   # Wood grouse t2
+    'capercaillie_female_tset49': 't49',   # Wood grouse t49
+    'capercaillie_male_body_dif': 'capercaillie_male_body_dif',   # Wood grouse capercaillie_male_body_dif
+    'capercaillie_male_tset2': 't2',   # Wood grouse t2
+    'capercaillie_male_tset49': 't49',   # Wood grouse t49
+    'capercaillie_male_body_dif.dds': '',   # NOVE: Wood grouse
+    'capercaillie_male_tset2_dif.dds': '',   # NOVE: Wood grouse
+    'capercaillie_male_tset49_dif.dds': '',   # NOVE: Wood grouse
+    # === Wendigo (sid 58) ===
+    'wendigo_ghost_dif': 'wendigo_ghost_dif',   # Wendigo wendigo_ghost_dif
+    # === Xmas Reindeer (sid 62) ===
+    'reindeer_01_dif': 'reindeer_01_dif',   # Xmas Reindeer reindeer_01_dif
+    'reindeer_tset14': 't14',   # Xmas Reindeer t14
+    'reindeer_tset17': 't17',   # Xmas Reindeer t17
+    'reindeer_tset3': 't3',   # Xmas Reindeer t3
+    'reindeer_tset6': 't6',   # Xmas Reindeer t6
+    'reindeer_tset17_dif': '',   # NOVE: Xmas Reindeer
+    'reindeer_tset3_dif': '',   # NOVE: Xmas Reindeer
+    'reindeer_tset6_dif': '',   # NOVE: Xmas Reindeer
+    'xmas_coat_frost_dif': '',   # NOVE: Xmas Reindeer
+    'xmas_coat_midnight_dif': '',   # NOVE: Xmas Reindeer
+    'xmas_coat_nordic_dif': '',   # NOVE: Xmas Reindeer
+    'xmas_coat_nose_albino_dif': '',   # NOVE: Xmas Reindeer
+    'xmas_coat_nose_leucistic_dif': '',   # NOVE: Xmas Reindeer
+    'xmas_coat_nose_piebald_dif': '',   # NOVE: Xmas Reindeer
+    'xmas_coat_royal_dif': '',   # NOVE: Xmas Reindeer
+    # === Whitetail deer NT (sid 100) ===
+    'female_deer_dif': 'female_deer_dif',   # Whitetail deer NT female_deer_dif
+    'female_deer_dif_tset2': 't2',   # Whitetail deer NT t2
+    'female_deer_dif_tset3': 't3',   # Whitetail deer NT t3
+    'female_deer_dif_tset5': 't5',   # Whitetail deer NT t5
+    'female_deer_dif_tset6': 't6',   # Whitetail deer NT t6
+    'deer_dif': 'deer_dif',   # Whitetail deer NT deer_dif
+    'deer_dif_tset2': 't2',   # Whitetail deer NT t2
+    'deer_dif_tset3': 't3',   # Whitetail deer NT t3
+    'deer_dif_tset4': 't4',   # Whitetail deer NT t4
+    'deer_dif_tset5': 't5',   # Whitetail deer NT t5
+    'deer_dif_tset6': 't6',   # Whitetail deer NT t6
+    'deer_female_tset57': 't57',   # Whitetail deer NT t57
+    'deer_tset57': 't57',   # Whitetail deer NT t57
+    # === Mule deer NT (sid 101) ===
+    'mule_deer_male_tset77': 't77',   # Mule deer NT t77
+    # === Blacktail deer NT (sid 106) ===
+    '001_crea_blacktail_tset2': 't2',   # Blacktail deer NT t2
+    '001_crea_blacktail_tset3': 't3',   # Blacktail deer NT t3
+    '001_crea_blacktail_tset4': 't4',   # Blacktail deer NT t4
+    '001_crea_blacktail_tset5': 't5',   # Blacktail deer NT t5
+    '001_crea_blacktail_tset6': 't6',   # Blacktail deer NT t6
+    '001_crea_blacktail_dif': '001_crea_blacktail_dif',   # Blacktail deer NT 001_crea_blacktail_dif
+    'blacktail_deer_male_tset75': 't75',   # Blacktail deer NT t75
+    'blocktail_deer_dif': 'blocktail_deer_dif',   # Blacktail deer NT blocktail_deer_dif
+    'blocktail_deer_tset62': 't62',   # Blacktail deer NT t62
+    'blocktail_deer_tset63': 't63',   # Blacktail deer NT t63
+    'blocktail_deer_tset64': 't64',   # Blacktail deer NT t64
+    'blocktail_deer_tset65': 't65',   # Blacktail deer NT t65
+    # === Brown bear ===
+    'brown_bear_dif.dds': '',   # NOVE: Brown bear
+    'brown_bear_tset10_dif.dds': '',   # NOVE: Brown bear
+    'brown_bear_tset11_dif.dds': '',   # NOVE: Brown bear
+    'brown_bear_tset14_dif.dds': '',   # NOVE: Brown bear
+    'brown_bear_tset2_dif.dds': '',   # NOVE: Brown bear
+    'brown_bear_tset3_dif.dds': '',   # NOVE: Brown bear
 }
