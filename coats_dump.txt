@@ -57,17 +57,17 @@ COAT_NAMES = {
     'blocktail_deer_tset64': 't64',
     'blocktail_deer_tset65': 't65',
     'brown_bear_dif': 'brown_bear_dif',
-    'brown_bear_dif.dds': '',   # Brown bear
+    'brown_bear_dif.dds': '',   # NOVE: Brown bear
     'brown_bear_tset10': 't10',
-    'brown_bear_tset10_dif.dds': '',   # Brown bear
+    'brown_bear_tset10_dif.dds': '',   # NOVE: Brown bear
     'brown_bear_tset11': 't11',
-    'brown_bear_tset11_dif.dds': '',   # Brown bear
+    'brown_bear_tset11_dif.dds': '',   # NOVE: Brown bear
     'brown_bear_tset14': 't14',
-    'brown_bear_tset14_dif.dds': '',   # Brown bear
+    'brown_bear_tset14_dif.dds': '',   # NOVE: Brown bear
     'brown_bear_tset2': 't2',
-    'brown_bear_tset2_dif.dds': '',   # Brown bear
+    'brown_bear_tset2_dif.dds': '',   # NOVE: Brown bear
     'brown_bear_tset3': 't3',
-    'brown_bear_tset3_dif.dds': '',   # Brown bear
+    'brown_bear_tset3_dif.dds': '',   # NOVE: Brown bear
     'canada_goose_tset0': 't0',
     'canada_goose_tset12': 't12',
     'canada_goose_tset15': 't15',
@@ -77,11 +77,11 @@ COAT_NAMES = {
     'capercaillie_female_tset2': 't2',
     'capercaillie_female_tset49': 't49',
     'capercaillie_male_body_dif': 'capercaillie_male_body_dif',
-    'capercaillie_male_body_dif.dds': '',   # Wood grouse
+    'capercaillie_male_body_dif.dds': '',   # NOVE: Wood grouse
     'capercaillie_male_tset2': 't2',
-    'capercaillie_male_tset2_dif.dds': '',   # Wood grouse
+    'capercaillie_male_tset2_dif.dds': '',   # NOVE: Wood grouse
     'capercaillie_male_tset49': 't49',
-    'capercaillie_male_tset49_dif.dds': '',   # Wood grouse
+    'capercaillie_male_tset49_dif.dds': '',   # NOVE: Wood grouse
     'cottontail_rabbit_tset54': 't54',
     'coyote_tset74': 't74',
     'coyote_tset76': 't76',
@@ -102,13 +102,13 @@ COAT_NAMES = {
     'deer_tset57': 't57',
     'dog_coonhound_bluetick_female_dif': ' ',
     'dog_coonhound_bluetick_male_dif': ' ',
-    'dog_coonhound_bluetick_male_dif.dds': '',   # Bluetick Coonhound
+    'dog_coonhound_bluetick_male_dif.dds': '',   # NOVE: Bluetick Coonhound
     'dog_german_pointer_female_tset0': ' ',
     'dog_german_pointer_tset0': ' ',
     'dog_labrador_retriever_01_dif': '',
-    'dog_labrador_retriever_01_dif.dds': '',   # Labrador Retriever
+    'dog_labrador_retriever_01_dif.dds': '',   # NOVE: Labrador Retriever
     'eurasian_lynx_tset14': 't14',
-    'eurasian_lynx_tset14_dif': '',   # Eurasian lynx
+    'eurasian_lynx_tset14_dif': '',   # NOVE: Eurasian lynx
     'fallow_deer_female_tset0': 't0',
     'fallow_deer_female_tset16': 't16',
     'fallow_deer_female_tset30': 't30',
@@ -137,7 +137,7 @@ COAT_NAMES = {
     'feral_hog_tset80': 't80',
     'feral_hog_tset81': 't81',
     'feral_hog_tset82': 't82',
-    'german_pointer_male_tset0_dif.dds': '',   # German Pointer
+    'german_pointer_male_tset0_dif.dds': '',   # NOVE: German Pointer
     'goat_female_dif': 'goat_female_dif',
     'goat_female_long_dif': 'goat_female_long_dif',
     'goat_female_long_tset1': 't1',
@@ -171,15 +171,15 @@ COAT_NAMES = {
     'lynx_eurasian_female_tset0': 't0',
     'lynx_eurasian_female_tset1': 't1',
     'lynx_eurasian_male_tset0': 't0',
-    'lynx_eurasian_male_tset0_dif': '',   # Eurasian lynx
+    'lynx_eurasian_male_tset0_dif': '',   # NOVE: Eurasian lynx
     'lynx_eurasian_male_tset1': 't1',
-    'lynx_eurasian_male_tset1_dif': '',   # Eurasian lynx
+    'lynx_eurasian_male_tset1_dif': '',   # NOVE: Eurasian lynx
     'lynx_eurasian_tset2': 't2',
-    'lynx_eurasian_tset2_dif': '',   # Eurasian lynx
+    'lynx_eurasian_tset2_dif': '',   # NOVE: Eurasian lynx
     'lynx_eurasian_uncommon_tset3': 'grey',
-    'lynx_eurasian_uncommon_tset3_dif': '',   # Eurasian lynx
+    'lynx_eurasian_uncommon_tset3_dif': '',   # NOVE: Eurasian lynx
     'lynx_eurasian_uncommon_tset4': 't4',
-    'lynx_eurasian_uncommon_tset4_dif': '',   # Eurasian lynx
+    'lynx_eurasian_uncommon_tset4_dif': '',   # NOVE: Eurasian lynx
     'magpie_goose_tset0': 't0',
     'magpie_goose_tset1': 't1',
     'magpie_goose_tset2': 't2',
@@ -200,17 +200,17 @@ COAT_NAMES = {
     'moose_female_tset6': 't6',
     'moose_halloween_2024_body_dif': 'moose_halloween_2024_body_dif',   # Moose
     'moose_male_dif': 'moose_male_dif',
-    'moose_male_dif.dds': '',   # Moose
+    'moose_male_dif.dds': '',   # NOVE: Moose
     'moose_male_tset2': 't2',
-    'moose_male_tset2_dif.dds': '',   # Moose
+    'moose_male_tset2_dif.dds': '',   # NOVE: Moose
     'moose_male_tset3': 't3',
     'moose_male_tset33': 't33',
-    'moose_male_tset33_dif.dds': '',   # Moose
-    'moose_male_tset3_dif.dds': '',   # Moose
+    'moose_male_tset33_dif.dds': '',   # NOVE: Moose
+    'moose_male_tset3_dif.dds': '',   # NOVE: Moose
     'moose_male_tset5': 't5',
-    'moose_male_tset5_dif.dds': '',   # Moose
+    'moose_male_tset5_dif.dds': '',   # NOVE: Moose
     'moose_male_tset6': 't6',
-    'moose_male_tset6_dif.dds': '',   # Moose
+    'moose_male_tset6_dif.dds': '',   # NOVE: Moose
     'mule_deer_male_tset77': 't77',
     'pheasant_female_dif': 'pheasant_female_dif',
     'pheasant_female_tset16': 't16',
@@ -242,9 +242,9 @@ COAT_NAMES = {
     'ptarmiganwillow_female_tset2': 't2',
     'ptarmiganwillow_male_dif': 'ptarmiganwillow_male_dif',   # Willow ptarmigan
     'ptarmiganwillow_male_tset1': 't1',
-    'ptarmiganwillow_male_tset1_dif': '',   # Willow ptarmigan
+    'ptarmiganwillow_male_tset1_dif': '',   # NOVE: Willow ptarmigan
     'ptarmiganwillow_male_tset2': 't2',
-    'ptarmiganwillow_male_tset2_dif': '',   # Willow ptarmigan
+    'ptarmiganwillow_male_tset2_dif': '',   # NOVE: Willow ptarmigan
     'puma_tset0': 't0',
     'puma_tset12': 't12',
     'puma_tset2': 't2',
@@ -266,15 +266,15 @@ COAT_NAMES = {
     'red_deer_tset6': 't6',
     'red_fox_dif': 'red_fox_dif',   # Red fox
     'red_fox_tset12': 'hearth',
-    'red_fox_tset12_dif': '',   # Red fox
+    'red_fox_tset12_dif': '',   # NOVE: Red fox
     'red_fox_tset13': 't13',
-    'red_fox_tset13_dif': '',   # Red fox
+    'red_fox_tset13_dif': '',   # NOVE: Red fox
     'red_fox_tset3': 't3',
-    'red_fox_tset3_dif': '',   # Red fox
+    'red_fox_tset3_dif': '',   # NOVE: Red fox
     'red_fox_tset47': 't47',
-    'red_fox_tset47_dif': '',   # Red fox
+    'red_fox_tset47_dif': '',   # NOVE: Red fox
     'red_fox_tset5': 't5',
-    'red_fox_tset5_dif': '',   # Red fox
+    'red_fox_tset5_dif': '',   # NOVE: Red fox
     'red_kangaroo_dif': 'red_kangaroo_dif',
     'red_kangaroo_female_dif': 'red_kangaroo_female_dif',
     'red_kangaroo_tset14': 't14',
@@ -283,11 +283,11 @@ COAT_NAMES = {
     'reindeer_01_dif': 'reindeer_01_dif',   # Xmas Reindeer
     'reindeer_tset14': 't14',
     'reindeer_tset17': 't17',
-    'reindeer_tset17_dif': '',   # Xmas Reindeer
+    'reindeer_tset17_dif': '',   # NOVE: Xmas Reindeer
     'reindeer_tset3': 't3',
-    'reindeer_tset3_dif': '',   # Xmas Reindeer
+    'reindeer_tset3_dif': '',   # NOVE: Xmas Reindeer
     'reindeer_tset6': 't6',
-    'reindeer_tset6_dif': '',   # Xmas Reindeer
+    'reindeer_tset6_dif': '',   # NOVE: Xmas Reindeer
     'rocky_mountains_elk_dif': 'rocky_mountains_elk_dif',
     'rocky_mountains_elk_tset14': 't14',
     'rocky_mountains_elk_tset16': 't16',
@@ -301,11 +301,11 @@ COAT_NAMES = {
     'roe_deer_female_tset6': 't6',
     'roe_deer_male_dif': 'roe_deer_male_dif',   # Roe deer
     'roe_deer_male_tset3': 't3',
-    'roe_deer_male_tset3_dif': '',   # Roe deer
+    'roe_deer_male_tset3_dif': '',   # NOVE: Roe deer
     'roe_deer_male_tset5': 't5',
-    'roe_deer_male_tset5_dif': '',   # Roe deer
+    'roe_deer_male_tset5_dif': '',   # NOVE: Roe deer
     'roe_deer_male_tset6': 't6',
-    'roe_deer_male_tset6_dif': '',   # Roe deer
+    'roe_deer_male_tset6_dif': '',   # NOVE: Roe deer
     'roosevelt_elk': 'roosevelt_elk',
     'roosevelt_elk_tset2': 't2',
     'roosevelt_elk_tset3': 't3',
@@ -385,95 +385,30 @@ COAT_NAMES = {
     'wolf_gray_tset3': 't3',
     'wolf_gray_tset4': 't4',
     'wolf_gray_tset42': 't42',
-    'xmas_coat_frost_dif': '',   # Xmas Reindeer
-    'xmas_coat_midnight_dif': '',   # Xmas Reindeer
-    'xmas_coat_nordic_dif': '',   # Xmas Reindeer
-    'xmas_coat_nose_albino_dif': '',   # Xmas Reindeer
-    'xmas_coat_nose_leucistic_dif': '',   # Xmas Reindeer
-    'xmas_coat_nose_piebald_dif': '',   # Xmas Reindeer
-    'xmas_coat_rime_male_dif': '',   # Moose
-    'xmas_coat_royal_dif': '',   # Xmas Reindeer
-    'xmas_coat_snowy_spruce_dif': '',   # Roe deer
-    'xmas_fox_evergreen_dif': '',   # Red fox
-    'xmas_fox_hearth_dif': '',   # Red fox
-    'xmas_fox_solstice_dif': '',   # Red fox
-    'xmas_fox_tset12_evergreen_dif': '',   # Red fox
-    'xmas_fox_tset12_hearth_dif': '',   # Red fox
-    'xmas_fox_tset12_solstice_dif': '',   # Red fox
-    'xmas_fox_tset13_evergreen_dif': '',   # Red fox
-    'xmas_fox_tset13_hearth_dif': '',   # Red fox
-    'xmas_fox_tset13_solstice_dif': '',   # Red fox
-    'xmas_fox_tset3_evergreen_dif': '',   # Red fox
-    'xmas_fox_tset3_hearth_dif': '',   # Red fox
-    'xmas_fox_tset5_evergreen_dif': '',   # Red fox
-    'xmas_fox_tset5_hearth_dif': '',   # Red fox
-    'xmas_fox_tset5_solstice_dif': '',   # Red fox
-    'xmas_lynx_yule_tset2_dif': '',   # Eurasian lynx
-    'xmas_lynx_yule_uncommon_tset3_dif': '',   # Eurasian lynx
-    'xmas_lynx_yule_uncommon_tset4_dif': '',   # Eurasian lynx
-
-    # --- nove z tejto session ---
-    'brown_bear_dif.dds': '',   # Brown bear
-    'brown_bear_tset10_dif.dds': '',   # Brown bear
-    'brown_bear_tset11_dif.dds': '',   # Brown bear
-    'brown_bear_tset14_dif.dds': '',   # Brown bear
-    'brown_bear_tset2_dif.dds': '',   # Brown bear
-    'brown_bear_tset3_dif.dds': '',   # Brown bear
-    'capercaillie_male_body_dif.dds': '',   # Wood grouse
-    'capercaillie_male_tset2_dif.dds': '',   # Wood grouse
-    'capercaillie_male_tset49_dif.dds': '',   # Wood grouse
-    'dog_coonhound_bluetick_male_dif.dds': '',   # Bluetick Coonhound
-    'dog_labrador_retriever_01_dif.dds': '',   # Labrador Retriever
-    'eurasian_lynx_tset14_dif': '',   # Eurasian lynx
-    'german_pointer_male_tset0_dif.dds': '',   # German Pointer
-    'lynx_eurasian_male_tset0_dif': '',   # Eurasian lynx
-    'lynx_eurasian_male_tset1_dif': '',   # Eurasian lynx
-    'lynx_eurasian_tset2_dif': '',   # Eurasian lynx
-    'lynx_eurasian_uncommon_tset3_dif': '',   # Eurasian lynx
-    'lynx_eurasian_uncommon_tset4_dif': '',   # Eurasian lynx
-    'moose_male_dif.dds': '',   # Moose
-    'moose_male_tset2_dif.dds': '',   # Moose
-    'moose_male_tset33_dif.dds': '',   # Moose
-    'moose_male_tset3_dif.dds': '',   # Moose
-    'moose_male_tset5_dif.dds': '',   # Moose
-    'moose_male_tset6_dif.dds': '',   # Moose
-    'ptarmiganwillow_male_tset1_dif': '',   # Willow ptarmigan
-    'ptarmiganwillow_male_tset2_dif': '',   # Willow ptarmigan
-    'red_fox_tset12_dif': '',   # Red fox
-    'red_fox_tset13_dif': '',   # Red fox
-    'red_fox_tset3_dif': '',   # Red fox
-    'red_fox_tset47_dif': '',   # Red fox
-    'red_fox_tset5_dif': '',   # Red fox
-    'reindeer_tset17_dif': '',   # Xmas Reindeer
-    'reindeer_tset3_dif': '',   # Xmas Reindeer
-    'reindeer_tset6_dif': '',   # Xmas Reindeer
-    'roe_deer_male_tset3_dif': '',   # Roe deer
-    'roe_deer_male_tset5_dif': '',   # Roe deer
-    'roe_deer_male_tset6_dif': '',   # Roe deer
-    'xmas_coat_frost_dif': '',   # Xmas Reindeer
-    'xmas_coat_midnight_dif': '',   # Xmas Reindeer
-    'xmas_coat_nordic_dif': '',   # Xmas Reindeer
-    'xmas_coat_nose_albino_dif': '',   # Xmas Reindeer
-    'xmas_coat_nose_leucistic_dif': '',   # Xmas Reindeer
-    'xmas_coat_nose_piebald_dif': '',   # Xmas Reindeer
-    'xmas_coat_rime_male_dif': '',   # Moose
-    'xmas_coat_royal_dif': '',   # Xmas Reindeer
-    'xmas_coat_snowy_spruce_dif': '',   # Roe deer
-    'xmas_fox_evergreen_dif': '',   # Red fox
-    'xmas_fox_hearth_dif': '',   # Red fox
-    'xmas_fox_solstice_dif': '',   # Red fox
-    'xmas_fox_tset12_evergreen_dif': '',   # Red fox
-    'xmas_fox_tset12_hearth_dif': '',   # Red fox
-    'xmas_fox_tset12_solstice_dif': '',   # Red fox
-    'xmas_fox_tset13_evergreen_dif': '',   # Red fox
-    'xmas_fox_tset13_hearth_dif': '',   # Red fox
-    'xmas_fox_tset13_solstice_dif': '',   # Red fox
-    'xmas_fox_tset3_evergreen_dif': '',   # Red fox
-    'xmas_fox_tset3_hearth_dif': '',   # Red fox
-    'xmas_fox_tset5_evergreen_dif': '',   # Red fox
-    'xmas_fox_tset5_hearth_dif': '',   # Red fox
-    'xmas_fox_tset5_solstice_dif': '',   # Red fox
-    'xmas_lynx_yule_tset2_dif': '',   # Eurasian lynx
-    'xmas_lynx_yule_uncommon_tset3_dif': '',   # Eurasian lynx
-    'xmas_lynx_yule_uncommon_tset4_dif': '',   # Eurasian lynx
+    'xmas_coat_frost_dif': '',   # NOVE: Xmas Reindeer
+    'xmas_coat_midnight_dif': '',   # NOVE: Xmas Reindeer
+    'xmas_coat_nordic_dif': '',   # NOVE: Xmas Reindeer
+    'xmas_coat_nose_albino_dif': '',   # NOVE: Xmas Reindeer
+    'xmas_coat_nose_leucistic_dif': '',   # NOVE: Xmas Reindeer
+    'xmas_coat_nose_piebald_dif': '',   # NOVE: Xmas Reindeer
+    'xmas_coat_rime_male_dif': '',   # NOVE: Moose
+    'xmas_coat_royal_dif': '',   # NOVE: Xmas Reindeer
+    'xmas_coat_snowy_spruce_dif': '',   # NOVE: Roe deer
+    'xmas_fox_evergreen_dif': '',   # NOVE: Red fox
+    'xmas_fox_hearth_dif': '',   # NOVE: Red fox
+    'xmas_fox_solstice_dif': '',   # NOVE: Red fox
+    'xmas_fox_tset12_evergreen_dif': '',   # NOVE: Red fox
+    'xmas_fox_tset12_hearth_dif': '',   # NOVE: Red fox
+    'xmas_fox_tset12_solstice_dif': '',   # NOVE: Red fox
+    'xmas_fox_tset13_evergreen_dif': '',   # NOVE: Red fox
+    'xmas_fox_tset13_hearth_dif': '',   # NOVE: Red fox
+    'xmas_fox_tset13_solstice_dif': '',   # NOVE: Red fox
+    'xmas_fox_tset3_evergreen_dif': '',   # NOVE: Red fox
+    'xmas_fox_tset3_hearth_dif': '',   # NOVE: Red fox
+    'xmas_fox_tset5_evergreen_dif': '',   # NOVE: Red fox
+    'xmas_fox_tset5_hearth_dif': '',   # NOVE: Red fox
+    'xmas_fox_tset5_solstice_dif': '',   # NOVE: Red fox
+    'xmas_lynx_yule_tset2_dif': '',   # NOVE: Eurasian lynx
+    'xmas_lynx_yule_uncommon_tset3_dif': '',   # NOVE: Eurasian lynx
+    'xmas_lynx_yule_uncommon_tset4_dif': '',   # NOVE: Eurasian lynx
 }
