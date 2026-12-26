@@ -2,8 +2,12 @@
 # dump_all_coats.py — vytiahne live coat tabulky zo vsetkych entit
 # a doplni nove textury do coats_dump.txt ako COAT_NAMES skeleton
 import sys, os, re as _re
-sys.path.insert(0, r'C:\Users\Kenai\Desktop\hunter')
-from radar import Mem, scan_entities_chain, SPECIES, live_coat_table
+sys.s.path.exists('coats_dump.txt'):
+    for line in open('coats_dump.txt', encoding='utf-8'):
+        mm = _re.match(r"\s*'([^']+)':\s*'([^']*)'", line)
+        if mm:
+            existing[mm.group(1)] = mm.group(2)
+_table
 
 m = Mem()
 pm = scan_entities_chain(m)
@@ -12,8 +16,7 @@ found = {}   # tex_name -> set of species
 for e, (pe, grp) in pm.items():
     sid = m.u32(e + 0x1B4)
     tab = live_coat_table(m, pe)
-    if not tab:
-        continue
+   
     for tex in tab:
         found.setdefault(tex, set()).add(SPECIES.get(sid, f'sid{sid}'))
 
