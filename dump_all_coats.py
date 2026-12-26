@@ -14,7 +14,7 @@ for e, (pe, grp) in pm.items():
     tab = live_coat_table(m, pe)
     if not tab:
         continue
-    for tex in tab:
+    for tex, _w in tab:
         found.setdefault(tex, set()).add(SPECIES.get(sid, f'sid{sid}'))
 
 # zdroj "uz pomenovane" je priamo COAT_NAMES z radar.py — ziadne rucne
